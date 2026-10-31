@@ -22,3 +22,7 @@ models/*.ckpt
 *.log
 .DS_Store
 Thumbs.db
+
+# Local integration and review bundles
+maqam_*review*.zip
+maqam_notebook*_integration*.zip

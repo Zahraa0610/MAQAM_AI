@@ -2,3 +2,6 @@ pandas
 rarfile
 ipykernel
 nbclient
+mido
+matplotlib
+numpy

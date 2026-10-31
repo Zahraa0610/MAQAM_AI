@@ -32,9 +32,17 @@ def json_bytes(value):
 
 
 def raw_manifest(root):
-    """Fingerprint every raw file, including archives and unselected material."""
+    """Fingerprint AMICOR archives and the corpus files used by read_slots.
+
+    Other datasets in data/raw must not alter AMICOR provenance metadata.
+    All maqams/instruments remain covered, including material outside v1 scope.
+    """
+    root = Path(root)
+    raw = root / "data/raw"
+    paths = [raw / "amicor_by_maqam.rar", raw / "amicor_clean_corpus.zip"]
+    paths.extend((raw / "amicor_maqam_extracted").rglob("*_FullCorpus_*.txt"))
     return {p.relative_to(root).as_posix(): digest(p.read_bytes())
-            for p in sorted((root / "data/raw").rglob("*")) if p.is_file()}
+            for p in sorted(paths) if p.is_file()}
 
 
 def structural_issues(text):

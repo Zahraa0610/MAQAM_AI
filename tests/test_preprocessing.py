@@ -23,6 +23,30 @@ class SymbolicTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 events(text)
 
+    def test_raw_fingerprint_is_scoped_to_amicor_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            raw = root / 'data/raw'
+            corpus = raw / 'amicor_maqam_extracted/nested/Rast_FullCorpus_Oud.txt'
+            corpus.parent.mkdir(parents=True)
+            corpus.write_bytes(b'a 1')
+            archive = raw / 'amicor_by_maqam.rar'
+            archive.write_bytes(b'archive')
+            before = raw_manifest(root)
+            self.assertEqual(set(before), {
+                'data/raw/amicor_by_maqam.rar',
+                'data/raw/amicor_maqam_extracted/nested/Rast_FullCorpus_Oud.txt'})
+            unrelated = raw / 'taqasim/taqasim_midi.zip'
+            unrelated.parent.mkdir()
+            unrelated.write_bytes(b'other dataset')
+            (corpus.parent / 'README.txt').write_bytes(b'not a corpus source')
+            self.assertEqual(before, raw_manifest(root))
+            corpus.write_bytes(b'b 2')
+            self.assertNotEqual(before, raw_manifest(root))
+            corpus.write_bytes(b'a 1')
+            archive.write_bytes(b'changed archive')
+            self.assertNotEqual(before, raw_manifest(root))
+
     def test_group_labels_together(self):
         phrases = [{'phrase_id': str(i), 'maqam': m, 'normalized': text}
                    for i, (m, text) in enumerate([
