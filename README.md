@@ -24,7 +24,9 @@ The following features are planned and are not yet implemented:
 
 ## Current Progress
 
-Dataset exploration is completed in [Notebook 01](notebooks/01_data_exploration.ipynb), covering archive inspection, symbolic representation, structural validation, and maqam distribution. Dataset cleaning and model development remain next steps.
+Dataset exploration is completed in [Notebook 01](notebooks/01_data_exploration.ipynb). [Notebook 02](notebooks/02_data_preprocessing.ipynb) completes preprocessing for the initial Rast/Bayati oud prototype: audited cleaning, exact deduplication, relative event tokenization, reproducible phrase-level splits, and next-event examples. Model development remains a next step.
+
+The processed selection contains 984 Bayati and 996 Rast labelled phrases after removing 10 extra within-maqam duplicate occurrences. One symbolic string is shared across labels; both records stay in the same split. Training/validation/test contain 1,584/198/198 phrases and 50,797/6,407/6,193 next-event examples. These overlapping examples are not independent melodies.
 
 ## Dataset
 
@@ -53,11 +55,13 @@ These are descriptive exploration counts, **not independent training sample coun
 
 | Path | Purpose |
 |---|---|
-| `notebooks/` | Research notebooks, including dataset exploration in Notebook 01. |
-| `src/` | Reserved for preprocessing, representations, and model code. |
+| `notebooks/` | Dataset exploration and executed preprocessing methodology/results. |
+| `configs/maqam_v1/test_freeze.json` | Version-controlled original test phrase IDs, maqam labels, and SHA-256 hashes of normalized content. |
+| `src/` | Reusable preprocessing in `preprocessing.py`; future model code. |
 | `data/` | Local datasets; downloaded archives and extracted files are stored in `data/raw/`. Raw and processed data are ignored by Git. |
 | `models/` | Reserved for trained models and checkpoints. |
 | `app/` | Reserved for the planned user interface. |
+| `tests/` | Symbolic representation, split, provenance, export, and reproducibility checks. |
 
 ## Installation and Setup
 
@@ -89,12 +93,25 @@ Use Python 3.9 or later, Git, and VS Code with the Python and Jupyter extensions
 
 The first run requires internet access to download the dataset into `data/raw/`. Subsequent runs reuse existing downloads and verified extracted files. See the notebook's setup notes for extraction troubleshooting.
 
+After Notebook 01, run Notebook 02 with the same kernel. Alternatively, from the repository root:
+
+```bash
+python -m src.preprocessing
+python -m unittest discover -s tests -v
+```
+
+The pipeline reads local extracted files and writes `data/processed/maqam_v1/` (ignored by Git). Exports include source slots, cleaned phrases, split-specific phrases and examples, vocabulary, an exclusion/duplicate audit, summary, raw hashes, and artifact hashes. All raw files remain unchanged. The two irregular Rast oud phrases are excluded from the prototype; 196 irregular Nahawand sequences remain outside scope, and all 17 empty vocal slots remain indexed.
+
+Splits use seed 42, group complete normalized phrases across maqam labels, and balance approximate 80/10/10 per-maqam targets before creating windows. Contexts contain 1–16 relative events; four one-event phrases yield no examples. Vocabulary IDs enumerate the fixed 56 degree–duration combinations, with 0 reserved for padding; no preprocessing parameters are learned from held-out data. `configs/maqam_v1/test_freeze.json` preserves the original 198 test phrase IDs, maqam labels, and normalized-content SHA-256 hashes. Every pipeline run (including `export=False`) requires this tracked manifest and rejects changes to the seed, test membership, labels, or content before writing artifacts; the 1,584/198/198 phrase counts are also enforced. Missing or unreadable manifests fail closed, including on a fresh checkout with no processed outputs. The pipeline never creates or updates the tracked manifest; intentional dataset revisions require a separately reviewed version. The ignored output `test_freeze.json` remains an export copy and an additional rerun check. Archive the ignored version directory when sharing an experiment; reserve test evaluation for final model assessment. Exact matching does not detect near duplicates or establish performer/recording independence.
+
+For Google Colab, clone/upload the repository, install `requirements.txt`, change to the checkout root, and run Notebooks 01 then 02. Persist the checkout or copy exported artifacts before the temporary runtime is discarded. `nbclient` supports automated notebook execution; interactive VS Code execution uses `ipykernel`.
+
 ## Current Limitations and Next Steps
 
-- Investigate the 198 irregular sequences and 17 empty vocal slots, then define cleaning rules that preserve pair alignment.
+- Investigate the unresolved causes of irregular sequences before extending beyond the current Rast/Bayati oud selection; preserve original pair alignment.
 - Define maqam-specific tuning and pitch mappings, including microtonal intervals where needed.
 - Design a MIDI representation: scale degrees and duration categories alone do not specify absolute pitches or timing in beats.
-- Prepare data splits and train the n-gram baseline and LSTM model.
+- Train the n-gram baseline and LSTM using the exported training data and validation split; keep the frozen test set for final evaluation.
 - Define and conduct evaluation of continuation quality and maqam adherence.
 
 Model training, MIDI conversion, and the application interface have not yet been implemented.

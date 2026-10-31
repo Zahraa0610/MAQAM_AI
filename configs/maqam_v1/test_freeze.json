@@ -1,0 +1,995 @@
+{
+  "seed": 42,
+  "test_phrases": [
+    {
+      "content_sha256": "b88bf93b15a66abde3293ef641f3866699b51b9ffb1dbe5d5728953eb6061d3e",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00198"
+    },
+    {
+      "content_sha256": "06208d3f5bcf9a042aed20d78aedd36e3e397f0896a71bf15083230264df88bc",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00054"
+    },
+    {
+      "content_sha256": "e86bd29ab01dd6465e7fab8c50b6e2b68020a2c3efcc0bd2151f2c67f6bb576b",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00770"
+    },
+    {
+      "content_sha256": "f45db32a4a8d773687b561e19eb12e5b3196dd11bbecf7c887e15d1b621b7843",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00053"
+    },
+    {
+      "content_sha256": "e8b609f02d67de913b21a82c274b8c3faedc75f6127e08cb875fdfc39d0fc7ec",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00597"
+    },
+    {
+      "content_sha256": "6035d98ac39eedbb3a60d07c855221273d95a7d1454c919fd5cae694c54716f9",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00123"
+    },
+    {
+      "content_sha256": "075fc55e576443bd1afd0285bfa8d535dc3a310667a4c706e3cf0a0b150b41b8",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00152"
+    },
+    {
+      "content_sha256": "e13a91521a395dbde1e6f1ef584897d8f043fee938ff70eea2856f93ffda20ee",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00169"
+    },
+    {
+      "content_sha256": "7c990d651008dc512668be15510014161e6867ca6d6a79fc132ba0a5bdeea95f",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00207"
+    },
+    {
+      "content_sha256": "fe3dbce98154be5b685947f5b0236a1fc573b906aa36c18d689323809f9558da",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00280"
+    },
+    {
+      "content_sha256": "97e833ab78fcca6b2b4df0b980bb81f0957d10dddf523ecd450f492ec054d2cc",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00173"
+    },
+    {
+      "content_sha256": "6750eccd6a6b1f0f4d33b445355864a4eaea2315d377766caa05b4756d0b47ab",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00567"
+    },
+    {
+      "content_sha256": "4a994f64e55f36dbd781929db0aa2630a0b18105eb2b379acf5ebb46d46e0cd5",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00153"
+    },
+    {
+      "content_sha256": "d132902dcab41dba25b2e748f7a9e817f5e0e3129eeb6c1e66000ca37983f9a6",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00261"
+    },
+    {
+      "content_sha256": "93043621c027f6bb3140b2ddf1109d5d8f2a0ac12d1b65d2376c96018b195f98",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00219"
+    },
+    {
+      "content_sha256": "c571af397854387ee541f64aef9eb457f624006786724f64ef7afd558b94ce4d",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00855"
+    },
+    {
+      "content_sha256": "beff96c4117e0af914026011a340d76ef50dae5c7e3e15904fc2b07324f32de5",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00455"
+    },
+    {
+      "content_sha256": "344e50b628d2792a85a2dc0245ae9403ed5e6327a5f51366dc6db375a1b9353d",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00288"
+    },
+    {
+      "content_sha256": "86cc8b10c0625648e53b7516330ff2cb382326027422e3669ea8973bc8d5b975",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00445"
+    },
+    {
+      "content_sha256": "a45846c2755f4afa19804d26d4ad67bfc50e3c4c5e773e9d26e81a34099b76d3",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00608"
+    },
+    {
+      "content_sha256": "88d6406baad9d09db70865a05865a2f40e953f2d72f6c0b8111d87f3450f8fd9",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00205"
+    },
+    {
+      "content_sha256": "adca18e6560608f6ac2cee3f4df801ff64d6351f67529b8c7968fbf5ca122acf",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00163"
+    },
+    {
+      "content_sha256": "51cc2b60d14ad2fa42158fb0d24a2d73350d57c98849b58f50fab667650e9705",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00285"
+    },
+    {
+      "content_sha256": "d927639514ca1f81385faf046317587a311f2987871dc94faf1e52c0a2ee9ebc",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00499"
+    },
+    {
+      "content_sha256": "b1b3ecc1e1b0f9dbc3cf698b97cc5abbf26e26cc7c3f479c49cc32c685bdbe4e",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00168"
+    },
+    {
+      "content_sha256": "fcecef3c6d8d32aff42e56e94a3298bada2633a27b97f2cac3d623354670f3e4",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00126"
+    },
+    {
+      "content_sha256": "061fd5f755b506ff9d276ef95e527cb37521b0d3f8c31f144876ff9c5f23d5dd",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00141"
+    },
+    {
+      "content_sha256": "21de7c315155af850e12cafd51c6c5126d999f24b1840e6e86731681ef56815f",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00816"
+    },
+    {
+      "content_sha256": "7a9e7473f28cbe1671aedf731b6afe4846e69b25917831835503cd0d16e2c327",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00900"
+    },
+    {
+      "content_sha256": "911456a9685a54a1b2817fce8131c26ac1c0c3b18eab2495892f116889ffc3d6",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00305"
+    },
+    {
+      "content_sha256": "f1d8e34d9fec8e9a5d4a545f606614ccc8b8e4c5e8f0a2c400f7f114a3e3c7dd",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00170"
+    },
+    {
+      "content_sha256": "265e6f274cde58b886a37bf3d4645194b094b097ed78bc59ea484d720344eee9",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00475"
+    },
+    {
+      "content_sha256": "f41d04c78a8d542fd81f4499b3b7d7e2b2a0c8b3be27a6d24fc13305dbe179b0",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00301"
+    },
+    {
+      "content_sha256": "d6fdcd55c0b80750263e7b07eadfafd3c8d922fd08ce3f313d78a72aef742db7",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00536"
+    },
+    {
+      "content_sha256": "a953b884c1aae4e9455faf5ef3ba88db6f69c2a91bae4968c927b32570fb1b45",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00343"
+    },
+    {
+      "content_sha256": "b271780a44776f95f2c480f3712146d9b878e284f2e5cda71866ca027aefad0a",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00459"
+    },
+    {
+      "content_sha256": "a5fd8ea27aec51be8924b16f6d470c03ddaea1aa0a5ab0e3e63d4accf840203b",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00151"
+    },
+    {
+      "content_sha256": "7b071d678b593d625d3ecdff265206315c98d14b518ddcce978bc2c145d95f25",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00689"
+    },
+    {
+      "content_sha256": "d354427b4c873ff9020fa9d9aca32b68927d67f7920ed03570046a08a73f5eb3",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00346"
+    },
+    {
+      "content_sha256": "1d1edabe4f5d142a838827b304e5fa3bab1eb267f3b1453c3e8567c71f95ca1a",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00289"
+    },
+    {
+      "content_sha256": "bdee5f83c8996903f5a9ea38a79f6743ee9ef3ddbe55c649601189092e90e916",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00340"
+    },
+    {
+      "content_sha256": "139fc268d9fc527b064d17014521a34c9f788112c5d70b0cf30d68bd1f62aa23",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00525"
+    },
+    {
+      "content_sha256": "7c8a5a4e9959f538ce0a49fd8c4340468ff6ca13117443620131f2cbc912ed68",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00349"
+    },
+    {
+      "content_sha256": "db54687b880b179d0d62d614640cb3c73ede4cc6bf1c695534216670e937d839",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00750"
+    },
+    {
+      "content_sha256": "8a4df782a394660e50327dc42f324c6eddd1c06c3c9cc28cdeb3f85fe3102599",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00344"
+    },
+    {
+      "content_sha256": "569e8011dfcfcb73f87d9754980fb149ceeb7738af0b6c556fe057c5b7a23723",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00909"
+    },
+    {
+      "content_sha256": "bdaaaa049d7a01a4575fc327ead84f2fc2d5e6fb99f12947468f2566fb1b9c47",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00526"
+    },
+    {
+      "content_sha256": "7addce1f7485ab24fef4f5ca9c824f3009a3f89337ac3af63fe9822ad001504c",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00930"
+    },
+    {
+      "content_sha256": "5a632bbca03018b19a10d1de1ddc862a15cb5586a6be8631c2174fd680de801a",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00083"
+    },
+    {
+      "content_sha256": "209035ee02322a9fb22397dfbaff1fc0f23256b39f082bd6435fe436333aa67c",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00508"
+    },
+    {
+      "content_sha256": "3f95a6ae597e4158c295838a0e6eca9e38bb20f8f8957671e222e12d522c3591",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00640"
+    },
+    {
+      "content_sha256": "7e94814a63fee579431ba9c67000d2f474da8d73b48ad648b79f8b2f0ba3f934",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00654"
+    },
+    {
+      "content_sha256": "0d19e3b8394d93473bd48701963a4307c627cef7b2c97ade99a8c2acfc2bb189",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00961"
+    },
+    {
+      "content_sha256": "0387fbc197ae3437f87f5dbbc96209e0ef0f64d55a683f6af44610525ec39a05",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00782"
+    },
+    {
+      "content_sha256": "db870d86cbbe306295eb986f2a5ea4f17a8f330726db0e2cf01ac0dede656236",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00551"
+    },
+    {
+      "content_sha256": "baf601a06ee21974bf206c8726c52d2fe49fa7adcb72fed6b8600de0703dffe4",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00773"
+    },
+    {
+      "content_sha256": "4bff549f27defdd282fe75a3d9767dbc5d12fc252ca2307e90b737b45b041732",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00700"
+    },
+    {
+      "content_sha256": "dd4bd5d128f8329f7d27633884ed7ef8267456afeeca2ee8393b111cd37dd00d",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00002"
+    },
+    {
+      "content_sha256": "6f0ec92e857f2d3246101fc58bb435d0f5b2a78e73679868c8c363ca01aac569",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00059"
+    },
+    {
+      "content_sha256": "1d08f020c8a6f29462f00be526175b2b3473e0bc31e9caabb7fbf95641becf25",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00985"
+    },
+    {
+      "content_sha256": "34a16f6551948ad04b10ba3959bf857b435c759fede499679412f9adc26855b3",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00716"
+    },
+    {
+      "content_sha256": "ca94ef86399f76066178d4639ee9797c419d0f13c7b61f993ddf0fb39e133335",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00559"
+    },
+    {
+      "content_sha256": "5a7cdcfe6cda8bf10c8ad04c81715e5ec1afa9199567ef520a65249f241aa9f2",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00976"
+    },
+    {
+      "content_sha256": "0f6a9061387266de25db10d36a4d50eacc4fcfe9d55b4c3b18765b48bf0db02b",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00076"
+    },
+    {
+      "content_sha256": "b2c72c267499cc9f285575add435ed49e806fec2e6ac9a99a5a85abcfe35577d",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00071"
+    },
+    {
+      "content_sha256": "e692e2ca24d2bc5c700ba92ab74313b93ee495b98826bd6c36f01c2aba320ce6",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00968"
+    },
+    {
+      "content_sha256": "64544c3757f5a70b005b96bb4bfa0c77925136f5b54acfbecf3b3d8104569efc",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00355"
+    },
+    {
+      "content_sha256": "41a6c959a9966da6408b954614426e847b1bbec4b015ee32525af89f9b1dc1b3",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00187"
+    },
+    {
+      "content_sha256": "4469b8b9df4701016820ca3b36fdabda0780f77de452f9d2832c22de8de0e5d8",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00265"
+    },
+    {
+      "content_sha256": "c87e0dea2cbc26014ac4daf96908cb3740a2bf049763388cc4d772b1b5b8482d",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00625"
+    },
+    {
+      "content_sha256": "b2fc2c1eab76d69918bb07630c0c4d4081dba75ca1bdd20f1c57bfdf55f46243",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00062"
+    },
+    {
+      "content_sha256": "27ad5443ca695c88c73d78eb77282fb0180a4214d3d90bf730b48a81bc6099e0",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00044"
+    },
+    {
+      "content_sha256": "efda0d4b540c41561f3f7e8ce9f9a28a73a5a885fd6de35aa6f4f94d2bd1a447",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00081"
+    },
+    {
+      "content_sha256": "b5333ffdc059e111d9288f36b2fadb90add7f275d55c355df5cc7fb2c2afb77f",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00023"
+    },
+    {
+      "content_sha256": "1a6d01f19a3e904fef5dcd18d66c5bb8f39b42bf00e2dc3efc1e14f9f4563d4a",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00021"
+    },
+    {
+      "content_sha256": "9424a5c30a0d770bed03aa3c326b5b771738ccb8db4732cc14339023fad7192f",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00643"
+    },
+    {
+      "content_sha256": "d099f4d9e59519b1254d57bd607c2d032fd3a994dd32b7f5c24d0f6ea57f6e1b",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00064"
+    },
+    {
+      "content_sha256": "0c05c5b050ff1856308a97b04c0e8dbaa28ed525485560d148f4b6f261684c0f",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00382"
+    },
+    {
+      "content_sha256": "6e0e07088b2e3730c9e2b0e9d98090103c5c240f52dbc3ff257a5973c1650adc",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00904"
+    },
+    {
+      "content_sha256": "a09e10a30270583898626d59127ad0f600120d483d6328745abd793765e029a5",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00199"
+    },
+    {
+      "content_sha256": "10b0693c42bf08693f2b4013469dff5b8331c14a04046ce14eb849abcfe605be",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00018"
+    },
+    {
+      "content_sha256": "8dd80d1727e4632321afc130679a54b48ba3e2844f0406cb1b4425af426aa230",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00698"
+    },
+    {
+      "content_sha256": "6a2fd178e364555204d9bc3510366a801410667ad3eb249c3517f381180e08c3",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00512"
+    },
+    {
+      "content_sha256": "2069eb6dba80b4f713e88d897b9a8b83bfa2a82fea9de37b86f1158000f0b5df",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00801"
+    },
+    {
+      "content_sha256": "bc2558755a7a7f4b9b7aeb0e3ab4705cc0e6bfd1faacf72a6febe538db3896b2",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00661"
+    },
+    {
+      "content_sha256": "19d2c8766424bdc2e4b1f1cbbcf210fab0c5b83741da89f91d59cf1c6ebb0d41",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00833"
+    },
+    {
+      "content_sha256": "2f160f8671ae3541bc9fb74030377b0a9de32064fc0c42607864fa736860d038",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00497"
+    },
+    {
+      "content_sha256": "fa9e53d7b6b200964b3c3d219edc0703b9f0d2fc1cdd357e1346cf6ef717b1ed",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00971"
+    },
+    {
+      "content_sha256": "8c9d18a455c664f83a575f14eafe3b56288606b746613f5d81b35e47a535f386",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00409"
+    },
+    {
+      "content_sha256": "e5313ba607d6fd39e02496fcda5248061e37c256f6c127d29076c1d4f7da1468",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00403"
+    },
+    {
+      "content_sha256": "6e92b5b66f84799768a8b82e1dbfe18fcc91a088ed1b3dbe6f9fcea3e1dc6714",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00287"
+    },
+    {
+      "content_sha256": "5e521574f7a1584330574960d189e770775ff2124df4c8d98505d0ca518508b2",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00212"
+    },
+    {
+      "content_sha256": "5372a6a0593540037f2048eec1c2815619403ff5d5a90e1e9326a72391a4415f",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00791"
+    },
+    {
+      "content_sha256": "a40e2852afc733d6a3ea6cde9aad3df483b5e63a3d1779d0948797af345ea223",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00434"
+    },
+    {
+      "content_sha256": "504cc5ae3defb1ef9c9077fdb8c7e64fa478d3f02445cf3527e5964b8c1abb63",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00665"
+    },
+    {
+      "content_sha256": "ccbdbea6482d425b33c5eef8978ecd96a3101325d6350b70bfd13e21f9ab5218",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00037"
+    },
+    {
+      "content_sha256": "22557f484a6096957bd8bec707cbc9d5177affe99f3705e29584eed89e590c5d",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00513"
+    },
+    {
+      "content_sha256": "76502d27088cc24c4673a2523fe37ae3fa71868fb7acb81dc5177175d0e87ec8",
+      "maqam": "Bayati",
+      "phrase_id": "Bayati:Oud:00646"
+    },
+    {
+      "content_sha256": "4bca44bd3f86a4568fc968fa7200bb3c0b6ad39ccf082fc5fbb3b0245ddf0e0e",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00495"
+    },
+    {
+      "content_sha256": "18d24d93ca9a87cff4995234d3e37a2b0b5dd1603b06353eaf40730772863e41",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00595"
+    },
+    {
+      "content_sha256": "82285bc9200dcba5c7fda40c1679df4b5baed6bc2d57d2e858b5f85360f613d2",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00070"
+    },
+    {
+      "content_sha256": "007e870e22b0460c70512fcd932281288a51efa6def3933d970c692e207d4f5d",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00850"
+    },
+    {
+      "content_sha256": "6467bc9f09fb83202eefd70b19d0a07e455fe333ead1e62f7f9fea964b9c8a33",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00901"
+    },
+    {
+      "content_sha256": "974450650b7a9eb6e74a4017abbe83bc2a545a30fa94deae262c1e9fc83d8ccb",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00997"
+    },
+    {
+      "content_sha256": "d580a57d08a8d8ae5078e98940f769d18fc04ee0776898b74b44a862b6c4f0f2",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00401"
+    },
+    {
+      "content_sha256": "27337aa51381c0322065e6b6e10f48bd33ca676a80b9db0695bbf7aed5503bd3",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00977"
+    },
+    {
+      "content_sha256": "48995e54d42c4042c8865279caca3a28afc910633f051a98064b1b03cdbfccbe",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00315"
+    },
+    {
+      "content_sha256": "7c6f0b6048bc6d9b5f136d21f47415090374d2aaed678a73d00e3ba8f0351a36",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00692"
+    },
+    {
+      "content_sha256": "45ee1b22be4cb0cd2573e9847429f59eabe1754b3ffdf9cec47f4a481fde64bd",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00851"
+    },
+    {
+      "content_sha256": "e02192e113cd4f8fb5e59ab7882de8c917ef4c31844c880e7a7ada7d4ea0e95f",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00199"
+    },
+    {
+      "content_sha256": "b7924e0c68f9d0f838b07a6ae39a40061deba7eb600d283c22e965518869af6b",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00119"
+    },
+    {
+      "content_sha256": "896db28257714dc9fa253ee740c28e967de2032dd9ee4dcbb5b177c00958570b",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00161"
+    },
+    {
+      "content_sha256": "e78f359606e36a3fd5e2a2bbd06c746e09feeb390b1e94fb1053ea1a7579bbfa",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00494"
+    },
+    {
+      "content_sha256": "50034d7d1c9a4f5ab4391b9bc0b23a6a03d48a4ef195ed03b803a12189a63a91",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00970"
+    },
+    {
+      "content_sha256": "fbb28c121245f2ad9cb503f360a04d4b7afd4c0924813a62fe57d4408150cc4f",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00962"
+    },
+    {
+      "content_sha256": "e9e9ceaeea18f441b425ae008c1451a729287597defcc49ae4d699f623cb62b2",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00729"
+    },
+    {
+      "content_sha256": "47cb954f101504bffd3a61180e69b056171751e07e8332dd5fb80a7f4fc788f7",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00222"
+    },
+    {
+      "content_sha256": "9398e8c26e2e73bc727055c5e243a6d45d59d2c82920895d7748e3880d3aae99",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00848"
+    },
+    {
+      "content_sha256": "81edaf7284650b9835cc8550b7554a2728d181190ebe98bbca2b65e5f45ecb21",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00121"
+    },
+    {
+      "content_sha256": "b6016abc592385531566bc2f7f21b9a98b81a9679b4619c731e60825c20f8af0",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00950"
+    },
+    {
+      "content_sha256": "a0a9fddaa77a58d9452073256dfbe8eb0286bb2d20a9494a99c79bc29fc5d2c4",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00869"
+    },
+    {
+      "content_sha256": "e36ba126189e00c151ca60be7294d7475a340895ecabb1fadf5021f83e7cc4c4",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00947"
+    },
+    {
+      "content_sha256": "f2ac3244db4336c1ebe8d4fe5a8feb24825647dae780ae918c4da95296150290",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00328"
+    },
+    {
+      "content_sha256": "7eaa6658b8dd818e3bc0b10062d234e4d7b016a974744365cf8eb4647e368465",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00768"
+    },
+    {
+      "content_sha256": "8c505cc85ec19edf4c51e6d70f2384b412eb5768778ffd6e5493ea49412b1dab",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00329"
+    },
+    {
+      "content_sha256": "e8aed63363c03bc42d580aa5d054839bd875670542ce66e37e2de56a1ce1e4ba",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00966"
+    },
+    {
+      "content_sha256": "06315b854983b66829666b3b19bdd34afaca9de62c18a5511c08a359bd7e85a0",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00706"
+    },
+    {
+      "content_sha256": "45a8e587689d501943c5719abae8d8c776ac95d5b232d7e5d3cec14789975cd9",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00563"
+    },
+    {
+      "content_sha256": "0362f6c27a4d6da23db8eaf14fc2ce28ff8ef404ecb39ced1dbac220e7046437",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00228"
+    },
+    {
+      "content_sha256": "b4ee35dbefd7913c7e50e76aae68fe7800eb355a1e2df8f3d627dd56f48a71e1",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00241"
+    },
+    {
+      "content_sha256": "847113fce60ae7f79b2ce165ed61f6c9e6710a71cdb104440653c6bf0439186e",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00165"
+    },
+    {
+      "content_sha256": "b82bf72aa10d2596b63dc577f1c8addf63b89a00a94d0069195c87f86f8f945f",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00066"
+    },
+    {
+      "content_sha256": "4061ab306998a4c94928f81d499df35b2dec0015d6314ead14f73655031d9fba",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00990"
+    },
+    {
+      "content_sha256": "082c07a06ff540aeeadf672edf76b3a7f2669cad7bfe5319249cab2d483c8bdb",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00125"
+    },
+    {
+      "content_sha256": "36485f44ad53db2c956a1bf42e0c5a3fe6bd02b04194aec3504d2492e109b592",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00976"
+    },
+    {
+      "content_sha256": "ffbcc4ced3f56b1186e77092d6e13a3d8ad1475497b6df530cbf59fe77bd83ed",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00720"
+    },
+    {
+      "content_sha256": "7aaa7a886e4ba25fbc0e7f1effcd6fa77d61a985a77629e2a8826cac6cd6ee9e",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00332"
+    },
+    {
+      "content_sha256": "71ae68dd2d7c7b101df14c0442115d915f7492a24e000694abaeb6a780332fa6",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00211"
+    },
+    {
+      "content_sha256": "764abaf0a256a43a538b649b60f99deb780b581bdefd27aa060f68d7a8d7df33",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00907"
+    },
+    {
+      "content_sha256": "d046a0ccb06758ccb88f5b6a70759f4d832dc9ef4da8e52d5bb7fa6d994e7e21",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00609"
+    },
+    {
+      "content_sha256": "a81ef9ed151a89f75df69c5ec569f17956251a993f84053529cf51df262f64ac",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00345"
+    },
+    {
+      "content_sha256": "d77d4b0025768df5339913e8f8a43a877f860b394945287efcca12e9eca2350b",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00318"
+    },
+    {
+      "content_sha256": "e37dcf87372dc7a47a431ab0a5c7c91bc973806f04c0487c4a91dd29959301ce",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00146"
+    },
+    {
+      "content_sha256": "fb19f5668929106211b0234b648b606cf0c3dbbdec7ee74e81a030e60c6ffbe7",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00174"
+    },
+    {
+      "content_sha256": "041393dd5d9ab7e599c717096f05cc72dae338038ed0d9978f80be209e4686fd",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00619"
+    },
+    {
+      "content_sha256": "64b12c053977788a8ef698827ce3d6e8bc84f36561f111e15034d7fba5c7a5a7",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00799"
+    },
+    {
+      "content_sha256": "b87ff0126a0f6fc642f39e35c6a76f66be663c0ba7adcfbc427a2bb50f0e6444",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00824"
+    },
+    {
+      "content_sha256": "f47c3e062f43d8e4e425e23e86bf44f44ecf2f9c17b1c19c051f0b63232881a1",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00151"
+    },
+    {
+      "content_sha256": "e69acc4dd01a2dca3b9f6d0ea574c4b91c54a87ad99818209a98303d0336fc62",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00791"
+    },
+    {
+      "content_sha256": "b959a079513c5e82789e467b3f09082788128b6e2744cc4772d81e3000daf929",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00846"
+    },
+    {
+      "content_sha256": "53f2b93c58b9555afa4dbb4da1ac7fbd6011badcfbf48583074eef440d9e8a75",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00412"
+    },
+    {
+      "content_sha256": "0ebb9b1fcab1ab9bbba25ccd8672b919938dd8762c035642dba47c4511ce200f",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00811"
+    },
+    {
+      "content_sha256": "0d2e48e0188925eacb5bf1e65d2664af073685bf2dbab7d10b3034f7728f3413",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00845"
+    },
+    {
+      "content_sha256": "c9a55d184c207880e968919dadb30a1d19f7151c5fa190bf51693b562b88edfe",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00015"
+    },
+    {
+      "content_sha256": "bf41a69f43aa436d68947b596c87de68c50cb5d561a79533884810b456fec0bc",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00536"
+    },
+    {
+      "content_sha256": "69c175ad546d46488bcae843ec9e51c77ece0c68fc981c6ea563bb5448a931d1",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00369"
+    },
+    {
+      "content_sha256": "171862b61fdacc527c1339eea1eac438ec4553bf5d80f4d35f479c6ed7b88749",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00898"
+    },
+    {
+      "content_sha256": "f2ae37aa44b497e915e46af2a52388041ee51c60261cd656cc670502c56d027b",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00126"
+    },
+    {
+      "content_sha256": "af4f515c2f2a79bd269feaa379acbba84e99dee1501f5667f631c1e239e12c3d",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00690"
+    },
+    {
+      "content_sha256": "ea746fdeec6b5f352b29cec5e230565079eebc420f23d405ab132275c377f24c",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00025"
+    },
+    {
+      "content_sha256": "0cd25540f511e1d191c2e443c8ef67b5f0724fdd4e532c8194e367e77b6fe7d2",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00013"
+    },
+    {
+      "content_sha256": "3d547720044f3a74a3b1ba1ff9453d643a535b6f7e7739c717cb336b99d683a0",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00002"
+    },
+    {
+      "content_sha256": "1506845c67b14ee809dc2feec06088b5631a6f25cc3b0b418ac1ca8bcccb339f",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00467"
+    },
+    {
+      "content_sha256": "7c246b61ae7508c1695e71ae9ff76bff782d2ceac513e0d6cc18dd6d25539507",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00208"
+    },
+    {
+      "content_sha256": "1263a92b1588fd50c363ae1328a32926c8ba29d9b12b6ba953a9ecbe4f3bfe9b",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00910"
+    },
+    {
+      "content_sha256": "41851fb24b733767cb93dda75c856867ce9d92385cb8fce223146ba56b0b0ffc",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00407"
+    },
+    {
+      "content_sha256": "42fcbdd6d0c59408657847da0bb7287c9c83031a2b733903a20ff7a2782686a4",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00832"
+    },
+    {
+      "content_sha256": "513705371163a473a3885d897c625ed8bb8b09079853704dbfc4a59bd68e19df",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00872"
+    },
+    {
+      "content_sha256": "bb6e4121175fe914fe1fcbb11c9435471e06a3734629a0d5452f5923d479205c",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00362"
+    },
+    {
+      "content_sha256": "ec7d6952f618291d6467c1b6b34561a8ad1ed382ae5e1c16b40b547ac7e62ffc",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00148"
+    },
+    {
+      "content_sha256": "72151fe3673e9624f627721795668d1d9d2c94db3bacc76f896795b21a63e343",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00961"
+    },
+    {
+      "content_sha256": "773ce69ed8552c7919415794d77f669fb63bbca021475b91fbbf6fdc707e2117",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00903"
+    },
+    {
+      "content_sha256": "3ff3cda527f77be4b0454575e2621181271e476b56ff0a5614ce95a826a8ca9c",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00831"
+    },
+    {
+      "content_sha256": "b33de13473e6b2bc742ef4577421609907c2104c914192acd711f8fec9210671",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00581"
+    },
+    {
+      "content_sha256": "a6c2640b02331106223fe6628aba2540fbc62a7e74f43e42449512cb675de47c",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00281"
+    },
+    {
+      "content_sha256": "124814be2aca19ad9bfb1aaca98b0c4f6731b97276a9becf3f8dda2cc04f8f68",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00550"
+    },
+    {
+      "content_sha256": "2dbf94066382aca6db078638b3fd33c04b85341acf936ad2e3edb2c9d349ecdb",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00092"
+    },
+    {
+      "content_sha256": "dd290dbf3b0405c940be0d1e097494794e154d20337c737cca39a593e34f7819",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00282"
+    },
+    {
+      "content_sha256": "d5df443b8661f028c3af430908a342893c8c522b66f5ac0e443ab50eb32de5b8",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00181"
+    },
+    {
+      "content_sha256": "52b10fd34aa8d397be81d07577f9b58f7599846428f7e7e3f319a16ac0ade406",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00687"
+    },
+    {
+      "content_sha256": "e1eb1d81ee9380a30ccdff48e283d2d71073334301b08bf026b6b804b169e2e6",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00182"
+    },
+    {
+      "content_sha256": "cd75d71d4c6b1cfe73d9c42b87835e80ef89d764fc8a677c359668fc35d51a6b",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00347"
+    },
+    {
+      "content_sha256": "7f48b7ae6ce873cd480907f172566cc5b6a1ea08353c43c6e91ae7de22670e89",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00231"
+    },
+    {
+      "content_sha256": "3a88a39983a8adcc0b970878c33e2a8af901c6675ce90dc9ef1c771f8f3e7bd1",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00229"
+    },
+    {
+      "content_sha256": "adb8b316fc22939f610ac4bb487b87c878b8dbb5d15c70dddf42cf7ec7b0c7ec",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00582"
+    },
+    {
+      "content_sha256": "b16a4457177f023d0d8eb207fd1cbb05bb1e7aa7be16fe0135596ac6c64ffe04",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00051"
+    },
+    {
+      "content_sha256": "3bf143a55e1f895634c9ec87f941171cff88b0c4b860c85b26ebee3a1c3a7102",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00504"
+    },
+    {
+      "content_sha256": "33522423bd1a83d6fbd0210220df6cc5046ff5bf1ca51ccb5defb4b3e64545d5",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00908"
+    },
+    {
+      "content_sha256": "c9057ad8299998486c8179d95c8a25777aa4ff10afe43efedaa89d18d5883e9f",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00513"
+    },
+    {
+      "content_sha256": "d23a81fd029afaf49a00b63093143529dfaa0e0f6208040842617adf691af971",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00964"
+    },
+    {
+      "content_sha256": "51231925bff8f395091c118f5299c5a7631d7adf43374abc482a5cda7ce11e62",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00348"
+    },
+    {
+      "content_sha256": "ab6d7891a11976a6ae776ff3c182900f4734b96412f78a22bce7dc0c95bc998e",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00365"
+    },
+    {
+      "content_sha256": "1a705ae65e6778762453c581ec63ffa086471c1d86cf1264dc4b149632f7e142",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00709"
+    },
+    {
+      "content_sha256": "3b24134d2bfdeec13a99842ecbf4da7b73eb1e7e636e8e89bd6af7b42747046e",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00554"
+    },
+    {
+      "content_sha256": "d69356c0812a95911a574b8c92a559a0772a70ddc7239fb69238fc3ecb1bdb25",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00447"
+    },
+    {
+      "content_sha256": "2ed1a88eddd94c5f4a734d5b8c97cfd0353cbcc69792b4a0e58916b46d01f43e",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00987"
+    },
+    {
+      "content_sha256": "dfb73129b0a9d06604517707324899a346f1f7a8fec64f4f69c18a24133f5f9c",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00758"
+    },
+    {
+      "content_sha256": "77a4354ac227d3b309e68cd22b3ec31aa03bc5aaba0a3b8f941cb50b3e30a156",
+      "maqam": "Rast",
+      "phrase_id": "Rast:Oud:00931"
+    }
+  ]
+}
