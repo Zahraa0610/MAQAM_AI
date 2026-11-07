@@ -5,3 +5,4 @@ nbclient
 mido
 matplotlib
 numpy
+torch>=2.6

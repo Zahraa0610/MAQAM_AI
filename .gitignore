@@ -17,6 +17,7 @@ data/processed/
 models/*.pt
 models/*.pth
 models/*.ckpt
+models/ngram_*/
 
 # Temporary files
 *.log
@@ -26,3 +27,15 @@ Thumbs.db
 # Local integration and review bundles
 maqam_*review*.zip
 maqam_notebook*_integration*.zip
+
+# Local Notebook 06 model artifacts, reports and MIDI
+models/lstm_*/
+
+# Local playback diagnostics, downloaded CC0 samples and generated audio
+models/playback_diagnostics/
+
+# Opt-in duration calibration profiles and listening files
+models/playback_duration_v1/
+
+# Controlled validation decoding and release diagnostics
+models/playback_generation_v1/

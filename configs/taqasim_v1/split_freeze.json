@@ -1,0 +1,376 @@
+{
+  "seed": 42,
+  "source": {
+    "archive": "All taqasim MIDI files.zip",
+    "archive_sha256": "1fbe826a5e3c01407b997645e7901adae4c753e444a922815fa9f50598d989c6",
+    "commit": "95877b9",
+    "repository": "https://github.com/FadiGhawanmeh/TaqasimDataset"
+  },
+  "split_rule": "Units are retained performances grouped by verified duplicates and flagged related passages. For each maqam x dataset group x instrument cell (sorted), the cell's ungrouped performances are sorted, shuffled by one random.Random(seed) stream, and the first goes to test, the second to validation. Grouped performances go to train.",
+  "test": [
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/Oud/4.min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "oud",
+      "maqam": "Bayati",
+      "note_signature": "9891527a3e0176d4f5e17587d763c33a175fb86d9e13f0d3dee767195128c5f0",
+      "performance_id": "taqasim:0056",
+      "sha256": "b8ea5418b9b7a44894781c8232b44e767f4ac90f4ac1be066b62b1ec82a46140"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/acc/3 min 1.mid",
+      "dataset_group": "Rami",
+      "instrument": "accordion",
+      "maqam": "Bayati",
+      "note_signature": "e72e0145e1b20026aa301568397a77d65a173f41bc2f5bd50de161f182bc3f06",
+      "performance_id": "taqasim:0063",
+      "sha256": "f2a58d764a95683a7b6b8b621509c3ebde0df307c730ad2ef31140859ab492e5"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/kaman/4.min 1.mid",
+      "dataset_group": "Rami",
+      "instrument": "violin",
+      "maqam": "Bayati",
+      "note_signature": "7125d501ef2e9f7e331c541afdd1b0d02dbeef784956b3f5fccf4ad8536025bb",
+      "performance_id": "taqasim:0076",
+      "sha256": "ee03b52518b0dca39d7682016cb576be50556540febf7bbbcfcb17694552b434"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/kanoon/3 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "qanun",
+      "maqam": "Bayati",
+      "note_signature": "8f22462c923c06cabde901fd41ad920546fb1f51c079b9b2a25df79484fc075d",
+      "performance_id": "taqasim:0085",
+      "sha256": "84939dc1b3c6632184d9d37be9cea5bdeff3d12e4af222d3b4ecb3dc4beb3af1"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/nay/2.min 1.mid",
+      "dataset_group": "Rami",
+      "instrument": "nay",
+      "maqam": "Bayati",
+      "note_signature": "5dbd28e3f733a6e9fdff8a5f1614d8c3d572dd0e6ed5760a37d50768aa1cb6c2",
+      "performance_id": "taqasim:0092",
+      "sha256": "a2153e6125e7e6709fb2e6f19b70def228b54db13ed74735cca7e79361f52819"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/OUD/3 min 1.mid",
+      "dataset_group": "Rami",
+      "instrument": "oud",
+      "maqam": "Rast",
+      "note_signature": "dbf2dcfe3f6f094fdc93aa6ec65a02f83991717297d76e68c404409ed9eeb720",
+      "performance_id": "taqasim:0204",
+      "sha256": "7272ba524c9dc9ba09ee732e78097703a8af26c397acb6fec7bd8d51cf1b36fd"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/acc/4 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "accordion",
+      "maqam": "Rast",
+      "note_signature": "4c0f36fb0ae66948e6ef14b18594911761c5345e59302c2cf0565f6dca02c884",
+      "performance_id": "taqasim:0217",
+      "sha256": "4a6a46606bb79f4f312b224b235f25e6b15d5f0148b8c8a113860b1d047ddd6d"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/kaman/3 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "violin",
+      "maqam": "Rast",
+      "note_signature": "bf1495be9a4865400ae4811c5aec4314f343bfd78fe9b0c9541fdf9c345f68e1",
+      "performance_id": "taqasim:0225",
+      "sha256": "79f99df6fbe1f8ebd484b21c0eea70faf7e263330a0efc49d8a75d07d6911b63"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/kanoun/1 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "qanun",
+      "maqam": "Rast",
+      "note_signature": "a3e1bbee983650322797aa092c66f6e953f4d1519d8a357bfb5880c3a6c90b75",
+      "performance_id": "taqasim:0231",
+      "sha256": "1318ffdf4c4c3d2de8f2226a9801636c5a03cced94969dd3bcf37db93492f41e"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/ny/2 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "nay",
+      "maqam": "Rast",
+      "note_signature": "52c5eb5f00953dc8d3e71923c4bc1160ee1157adc80c738964fb6dfa806100ae",
+      "performance_id": "taqasim:0243",
+      "sha256": "0189057f553ac27adfa6d364faa05d6a49a40303521ae8ff0ee86674a494ef37"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/accordion/28.mid",
+      "dataset_group": "Johnny",
+      "instrument": "accordion",
+      "maqam": "Bayati",
+      "note_signature": "72fe127e9d8bda78cbc5f3beaddbe035149f8875decacf4d21cd4fbb10dca980",
+      "performance_id": "taqasim:0441",
+      "sha256": "513623f599aa21c1bf7144d657b11a45ad58eeaf2a6cb2796e8e706ffb9ee28b"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/nay/43 secs.mid",
+      "dataset_group": "Johnny",
+      "instrument": "nay",
+      "maqam": "Bayati",
+      "note_signature": "298e8cf06f8aa1c0773040c7dfaaa30782cd6cff253f9f1ef00338aefa13cd6d",
+      "performance_id": "taqasim:0452",
+      "sha256": "d06287e94af3d9a2932228dab3a3b9b03c8482a76c9c1bf9ce125272f21f55d4"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/oud/1 min.mid",
+      "dataset_group": "Johnny",
+      "instrument": "oud",
+      "maqam": "Bayati",
+      "note_signature": "1f27a0e86e363a6a0f18e9e297b01c105f1d61e99c0e2f86b34e5cf8f8b231a7",
+      "performance_id": "taqasim:0459",
+      "sha256": "97a9cc0ec24285a61fc1c630194d2920e1dffda4d383bbefbf6b171714423aaf"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/qanun/38.mid",
+      "dataset_group": "Johnny",
+      "instrument": "qanun",
+      "maqam": "Bayati",
+      "note_signature": "a6d6fdc847eca2d9e871bbb720efa96c237821d11ab1279595ffe1ec7746c85c",
+      "performance_id": "taqasim:0466",
+      "sha256": "ad2ce5899231e661e4c67257ae52b5c49dde30cdec4d897cc29706a64393918d"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/violin/46 secs.mid",
+      "dataset_group": "Johnny",
+      "instrument": "violin",
+      "maqam": "Bayati",
+      "note_signature": "2e841a688665ebfb321ef155f2096c6a330a932f64770ae198452d552e79b3c1",
+      "performance_id": "taqasim:0477",
+      "sha256": "dcdbcaa00cb7f4a38e263b316b4f31602cb5319ea3e5444e09f60891be24c802"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/accordion/43.mid",
+      "dataset_group": "Johnny",
+      "instrument": "accordion",
+      "maqam": "Rast",
+      "note_signature": "6feba298ec08dbf71639fa9c44392d7cfe1c751399c93ac51a4a7d13e462d448",
+      "performance_id": "taqasim:0645",
+      "sha256": "ef59d1fa81f9fc8ede0605a24f799f0d27426c8264a3d283aee8428e2a9851e8"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/nay/46.mid",
+      "dataset_group": "Johnny",
+      "instrument": "nay",
+      "maqam": "Rast",
+      "note_signature": "bfffd5f87392d30e48e3e291943019e08e322d0e05dfb23df8b757c22f109b7a",
+      "performance_id": "taqasim:0650",
+      "sha256": "2a826c3c676c5f0bcb8d294da4c113d29e1f41292c3cf408dc40730bcff997c8"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/oud/42.mid",
+      "dataset_group": "Johnny",
+      "instrument": "oud",
+      "maqam": "Rast",
+      "note_signature": "b945387ddbf536f85ee12ca2c9f71f3028cd9dd55c4e5261d48c790c2761a46b",
+      "performance_id": "taqasim:0658",
+      "sha256": "abe587ad435f8946c9365c32851d0c40b3026f640e851dda79fb2b80cdb48faf"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/qanun/52.mid",
+      "dataset_group": "Johnny",
+      "instrument": "qanun",
+      "maqam": "Rast",
+      "note_signature": "f06f82f69adc27a1b74ecd2d929cdf7bdda9bcc250d82301fc3ceea475c5f796",
+      "performance_id": "taqasim:0667",
+      "sha256": "c8645a6fb6194b0c4875d4d13d5ca310c4503801e17ad2d280fdb8439446cbc9"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/violin/36.mid",
+      "dataset_group": "Johnny",
+      "instrument": "violin",
+      "maqam": "Rast",
+      "note_signature": "04f0ef046e4a9e18eb4e374f690d733db3a0dcccc2d19d9d1177ec9b0431f15a",
+      "performance_id": "taqasim:0673",
+      "sha256": "ac7b6621df3346bda1fc1e72fe34797ac276f891da8eee5df1ac50e0358a9b80"
+    }
+  ],
+  "train_count": 139,
+  "validation": [
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/Oud/2 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "oud",
+      "maqam": "Bayati",
+      "note_signature": "d04193be8685c59630b6149c18fe0b67c6f94a1b15c56e7dd274cf7386015ce0",
+      "performance_id": "taqasim:0052",
+      "sha256": "57a3de699ef4eff9e5a6d7e090f7581746de37180d4ca5a9348ea4b6097987eb"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/acc/5.min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "accordion",
+      "maqam": "Bayati",
+      "note_signature": "32212082d2c300a30bc5f36073f250dfa2abf87f70fad051b5197e1776f6dcdf",
+      "performance_id": "taqasim:0069",
+      "sha256": "20afd607335e7adcc10292107a9bd65d49442c3e7a34dfa4d1311b5636da71b8"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/kaman/2.min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "violin",
+      "maqam": "Bayati",
+      "note_signature": "08e30d80013ae2bcfc1824704dd58aa1e2c8d6a63b4ce25871d5ccbc1c958ea2",
+      "performance_id": "taqasim:0073",
+      "sha256": "29ba0f4f2740aa08e7786bc423f7b04a4d0d21b3137d7d097616603140d7faff"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/kanoon/5 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "qanun",
+      "maqam": "Bayati",
+      "note_signature": "8c0daa1136b1d89d2c4ef9c7f1bda28eb5c53d3f165d63a4e64aef6a9af1bae8",
+      "performance_id": "taqasim:0089",
+      "sha256": "23f0a3e1563118e1b4a6d69e294d407293f7728c08521e4cdf7fd8914cf09197"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Bayati/nay/4.min 1.mid",
+      "dataset_group": "Rami",
+      "instrument": "nay",
+      "maqam": "Bayati",
+      "note_signature": "64263b03ca335338bf84e2fac79d10febcadb55315c42982f5453d1e84615a55",
+      "performance_id": "taqasim:0096",
+      "sha256": "1518f6ab2ae09f64232e0238118ac4cd30b7a303cc76d5cf764cd8e43a3d9332"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/OUD/2 min 1.mid",
+      "dataset_group": "Rami",
+      "instrument": "oud",
+      "maqam": "Rast",
+      "note_signature": "dc4e5cfe6c020a95995609455248e3a5f5bd381ce1de2f993507e9a49a51ef6c",
+      "performance_id": "taqasim:0202",
+      "sha256": "5863f1773088d2eaee60dd36873880a2566baa2a9b08237949c65c1d850debed"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/acc/1 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "accordion",
+      "maqam": "Rast",
+      "note_signature": "6d2596b49cf460072f5ac4466c02e3b36a62866c8d4bdbe4d29fb24cd489d701",
+      "performance_id": "taqasim:0211",
+      "sha256": "48c8f36ef6b1d399885911e4e4efe06ae23c100fac36742a0142b26d0c70f060"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/kaman/5 min 2.mid",
+      "dataset_group": "Rami",
+      "instrument": "violin",
+      "maqam": "Rast",
+      "note_signature": "7fd6b2329a747db68b71d8b8ef1b840c70415281e7eaa0e2c8a0b1783dbe4657",
+      "performance_id": "taqasim:0229",
+      "sha256": "ea34d589428e7a51e29776e1ce838c52c8e4267ee7e553c55f49f62855985542"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/kanoun/1 min 1.mid",
+      "dataset_group": "Rami",
+      "instrument": "qanun",
+      "maqam": "Rast",
+      "note_signature": "4942bb665cee1171ef4fd34e7ac770c606bf89c9020faba75c07843a7f1ece88",
+      "performance_id": "taqasim:0230",
+      "sha256": "0f55c650dc09aa99f5019ff6d8a5c3ef0261f77c4f9590e0bd920dc3a11db956"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim Rami MIDI/Raaast/ny/3 min 1.mid",
+      "dataset_group": "Rami",
+      "instrument": "nay",
+      "maqam": "Rast",
+      "note_signature": "c6aed2a3a0fd4d5ee2da3152b5b5ce180fba4271177435793ddc40dc67fc3971",
+      "performance_id": "taqasim:0244",
+      "sha256": "1e810ddb064d1d67f8fd66d7762f3ba1b0431a95e4261aa526d3476ba4b0978f"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/accordion/35.mid",
+      "dataset_group": "Johnny",
+      "instrument": "accordion",
+      "maqam": "Bayati",
+      "note_signature": "f2bd00502bfd79ec17091b03825bd424c2e7482c2610f05503782b1aa02491e1",
+      "performance_id": "taqasim:0443",
+      "sha256": "b3584bfc47842ef11dc1202da0178ca158b383ea15cdf014b10d954e4d645e17"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/nay/54.mid",
+      "dataset_group": "Johnny",
+      "instrument": "nay",
+      "maqam": "Bayati",
+      "note_signature": "08275baa0ac54cad21bd16c18c53ce0776297fe21e4cfbc12dc54853adc2dd02",
+      "performance_id": "taqasim:0455",
+      "sha256": "bda06c6a0ace052ba81cbe6da1182e5ffbbee23e127bea434f66f4b2a3b41d76"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/oud/36 secs.mid",
+      "dataset_group": "Johnny",
+      "instrument": "oud",
+      "maqam": "Bayati",
+      "note_signature": "e8e78d882a7a662fd95e22e3f960dbda5eb68a5a7028b770fae882202d6adb39",
+      "performance_id": "taqasim:0461",
+      "sha256": "764076b2c4201fc04c3ca335a7c89374f2faf85976f352867e91a13fc3808a8c"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/qanun/1 min and 17.mid",
+      "dataset_group": "Johnny",
+      "instrument": "qanun",
+      "maqam": "Bayati",
+      "note_signature": "ddad87e9fa9a24b0f82a5f277995f3a62488ac9cb43c586822ea83b024535910",
+      "performance_id": "taqasim:0465",
+      "sha256": "73ba22710995512605f9d8f9047d1b3c221090d0378ab58089cbe79f3648f96e"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/bayati re/violin/39 secs.mid",
+      "dataset_group": "Johnny",
+      "instrument": "violin",
+      "maqam": "Bayati",
+      "note_signature": "00f3e7cebd80983c9bbddf5c0f33d1f07ed0bb303b8b1060fbcffb4364e7958b",
+      "performance_id": "taqasim:0474",
+      "sha256": "8ea0b97cbf0ac0532b46f8abe3a691f12e532bb63f77782b54b24b4b02b850c9"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/accordion/1 min.mid",
+      "dataset_group": "Johnny",
+      "instrument": "accordion",
+      "maqam": "Rast",
+      "note_signature": "a27756be4e8222c4a332164798a7642fe6fa39c22ff33059088c1e00e81cd3ff",
+      "performance_id": "taqasim:0639",
+      "sha256": "0fe8f48aa128b2f51843e55534ad1a4789871b70e99c975523c651600189d966"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/nay/42.mid",
+      "dataset_group": "Johnny",
+      "instrument": "nay",
+      "maqam": "Rast",
+      "note_signature": "0d5c088598b16c5bf2b671a4ea4800b6a73d10a0ec4acb545682fb2a1a840874",
+      "performance_id": "taqasim:0649",
+      "sha256": "e7805774ef3ffef22fc0ee81ebc1af71d1b10705adf6abbe83f816a97edadda9"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/oud/47.mid",
+      "dataset_group": "Johnny",
+      "instrument": "oud",
+      "maqam": "Rast",
+      "note_signature": "bdfece9bcc5b53df0a80009672ac2e9f336441618b622cede3dca04fecb7464f",
+      "performance_id": "taqasim:0660",
+      "sha256": "9a637d771b2b967e3c59b1af5f1a3e26098d40f78c0cac96e9417c1b4bec580d"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/qanun/58.mid",
+      "dataset_group": "Johnny",
+      "instrument": "qanun",
+      "maqam": "Rast",
+      "note_signature": "7c8852260a2eb1ccfb47fcd8e69a0d7ae22c4fa7d46e02abed1f0163a1c83003",
+      "performance_id": "taqasim:0670",
+      "sha256": "ed90866a36f88d49a8d74342bd2ad0cd7d4d2c9c1110d7c97ca1a8eb178acbbe"
+    },
+    {
+      "archive_path": "All taqasim MIDI files/Taqasim johnny MIDI/rast do/violin/1 min.mid",
+      "dataset_group": "Johnny",
+      "instrument": "violin",
+      "maqam": "Rast",
+      "note_signature": "72f2f9654782e4f07609e5bef1f41fcb9c4aafe88422cbbf1e3ec8c9b3f06ffb",
+      "performance_id": "taqasim:0671",
+      "sha256": "9e74742a556dbe8b52469247877f46a97f5c7c94c5a2c553a0a5497785c6bd56"
+    }
+  ],
+  "version": "taqasim_v1"
+}
