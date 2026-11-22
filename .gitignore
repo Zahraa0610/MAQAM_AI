@@ -39,3 +39,10 @@ models/playback_duration_v1/
 
 # Controlled validation decoding and release diagnostics
 models/playback_generation_v1/
+
+# Local website dependencies and builds
+node_modules/
+app/frontend/dist/
+*.tsbuildinfo
+app/frontend/test-results/
+app/frontend/playwright-report/

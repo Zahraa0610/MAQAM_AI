@@ -1,5 +1,15 @@
 # MAQAM AI
 
+## Local website — Phase 1
+
+The landing page and composition studio now live in `app/frontend/` (React,
+TypeScript, Vite, Tailwind), with a FastAPI health/artifact-status service in
+`app/backend/`. MIDI selection and browser-local piano-roll preview work.
+Generation, playback and export in the website are explicitly unavailable while
+the upload-to-model integration is reviewed. Existing research code and models
+are unchanged. See [the application guide](app/README.md) for exact setup,
+two-terminal startup commands, API behavior and verification instructions.
+
 ## Project Overview
 
 MAQAM AI is an AI-assisted Arabic music co-composer under development. The intended workflow lets users provide an unfinished MIDI melody and select a maqam to generate melodic continuations.
