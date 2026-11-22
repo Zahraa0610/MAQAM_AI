@@ -1,0 +1,125 @@
+"""Public API contracts. No filesystem paths or checkpoint contents are exposed."""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class HealthResponse(BaseModel):
+    status: Literal['ok'] = 'ok'
+    service: Literal['maqam-studio'] = 'maqam-studio'
+    phase: Literal[2] = 2
+
+
+class ArtifactStatus(BaseModel):
+    key: str
+    label: str
+    present: bool
+    readable: bool
+    integrity: Literal['not_checked', 'verified', 'mismatch', 'unavailable'] = 'not_checked'
+
+
+class ModelStatus(BaseModel):
+    id: str
+    label: str
+    artifacts_available: bool
+    inference_enabled: bool = False
+    artifacts: list[ArtifactStatus]
+
+
+class Capabilities(BaseModel):
+    midi_upload: bool = False
+    generation: bool = False
+    playback: bool = False
+    midi_export: bool = False
+    wav_export: bool = False
+
+
+class StudioStatus(BaseModel):
+    dataset: Literal['taqasim_v1'] = 'taqasim_v1'
+    maqams: list[Literal['Rast', 'Bayati']] = ['Rast', 'Bayati']
+    vocabulary_size: int | None
+    capabilities: Capabilities
+    models: list[ModelStatus]
+    blockers: list[str]
+
+
+class UnavailableDetail(BaseModel):
+    code: Literal['inference_not_enabled'] = 'inference_not_enabled'
+    message: str
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+
+
+class ContinuationRequest(BaseModel):
+    midi_base64: str = Field(min_length=1, max_length=7_000_000)  # 5 MB file after base64 expansion
+    maqam: Literal['Rast', 'Bayati']
+    model: str | None = None
+    preset: str | None = None
+    temperature: float | None = Field(default=None, ge=0.1, le=2.0)
+    length: int = Field(default=32, ge=4, le=64)
+    candidates: int = Field(default=1, ge=1, le=4)
+    seed: int = Field(default=0, ge=0, le=2**31 - 1)
+    tonic_pitch_class: int | None = Field(default=None, ge=0, le=11)
+    rhythm_match: bool | None = None  # None = server default from inference_config.json
+
+
+class Note(BaseModel):
+    onset: float
+    offset: float
+    pitch: int
+    velocity: int
+
+
+class Timing(BaseModel):
+    timing: Literal['original', 'matched']
+    duration_s: float
+    notes: list[Note]
+    midi_base64: str
+    combined_midi_base64: str
+
+
+class RhythmInfo(BaseModel):
+    factor: float
+    prompt_ioi_s: float | None
+    continuation_ioi_s: float | None
+    clamped: bool
+    applied: bool
+
+
+class Candidate(BaseModel):
+    index: int
+    seed: list[int]
+    tokens: list[str]
+    ended_with_eos: bool
+    timing: Literal['original', 'matched']
+    duration_s: float
+    notes: list[Note]
+    midi_base64: str
+    combined_midi_base64: str
+    alternate: Timing
+    rhythm: RhythmInfo
+    statistics: dict
+
+
+class Prompt(BaseModel):
+    notes: list[Note]
+    duration_s: float
+    tokens: list[str]
+    facts: dict
+
+
+class ContinuationResponse(BaseModel):
+    maqam: str
+    model: str
+    preset: str
+    decoding: dict
+    length: int
+    prompt: Prompt
+    rhythm_match: dict
+    candidates: list[Candidate]
+    warnings: list[str]
+    tuning: str
