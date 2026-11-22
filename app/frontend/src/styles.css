@@ -355,3 +355,28 @@ input[type="range"] { accent-color: var(--copper); width: 100%; height: 20px; ma
 .woven-artwork.is-paused .weave-edge, .woven-artwork.is-paused .weave-front { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* Phase 2 studio: generation controls, thread list and result notes (same tokens as above). */
+.control-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.control-pair .control-group { margin-top: 25px; }
+.thread-list { list-style: none; padding: 0; margin: 14px 0 0; border-top: 1px solid var(--line); }
+.thread-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.thread-select { display: flex; align-items: center; gap: 14px; border: 0; padding: 4px 0; text-align: left; color: var(--charcoal); min-width: 0; }
+.thread-select strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 20px; color: var(--indigo); }
+.thread-select span span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.thread-number { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 38px; background: #eae0d2; color: var(--copper); font-family: var(--serif); font-size: 20px; flex-shrink: 0; }
+.thread-list li.chosen .thread-number { background: var(--indigo); color: var(--linen); }
+.thread-list li.chosen .thread-select strong { color: var(--copper); }
+.thread-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.thread-actions button { padding: 7px 11px; border: 1px solid var(--line); color: var(--charcoal); display: inline-flex; align-items: center; gap: 6px; font-size: 11px; background: var(--paper); transition: border-color .18s, color .18s; }
+.thread-actions button:hover { border-color: var(--copper); color: var(--copper); }
+.play-button:not(:disabled) { border-color: var(--copper); color: var(--copper); }
+.play-button:not(:disabled):hover { background: var(--copper); color: var(--linen); }
+.result-notes { margin-top: 18px; font-size: 12px; color: var(--muted); }
+.result-notes summary { cursor: pointer; color: var(--charcoal); padding: 6px 0; }
+.result-notes ul, .readiness .limitations { margin: 8px 0 0; padding-left: 18px; line-height: 1.75; }
+@media (max-width: 800px) { .thread-list li { flex-direction: column; align-items: flex-start; } .thread-actions { justify-content: flex-start; } }
+.pace-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 11px 18px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.pace-toggle { display: inline-flex; align-items: center; gap: 9px; color: var(--charcoal); font-size: 12px; cursor: pointer; }
+.pace-toggle input { accent-color: var(--copper); width: 15px; height: 15px; margin: 0; }
+.pace-readout { font-variant-numeric: tabular-nums; }

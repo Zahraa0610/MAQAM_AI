@@ -1,21 +1,58 @@
+"""Application checks; research tests remain in the root tests folder."""
+import base64
 import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
+import mido
 from fastapi.testclient import TestClient
 
 from app.backend.main import create_app
-from app.backend.service import InferenceService
+from app.backend.service import PROJECT_ROOT, InferenceService
+
+REAL_ARTIFACTS = all((PROJECT_ROOT / p).is_file() for p in (
+    'data/processed/taqasim_v1/vocabulary.json', 'models/lstm_v1/best.pt',
+    'models/ngram_v1/rast_order4.json.gz', 'models/playback_duration_v1/decoder_profile.json'))
 
 
-class StudioApiTests(unittest.TestCase):
+def midi_bytes(pitches, step=0.3, chord=False, program=None):
+    """A small Standard MIDI File: one note per step (optionally a third above each note)."""
+    midi = mido.MidiFile(ticks_per_beat=480)
+    track = mido.MidiTrack()
+    midi.tracks.append(track)
+    track.append(mido.MetaMessage('set_tempo', tempo=500000, time=0))
+    ticks = round(mido.second2tick(step, 480, 500000))
+    for pitch in pitches:
+        track.append(mido.Message('note_on', note=pitch, velocity=80, time=0))
+        if chord:
+            track.append(mido.Message('note_on', note=pitch + 4, velocity=80, time=0))
+        track.append(mido.Message('note_off', note=pitch, velocity=0, time=ticks))
+        if chord:
+            track.append(mido.Message('note_off', note=pitch + 4, velocity=0, time=0))
+    buffer = io.BytesIO()
+    midi.save(file=buffer)
+    return buffer.getvalue()
+
+
+RAST_PHRASE = [60, 62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 67, 65, 64, 62, 60, 60]
+
+
+def encoded(data):
+    return base64.b64encode(data).decode()
+
+
+class StatusTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.client = TestClient(create_app(InferenceService(self.root)))
+        config = {'models': [{'id': 'lstm', 'label': 'LSTM', 'kind': 'lstm', 'path': 'models/lstm_v1/best.pt'},
+                             {'id': 'ngram', 'label': 'n-gram', 'kind': 'ngram'}],
+                  'default_model': 'lstm', 'presets': {'baseline': {}}, 'default_preset': 'baseline'}
+        self.client = TestClient(create_app(InferenceService(self.root, config=config)))
         self.addCleanup(self.client.close)
 
     def write(self, relative, content):
@@ -29,6 +66,7 @@ class StudioApiTests(unittest.TestCase):
         metadata = json.dumps({'vocabulary_sha256': hashlib.sha256(content).hexdigest()}).encode()
         self.write('models/lstm_v1/report.json', metadata)
         self.write('models/ngram_v1/metadata.json', metadata)
+        self.write('models/playback_duration_v1/decoder_profile.json', b'{}')
         # Sentinel bytes: availability checks must not deserialize model files.
         for path in ['models/lstm_v1/best.pt', 'models/ngram_v1/rast_order4.json.gz',
                      'models/ngram_v1/bayati_order4.json.gz']:
@@ -37,25 +75,22 @@ class StudioApiTests(unittest.TestCase):
     def test_health_does_not_require_models(self):
         response = self.client.get('/api/health')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {'status': 'ok', 'service': 'maqam-studio', 'phase': 1})
+        self.assertEqual(response.json(), {'status': 'ok', 'service': 'maqam-studio', 'phase': 2})
 
-    def test_missing_artifacts_are_reported_without_enabling_features(self):
-        response = self.client.get('/api/studio/status')
-        self.assertEqual(response.status_code, 200)
-        status = response.json()
+    def test_missing_artifacts_disable_every_capability(self):
+        status = self.client.get('/api/studio/status').json()
         self.assertEqual(status['dataset'], 'taqasim_v1')
         self.assertIsNone(status['vocabulary_size'])
         self.assertFalse(any(status['capabilities'].values()))
-        self.assertTrue(all(not model['artifacts_available'] for model in status['models']))
-        self.assertNotIn(str(self.root), response.text)
+        self.assertTrue(all(not m['artifacts_available'] and not m['inference_enabled'] for m in status['models']))
+        self.assertNotIn(str(self.root), json.dumps(status))
 
-    def test_present_artifacts_are_read_only_and_do_not_enable_inference(self):
+    def test_status_is_read_only_and_never_deserializes_models(self):
         self.populate()
         before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
         status = self.client.get('/api/studio/status').json()
         self.assertEqual(status['vocabulary_size'], 374)
-        self.assertTrue(all(model['artifacts_available'] for model in status['models']))
-        self.assertTrue(all(not model['inference_enabled'] for model in status['models']))
+        self.assertTrue(all(m['artifacts_available'] for m in status['models']))
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
 
     def test_mismatched_vocabulary_metadata_is_not_available(self):
@@ -73,12 +108,122 @@ class StudioApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(any(m['artifacts_available'] for m in response.json()['models']))
 
-    def test_generation_returns_explicit_503_even_when_artifacts_exist(self):
-        self.populate()
-        response = self.client.post('/api/continuations')
+
+class FailurePathTests(unittest.TestCase):
+    def client(self, factory):
+        client = TestClient(create_app(InferenceService(PROJECT_ROOT, engine_factory=factory)))
+        self.addCleanup(client.close)
+        return client
+
+    def test_engine_start_failure_is_503(self):
+        def broken():
+            raise RuntimeError('checkpoint missing')
+        response = self.client(broken).post('/api/continuations', json={'midi_base64': encoded(b'MThd'), 'maqam': 'Rast'})
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()['detail']['code'], 'inference_not_enabled')
-        self.assertNotIn('continuations', response.json())
+
+    def test_invalid_base64_is_rejected_before_the_engine(self):
+        response = self.client(lambda: None).post('/api/continuations', json={'midi_base64': '%%%', 'maqam': 'Rast'})
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()['detail']['code'], 'invalid_encoding')
+
+    def test_maqam_is_required_and_validated(self):
+        client = self.client(lambda: None)
+        self.assertEqual(client.post('/api/continuations', json={'midi_base64': encoded(b'x')}).status_code, 422)
+        self.assertEqual(client.post('/api/continuations', json={'midi_base64': encoded(b'x'), 'maqam': 'Hijaz'}).status_code, 422)
+
+    def test_out_of_range_settings_are_rejected(self):
+        client = self.client(lambda: None)
+        for field, value in (('temperature', 5), ('length', 500), ('candidates', 9), ('tonic_pitch_class', 12)):
+            response = client.post('/api/continuations', json={'midi_base64': encoded(b'x'), 'maqam': 'Rast', field: value})
+            self.assertEqual(response.status_code, 422, field)
+
+
+@unittest.skipUnless(REAL_ARTIFACTS, 'Real model artifacts are not present')
+class RealInferenceTests(unittest.TestCase):
+    """End-to-end through the real checkpoint, vocabulary and decoder (no mocks)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(create_app(InferenceService(PROJECT_ROOT)))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.client.close()
+
+    def post(self, data, **settings):
+        return self.client.post('/api/continuations', json={'midi_base64': encoded(data), 'maqam': 'Rast', **settings})
+
+    def test_real_continuation_returns_notes_tokens_and_playable_midi(self):
+        response = self.post(midi_bytes(RAST_PHRASE), length=16, candidates=2, seed=7)
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(len(body['candidates']), 2)
+        for candidate in body['candidates']:
+            self.assertEqual(len(candidate['tokens']), 16)
+            self.assertTrue(all(t.startswith(('N:', 'R:', '<BREAK>')) for t in candidate['tokens']))
+            self.assertTrue(all(n['offset'] > n['onset'] >= 0 for n in candidate['notes']))
+            midi = mido.MidiFile(file=io.BytesIO(base64.b64decode(candidate['midi_base64'])))
+            ons = [m for m in midi if m.type == 'note_on' and m.velocity]
+            self.assertEqual(len(ons), len(candidate['notes']))
+            combined = mido.MidiFile(file=io.BytesIO(base64.b64decode(candidate['combined_midi_base64'])))
+            self.assertEqual(sum(m.type == 'note_on' and m.velocity > 0 for m in combined),
+                             len(candidate['notes']) + len(body['prompt']['notes']))
+        self.assertTrue(any('12-tone' in w for w in body['warnings']))
+        self.assertEqual(body['prompt']['facts']['kept_notes'], len(RAST_PHRASE))
+
+    def test_same_seed_is_deterministic_and_different_seeds_vary(self):
+        a = self.post(midi_bytes(RAST_PHRASE), length=24, seed=3).json()['candidates'][0]['tokens']
+        b = self.post(midi_bytes(RAST_PHRASE), length=24, seed=3).json()['candidates'][0]['tokens']
+        c = self.post(midi_bytes(RAST_PHRASE), length=24, seed=4).json()['candidates'][0]['tokens']
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, c)
+
+    def test_ngram_model_is_served(self):
+        response = self.post(midi_bytes(RAST_PHRASE), model='ngram', length=8)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()['model'], 'ngram')
+
+    def test_tonic_transposition_round_trips_into_the_input_key(self):
+        # The same phrase on D, declared as tonic D: model sees it on C, output returns to D.
+        response = self.post(midi_bytes([p + 2 for p in RAST_PHRASE]), length=8, tonic_pitch_class=2)
+        body = response.json()
+        self.assertEqual(body['prompt']['facts']['transposition_semitones'], 2)
+        self.assertTrue(any('transposed' in w for w in body['warnings']))
+
+    def test_rejections_carry_clear_codes(self):
+        cases = [(b'not a midi file', 'not_midi'), (midi_bytes(RAST_PHRASE[:5]), 'too_few_notes'),
+                 (midi_bytes(RAST_PHRASE, chord=True), 'not_monophonic'),
+                 (midi_bytes([p + 48 for p in RAST_PHRASE]), 'pitch_range'),
+                 (b'MThd' + b'\x00' * 20, 'unreadable_midi')]
+        for data, code in cases:
+            response = self.post(data)
+            self.assertEqual(response.status_code, 422, code)
+            self.assertEqual(response.json()['detail']['code'], code)
+        self.assertEqual(self.post(midi_bytes(RAST_PHRASE), model='transformer').json()['detail']['code'], 'unknown_model')
+
+    def test_every_configured_model_generates(self):
+        for model in [m['id'] for m in self.client.get('/api/studio/options').json()['models']]:
+            response = self.post(midi_bytes(RAST_PHRASE), model=model, length=8, seed=1)
+            self.assertEqual(response.status_code, 200, f'{model}: {response.text}')
+
+    def test_rhythm_match_toggle_returns_both_timings_for_the_same_notes(self):
+        slow = midi_bytes(RAST_PHRASE, step=0.5)
+        on = self.post(slow, length=16, seed=5).json()
+        off = self.post(slow, length=16, seed=5, rhythm_match=False).json()
+        self.assertTrue(on['rhythm_match']['enabled'])
+        self.assertFalse(off['rhythm_match']['enabled'])
+        a, b = on['candidates'][0], off['candidates'][0]
+        self.assertEqual((a['timing'], b['timing']), ('matched', 'original'))
+        self.assertEqual(a['tokens'], b['tokens'])
+        self.assertEqual(a['alternate']['notes'], b['notes'])
+        self.assertGreater(a['duration_s'], b['duration_s'])
+        self.assertAlmostEqual(on['prompt']['facts']['notes_per_s'], 2.0, places=1)
+
+    def test_options_describe_models_and_presets(self):
+        options = self.client.get('/api/studio/options').json()
+        self.assertIn('lstm', [m['id'] for m in options['models']])
+        self.assertIn(options['default_preset'], options['presets'])
 
 
 if __name__ == '__main__':

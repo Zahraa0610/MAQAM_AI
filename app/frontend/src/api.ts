@@ -7,36 +7,108 @@ export interface ArtifactStatus {
 }
 
 export interface ModelStatus {
-  id: 'lstm' | 'ngram'
+  id: string
   label: string
   artifacts_available: boolean
-  inference_enabled: false
+  inference_enabled: boolean
   artifacts: ArtifactStatus[]
 }
+
+export type Capability = 'midi_upload' | 'generation' | 'playback' | 'midi_export' | 'wav_export'
 
 export interface StudioStatus {
   dataset: 'taqasim_v1'
   maqams: ('Rast' | 'Bayati')[]
   vocabulary_size: number | null
-  capabilities: Record<'midi_upload' | 'generation' | 'playback' | 'midi_export' | 'wav_export', false>
+  capabilities: Record<Capability, boolean>
   models: ModelStatus[]
   blockers: string[]
 }
 
+export interface StudioOptions {
+  models: { id: string; label: string; kind: 'lstm' | 'ngram' }[]
+  default_model: string
+  presets: Record<string, { temperature: number; top_p: number; repetition_penalty: number; register_margin: number | null }>
+  default_preset: string
+  maqams: ('Rast' | 'Bayati')[]
+  tonic_reference: Record<'Rast' | 'Bayati', string>
+  rhythm_match: { default: boolean; strength: number; max_factor: number }
+}
+
+export interface Note { onset: number; offset: number; pitch: number; velocity: number }
+
+export type TimingMode = 'original' | 'matched'
+
+export interface Timing {
+  timing: TimingMode
+  duration_s: number
+  notes: Note[]
+  midi_base64: string
+  combined_midi_base64: string
+}
+
+export interface Candidate extends Timing {
+  index: number
+  seed: number[]
+  tokens: string[]
+  ended_with_eos: boolean
+  alternate: Timing
+  rhythm: { factor: number; prompt_ioi_s: number | null; continuation_ioi_s: number | null; clamped: boolean; applied: boolean }
+  statistics: Record<string, number | boolean | null>
+}
+
+export interface ContinuationResult {
+  maqam: 'Rast' | 'Bayati'
+  model: string
+  preset: string
+  decoding: Record<string, number | boolean | null>
+  length: number
+  prompt: { notes: Note[]; duration_s: number; tokens: string[]; facts: Record<string, number | string> }
+  rhythm_match: { enabled: boolean; strength: number; max_factor: number }
+  candidates: Candidate[]
+  warnings: string[]
+  tuning: string
+}
+
+export interface ContinuationRequest {
+  midi_base64: string
+  maqam: 'Rast' | 'Bayati'
+  model?: string
+  preset?: string
+  temperature?: number
+  length: number
+  candidates: number
+  seed: number
+  tonic_pitch_class?: number
+  rhythm_match?: boolean
+}
+
 export class ApiError extends Error {
-  constructor(message: string, public readonly status: number) { super(message) }
+  constructor(message: string, public readonly status: number, public readonly code?: string) { super(message) }
+}
+
+async function readJson<T>(response: Response): Promise<T> {
+  const type = response.headers.get('content-type') ?? ''
+  if (!type.includes('application/json')) throw new ApiError('The studio API is not reachable.', response.status)
+  const body = await response.json()
+  if (!response.ok) {
+    const detail = body?.detail
+    if (detail && typeof detail.message === 'string') throw new ApiError(detail.message, response.status, detail.code)
+    throw new ApiError('The studio service could not complete this request.', response.status)
+  }
+  return body as T
 }
 
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal, headers: { Accept: 'application/json' } })
-  if (!response.ok) throw new ApiError('The studio service could not complete this request.', response.status)
-  const type = response.headers.get('content-type') ?? ''
-  if (!type.includes('application/json')) throw new ApiError('The studio API is not reachable.', response.status)
-  return response.json() as Promise<T>
+  return readJson<T>(await fetch(path, { signal, headers: { Accept: 'application/json' } }))
 }
 
 // Same-origin /api requests use Vite's local proxy; no credentials or model paths.
 export const api = {
-  health: (signal?: AbortSignal) => getJson<{ status: 'ok'; service: 'maqam-studio'; phase: 1 }>('/api/health', signal),
+  health: (signal?: AbortSignal) => getJson<{ status: 'ok'; service: 'maqam-studio'; phase: number }>('/api/health', signal),
   studioStatus: (signal?: AbortSignal) => getJson<StudioStatus>('/api/studio/status', signal),
+  options: (signal?: AbortSignal) => getJson<StudioOptions>('/api/studio/options', signal),
+  continue: async (request: ContinuationRequest, signal?: AbortSignal) => readJson<ContinuationResult>(
+    await fetch('/api/continuations', { method: 'POST', signal, body: JSON.stringify(request),
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' } })),
 }

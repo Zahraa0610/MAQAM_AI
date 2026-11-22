@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { api, type StudioStatus } from './api'
+import { api, ApiError, type Candidate, type ContinuationResult, type Note, type StudioOptions, type StudioStatus, type Timing } from './api'
+import { base64ToBlob, download, play, renderWav, type Playback } from './audio'
 import { Icon, Motif, PianoRoll, TextileStrip, WovenArtwork } from './components'
 import { readMidiFile, type MelodyPreview } from './midi'
 
@@ -40,10 +41,10 @@ function Landing() {
       <div className="section-heading"><p className="eyebrow"><Motif /> The approach</p><h2 id="approach-title">Bring a phrase.<br /><em>Leave room for possibility.</em></h2><p>A simple space to work with a melody,<br />without losing your own voice.</p></div>
       <div className="process-grid">
         <article><Icon name="upload" size={27} /><h3>Begin with your melody</h3><p>Choose an unfinished MIDI phrase. See its shape, its pauses, its movement.</p></article>
-        <article><Motif /><h3>Set a direction</h3><p>Choose Rast or Bayati and a model. Live continuation is the next part of the studio.</p></article>
-        <article><Icon name="sound" size={28} /><h3>Follow what resonates</h3><p>Listening, comparing, and MIDI export will come with the generation integration.</p></article>
+        <article><Motif /><h3>Set a direction</h3><p>Choose Rast or Bayati, a model and how adventurous the continuation may be.</p></article>
+        <article><Icon name="sound" size={28} /><h3>Follow what resonates</h3><p>Listen to a few continuations side by side, then keep the one you like as MIDI or WAV.</p></article>
       </div>
-      <div className="approach-note"><span className="phase-label">The studio, in progress</span><p>Come in and preview your melody. Generation and listening are still being connected.</p></div>
+      <div className="approach-note"><span className="phase-label">A research prototype</span><p>Continuations come from models trained on Taqāsīm recordings. Playback is a simple 12-tone synth, so half-flat maqam notes sound as their nearest written key.</p></div>
     </div></section>
     <section className="closing page-width"><Motif /><p>A familiar language.<br /><em>An unwritten next phrase.</em></p></section>
   </main>
@@ -73,23 +74,65 @@ function useStudioStatus() {
   return { status, loading, error, retry: () => setAttempt(value => value + 1) }
 }
 
+type Maqam = 'Rast' | 'Bayati'
+const TONIC_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']
+const DEFAULT_TONIC: Record<Maqam, number> = { Rast: 0, Bayati: 2 }
+
+const toSynth = (notes: Note[], shift = 0) => notes.map(n => ({ ...n, onset: n.onset + shift, offset: n.offset + shift }))
+const toPreview = (notes: Note[]) => notes.map(n => ({ midi: n.pitch, time: n.onset, duration: n.offset - n.onset }))
+
+function useStudioOptions(enabled: boolean) {
+  const [options, setOptions] = useState<StudioOptions | null>(null)
+  useEffect(() => {
+    if (!enabled) return
+    const controller = new AbortController()
+    api.options(controller.signal).then(setOptions).catch(() => setOptions(null))
+    return () => controller.abort()
+  }, [enabled])
+  return options
+}
+
 function Studio() {
-  const [maqam, setMaqam] = useState<'Rast' | 'Bayati'>('Rast')
-  const [model, setModel] = useState<'lstm' | 'ngram'>('lstm')
+  const [maqam, setMaqam] = useState<Maqam>('Rast')
+  const [tonic, setTonic] = useState<number>(DEFAULT_TONIC.Rast)
+  const [model, setModel] = useState('lstm')
   const [temperature, setTemperature] = useState(1)
+  const [length, setLength] = useState(32)
+  const [count, setCount] = useState(3)
   const [melody, setMelody] = useState<MelodyPreview | null>(null)
   const [fileError, setFileError] = useState('')
   const [reading, setReading] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [result, setResult] = useState<ContinuationResult | null>(null)
+  const [selected, setSelected] = useState(0)
+  const [generating, setGenerating] = useState(false)
+  const [generationError, setGenerationError] = useState('')
+  const [playing, setPlaying] = useState<string | null>(null)
+  const [paceMatch, setPaceMatch] = useState(true)
+  const playback = useRef<Playback | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const revision = useRef(0)
+  const request = useRef<AbortController | null>(null)
   const service = useStudioStatus()
+  const canGenerate = Boolean(service.status?.capabilities.generation)
+  const options = useStudioOptions(canGenerate)
 
-  useEffect(() => () => { revision.current++ }, [])
+  useEffect(() => () => { revision.current++; request.current?.abort(); playback.current?.stop() }, [])
+  useEffect(() => {
+    if (!options) return
+    setModel(options.default_model)
+    setTemperature(options.presets[options.default_preset]?.temperature ?? 1)
+    setPaceMatch(options.rhythm_match?.default ?? true)
+  }, [options])
+
+  function stopPlayback() { playback.current?.stop(); playback.current = null; setPlaying(null) }
+
+  function resetResult() { request.current?.abort(); stopPlayback(); setResult(null); setSelected(0); setGenerationError('') }
 
   async function selectFile(file?: File) {
     if (!file) return
     const current = ++revision.current
+    resetResult()
     setReading(true); setFileError(''); setMelody(null)
     try {
       const preview = await readMidiFile(file)
@@ -103,14 +146,58 @@ function Studio() {
   }
 
   function clearFile() {
-    revision.current++; setMelody(null); setFileError(''); setReading(false)
+    revision.current++; resetResult(); setMelody(null); setFileError(''); setReading(false)
     if (fileInput.current) { fileInput.current.value = ''; fileInput.current.focus() }
   }
 
+  function chooseMaqam(value: Maqam) { setMaqam(value); setTonic(DEFAULT_TONIC[value]) }
+
+  async function generate() {
+    if (!melody || generating) return
+    request.current?.abort()
+    const controller = new AbortController()
+    request.current = controller
+    stopPlayback(); setGenerating(true); setGenerationError('')
+    try {
+      const response = await api.continue({ midi_base64: melody.base64, maqam, model, preset: options?.default_preset,
+        temperature, length, candidates: count, seed: Math.floor(Math.random() * 2 ** 31), tonic_pitch_class: tonic, rhythm_match: paceMatch }, controller.signal)
+      setResult(response); setSelected(0)
+    } catch (error) {
+      if (controller.signal.aborted) return
+      setGenerationError(error instanceof ApiError || error instanceof Error ? error.message : 'Generation failed.')
+    } finally {
+      if (request.current === controller) { setGenerating(false); request.current = null }
+    }
+  }
+
+  const candidate = result?.candidates[selected] ?? null
+  // Same notes and pitches; only the seconds differ between the two timings.
+  const view = (c: Candidate): Timing => (c.timing === (paceMatch ? 'matched' : 'original') ? c : c.alternate)
+  const rate = (t: Timing) => (t.duration_s ? t.notes.length / t.duration_s : 0)
+  const promptRate = result ? Number(result.prompt.facts.notes_per_s ?? 0) : 0
+  const rollMelody: MelodyPreview | null = result && melody ? { ...melody, notes: toPreview(result.prompt.notes), duration: result.prompt.duration_s } : melody
+  const continuation = result && candidate ? { notes: toPreview(view(candidate).notes), start: result.prompt.duration_s, duration: view(candidate).duration_s } : null
+
+  function listen(key: string, notes: Parameters<typeof play>[0]) {
+    if (playing === key) { stopPlayback(); return }
+    stopPlayback()
+    const current = play(notes)
+    playback.current = current; setPlaying(key)
+    void current.ended.then(() => { if (playback.current === current) { playback.current = null; setPlaying(null) } })
+  }
+
+  const fullNotes = (c: Candidate) => [...toSynth(result!.prompt.notes), ...toSynth(view(c).notes, result!.prompt.duration_s)]
+  const fileSuffix = paceMatch ? '' : '_model-pace'
+  function choosePace(value: boolean) { stopPlayback(); setPaceMatch(value) }
+  const baseName = melody ? melody.name.replace(/\.midi?$/i, '') : 'melody'
+  async function exportWav(c: Candidate) { download(await renderWav(fullNotes(c)), `${baseName}_maqam-ai_${c.index + 1}${fileSuffix}.wav`) }
   const selectedArtifact = service.status?.models.find(item => item.id === model)
+  const modelLabel = (id: string) => options?.models.find(m => m.id === id)?.label ?? id
+  const modelChoices = options?.models ?? [{ id: 'lstm', label: 'LSTM', kind: 'lstm' as const }, { id: 'ngram', label: 'n-gram', kind: 'ngram' as const }]
+
   return <main id="main-content" tabIndex={-1} className="studio page-width">
-    <div className="studio-heading"><div><p className="eyebrow"><Motif /> The composition studio</p><h1>A phrase. <em>A possibility.</em></h1><p>Start with what you have. Make space for what comes next.</p></div>{/* U+200D keeps the lāms joined but stops Amiri's automatic shadda ligature on الل. */}<span className="studio-arabic" lang="ar" dir="rtl">{'نكمل ال\u200Dلحن'}</span></div>
-    <div className="studio-banner"><span className="phase-label">A work in progress</span><p>MIDI preview is ready. Generation, playback, and export are in development.</p></div>
+    <div className="studio-heading"><div><p className="eyebrow"><Motif /> The composition studio</p><h1>A phrase. <em>A possibility.</em></h1><p>Start with what you have. Make space for what comes next.</p></div>{/* U+200D keeps the lāms joined but stops Amiri's automatic shadda ligature on الل. */}<span className="studio-arabic" lang="ar" dir="rtl">{'نكمل ال‍لحن'}</span></div>
+    <div className="studio-banner"><span className="phase-label">A research prototype</span><p>Continuations come from the trained models. Playback is a simple 12-tone synth; half-flat maqam notes are not tuned.</p></div>
     <div className="studio-workspace">
       <aside className="studio-input" aria-label="Composition settings">
         <div className="panel-heading"><h2>Your starting point</h2><Motif /></div>
@@ -119,19 +206,37 @@ function Studio() {
           onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false) }}
           onDrop={event => { event.preventDefault(); setDragging(false); if (event.dataTransfer.files.length > 1) { setFileError('Choose one MIDI file at a time.'); return }; void selectFile(event.dataTransfer.files[0]) }}>
           <input ref={fileInput} type="file" id="melody-file" accept=".mid,.midi,audio/midi,audio/x-midi" aria-describedby="file-help file-feedback" onChange={event => void selectFile(event.target.files?.[0])} />
-          <label htmlFor="melody-file"><Icon name={melody ? 'check' : 'upload'} size={25} /><strong>{reading ? 'Reading your melody…' : melody ? melody.name : 'Bring your melody'}</strong><span>{melody ? `${(melody.size / 1024).toFixed(1)} KB · ${melody.trackCount} ${melody.trackCount === 1 ? 'track' : 'tracks'}` : 'Drop a MIDI file here, or browse'}</span><span className="file-type">.MID / .MIDI · UP TO 5 MB</span></label>
+          <label htmlFor="melody-file"><Icon name={melody ? 'check' : 'upload'} size={25} /><strong>{reading ? 'Reading your melody…' : melody ? melody.name : 'Bring your melody'}</strong><span>{melody ? `${(melody.size / 1024).toFixed(1)} KB · ${melody.trackCount} ${melody.trackCount === 1 ? 'track' : 'tracks'}` : 'Drop a MIDI file here, or browse'}</span><span className="file-type">.MID / .MIDI · UP TO 5 MB · ONE MELODIC LINE</span></label>
         </div>
-        <p id="file-help" className="field-note">Your file stays in this browser. Nothing is uploaded.</p>
-        <div id="file-feedback" aria-live="polite" aria-atomic="true">{fileError && <p className="field-error" role="alert">{fileError}</p>}{melody && <div className="file-ready"><span>Ready for local preview</span><button type="button" onClick={clearFile} aria-label="Remove selected MIDI file"><Icon name="close" size={16} /> Remove</button></div>}</div>
-        <fieldset className="control-group"><legend>Choose your Maqam</legend><div className="maqam-options">{(['Rast', 'Bayati'] as const).map(value => <label className={maqam === value ? 'chosen' : ''} key={value}><input type="radio" name="maqam" value={value} checked={maqam === value} onChange={() => setMaqam(value)} /><span lang="ar" dir="rtl">{value === 'Rast' ? 'راست' : 'بياتي'}</span><span>{value}</span></label>)}</div></fieldset>
-        <div className="control-group"><label htmlFor="model">Composition model</label><div className="select-wrap"><select id="model" value={model} onChange={event => setModel(event.target.value as 'lstm' | 'ngram')}><option value="lstm">LSTM</option><option value="ngram">n-gram</option></select></div><p className="field-note">{model === 'lstm' ? 'A longer view of your melodic phrase.' : 'A direction shaped by local note patterns.'}</p></div>
-        <div className="control-group"><label className="temperature-label" htmlFor="temperature">Temperature <output htmlFor="temperature">{temperature.toFixed(1)}</output></label><input id="temperature" type="range" min="0.5" max="1.3" step="0.1" value={temperature} onChange={event => setTemperature(Number(event.target.value))} aria-valuetext={`${temperature.toFixed(1)}, higher values allow more variation`} /><div className="range-labels"><span>More familiar</span><span>More exploratory</span></div><p className="field-note">Setting prepared for future generation.</p></div>
-        <button type="button" className="button button-primary generate-button" disabled aria-describedby="generation-note"><Motif /> Generate continuations</button><p id="generation-note" className="generation-note">In development · Your MIDI needs a reviewed path into the models first.</p>
+        <p id="file-help" className="field-note">Your file is sent only to the studio service running on this computer.</p>
+        <div id="file-feedback" aria-live="polite" aria-atomic="true">{fileError && <p className="field-error" role="alert">{fileError}</p>}{melody && <div className="file-ready"><span>Ready to continue</span><button type="button" onClick={clearFile} aria-label="Remove selected MIDI file"><Icon name="close" size={16} /> Remove</button></div>}</div>
+        <fieldset className="control-group"><legend>Choose your Maqam</legend><div className="maqam-options">{(['Rast', 'Bayati'] as const).map(value => <label className={maqam === value ? 'chosen' : ''} key={value}><input type="radio" name="maqam" value={value} checked={maqam === value} onChange={() => chooseMaqam(value)} /><span lang="ar" dir="rtl">{value === 'Rast' ? 'راست' : 'بياتي'}</span><span>{value}</span></label>)}</div></fieldset>
+        <div className="control-group"><label htmlFor="tonic">Tonic of your melody</label><div className="select-wrap"><select id="tonic" value={tonic} onChange={event => setTonic(Number(event.target.value))}>{TONIC_NAMES.map((name, i) => <option key={name} value={i}>{name}{i === DEFAULT_TONIC[maqam] ? ' (as in the training data)' : ''}</option>)}</select></div><p className="field-note">The models learned {maqam} on {maqam === 'Rast' ? 'C' : 'D'}. Other tonics are transposed in and back out.</p></div>
+        <div className="control-group"><label htmlFor="model">Composition model</label><div className="select-wrap"><select id="model" value={model} onChange={event => setModel(event.target.value)}>{modelChoices.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select></div><p className="field-note">{modelChoices.find(m => m.id === model)?.kind === 'ngram' ? 'A direction shaped by local note patterns.' : 'A longer view of your melodic phrase.'}</p></div>
+        <div className="control-group"><label className="temperature-label" htmlFor="temperature">Temperature <output htmlFor="temperature">{temperature.toFixed(1)}</output></label><input id="temperature" type="range" min="0.5" max="1.3" step="0.1" value={temperature} onChange={event => setTemperature(Number(event.target.value))} aria-valuetext={`${temperature.toFixed(1)}, higher values allow more variation`} /><div className="range-labels"><span>More familiar</span><span>More exploratory</span></div></div>
+        <div className="control-pair">
+          <div className="control-group"><label htmlFor="length">Length</label><div className="select-wrap"><select id="length" value={length} onChange={event => setLength(Number(event.target.value))}>{[16, 32, 48, 64].map(n => <option key={n} value={n}>{n} events</option>)}</select></div></div>
+          <div className="control-group"><label htmlFor="count">Threads</label><div className="select-wrap"><select id="count" value={count} onChange={event => setCount(Number(event.target.value))}>{[1, 2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}</select></div></div>
+        </div>
+        <button type="button" className="button button-primary generate-button" disabled={!melody || !canGenerate || generating} aria-describedby="generation-note" onClick={() => void generate()}><Motif /> {generating ? 'Listening to your phrase…' : 'Generate continuations'}</button>
+        <p id="generation-note" className="generation-note" aria-live="polite">{!canGenerate ? (service.loading ? 'Checking the studio service…' : 'The studio service is offline, so generation is unavailable.') : !melody ? 'Choose a MIDI melody to begin.' : generating ? 'Generating on this computer. This takes a few seconds.' : 'Each run uses a new random seed.'}</p>
+        {generationError && <p className="field-error" role="alert">{generationError}</p>}
       </aside>
       <div className="studio-output">
-        <section className="melody-panel" aria-labelledby="melody-title"><div className="panel-heading"><div><p className="eyebrow">The shape of your melody</p><h2 id="melody-title">A place to begin</h2></div><div className="roll-legend"><span><i className="original-key" />Original</span><span><i className="generated-key" />Continuation</span></div></div><PianoRoll melody={melody} /><div className="playback-bar"><button type="button" className="play-button" disabled aria-label="Playback unavailable"><Icon name="play" size={16} /></button><span>Playback is being connected</span><span className="preview-label">{melody ? 'Local note preview' : 'Waiting for your melody'}</span></div></section>
-        <section className="suggestions" aria-labelledby="suggestions-title"><div className="panel-heading"><h2 id="suggestions-title">Threads to follow</h2><span className="secondary-label">Your continuations</span></div><div className="suggestion-empty"><div className="thread-mark"><Motif /></div><div><h3>The next phrase is still unwritten.</h3><p>Once generation is connected, your suggestions will live here. Listen, compare, and keep the one that feels like you.</p></div></div><div className="export-bar"><span>No continuations generated</span><div><button type="button" disabled><Icon name="download" size={16} /> MIDI</button><button type="button" disabled><Icon name="download" size={16} /> WAV</button></div></div></section>
-        <details className="readiness"><summary>Studio readiness <span>{service.loading ? 'Checking local service…' : service.error ? 'Service offline' : 'Local service connected'}</span></summary><div aria-live="polite"><p>{service.loading ? 'Checking the API and saved artifact availability.' : service.error ? 'The local API is not reachable. MIDI selection and note preview still work. Start the backend and try again.' : selectedArtifact?.artifacts_available ? `${selectedArtifact.label} artifacts and vocabulary metadata are available. Live inference remains disabled.` : 'Some selected-model artifacts are missing, unreadable, or have mismatched vocabulary metadata. Live inference remains disabled.'}</p>{service.status && <><ul>{selectedArtifact?.artifacts.map(artifact => <li key={artifact.key}><span>{artifact.label}</span><span>{!artifact.readable ? 'Unavailable' : artifact.integrity === 'mismatch' ? 'Metadata mismatch' : artifact.integrity === 'unavailable' ? 'Could not verify' : artifact.integrity === 'verified' ? 'Metadata checked' : 'File present'}</span></li>)}</ul><p className="field-note">File checks do not load weights or prove model compatibility. Dataset: Taqāsīm · {service.status.vocabulary_size ?? 'Unavailable'} vocabulary tokens.</p></>}<button type="button" className="text-link" disabled={service.loading} onClick={service.retry}>Check connection again</button></div></details>
+        <section className="melody-panel" aria-labelledby="melody-title"><div className="panel-heading"><div><p className="eyebrow">The shape of your melody</p><h2 id="melody-title">{result ? `Thread ${selected + 1} of ${result.candidates.length}` : 'A place to begin'}</h2></div><div className="roll-legend"><span><i className="original-key" />Original</span><span><i className="generated-key" />Continuation</span></div></div><PianoRoll melody={rollMelody} continuation={continuation} /><div className="playback-bar"><button type="button" className="play-button" disabled={!candidate} aria-label={playing === 'full' ? 'Stop playback' : 'Play melody and continuation'} onClick={() => candidate && listen('full', fullNotes(candidate))}><Icon name={playing === 'full' ? 'close' : 'play'} size={16} /></button><span>{candidate ? (playing === 'full' ? 'Playing your phrase, then the continuation' : 'Play your phrase and this continuation') : 'Playback starts after generation'}</span><span className="preview-label">{result ? `${modelLabel(result.model)} · ${result.maqam}` : melody ? 'Local note preview' : 'Waiting for your melody'}</span></div>{result && candidate && <div className="pace-bar"><label className="pace-toggle"><input type="checkbox" checked={paceMatch} onChange={event => choosePace(event.target.checked)} /><span>Match my melody’s pace</span></label><span className="pace-readout">Your melody {promptRate.toFixed(1)} notes/s · this thread {rate(view(candidate)).toFixed(1)} notes/s{paceMatch && candidate.rhythm.applied ? ` · timing ×${candidate.rhythm.factor.toFixed(2)}${candidate.rhythm.clamped ? ' (limit)' : ''}` : ' · model’s own timing'}</span></div>}</section>
+        <section className="suggestions" aria-labelledby="suggestions-title"><div className="panel-heading"><h2 id="suggestions-title">Threads to follow</h2><span className="secondary-label">Your continuations</span></div>
+          {!result ? <div className="suggestion-empty"><div className="thread-mark"><Motif /></div><div><h3>The next phrase is still unwritten.</h3><p>Choose a melody and generate. Your continuations will live here: listen, compare, and keep the one that feels like you.</p></div></div>
+            : <ol className="thread-list">{result.candidates.map(c => <li key={c.index} className={c.index === selected ? 'chosen' : ''}>
+              <button type="button" className="thread-select" aria-pressed={c.index === selected} onClick={() => setSelected(c.index)}><span className="thread-number">{c.index + 1}</span><span><strong>Thread {c.index + 1}</strong><span>{view(c).notes.length} notes · {view(c).duration_s.toFixed(1)} s · {rate(view(c)).toFixed(1)} notes/s{c.ended_with_eos ? ' · ended early' : ''}</span></span></button>
+              <div className="thread-actions">
+                <button type="button" onClick={() => listen(`c${c.index}`, toSynth(view(c).notes))} aria-label={playing === `c${c.index}` ? `Stop thread ${c.index + 1}` : `Play thread ${c.index + 1} alone`}><Icon name={playing === `c${c.index}` ? 'close' : 'play'} size={14} /> {playing === `c${c.index}` ? 'Stop' : 'Listen'}</button>
+                <button type="button" onClick={() => download(base64ToBlob(view(c).combined_midi_base64), `${baseName}_maqam-ai_${c.index + 1}${fileSuffix}.mid`)} aria-label={`Download thread ${c.index + 1} as MIDI`}><Icon name="download" size={14} /> MIDI</button>
+                <button type="button" onClick={() => void exportWav(c)} aria-label={`Download thread ${c.index + 1} as WAV`}><Icon name="download" size={14} /> WAV</button>
+              </div></li>)}</ol>}
+          <div className="export-bar"><span>{result ? 'MIDI and WAV include your phrase, then the continuation. WAV uses the simple browser synth.' : 'No continuations generated'}</span></div>
+          {result && result.warnings.length > 0 && <details className="result-notes"><summary>What changed when your MIDI was read ({result.warnings.length})</summary><ul>{result.warnings.map(w => <li key={w}>{w}</li>)}</ul></details>}
+        </section>
+        <details className="readiness"><summary>Studio readiness <span>{service.loading ? 'Checking local service…' : service.error ? 'Service offline' : canGenerate ? 'Generation available' : 'Generation unavailable'}</span></summary><div aria-live="polite"><p>{service.loading ? 'Checking the API and saved artifact availability.' : service.error ? 'The local API is not reachable. MIDI selection and note preview still work. Start the backend and try again.' : selectedArtifact?.inference_enabled ? `${selectedArtifact.label} artifacts and vocabulary metadata are available, and the model runs on this computer.` : 'Some selected-model artifacts are missing, unreadable, or have mismatched vocabulary metadata.'}</p>{service.status && <><ul>{selectedArtifact?.artifacts.map(artifact => <li key={artifact.key}><span>{artifact.label}</span><span>{!artifact.readable ? 'Unavailable' : artifact.integrity === 'mismatch' ? 'Metadata mismatch' : artifact.integrity === 'unavailable' ? 'Could not verify' : artifact.integrity === 'verified' ? 'Metadata checked' : 'File present'}</span></li>)}</ul><p className="field-note">Dataset: Taqāsīm · {service.status.vocabulary_size ?? 'Unavailable'} vocabulary tokens.</p>{service.status.blockers.length > 0 && <ul className="limitations">{service.status.blockers.map(b => <li key={b}>{b}</li>)}</ul>}</>}<button type="button" className="text-link" disabled={service.loading} onClick={service.retry}>Check connection again</button></div></details>
       </div>
     </div>
     <div className="studio-note"><Motif /><p>The melody stays yours.<span>MAQAM AI offers directions to explore. Your ear makes the decisions.</span></p></div>

@@ -1,0 +1,314 @@
+"""MIDI-in, MIDI-out continuation service for the frozen taqasim_v1 models.
+
+Uploaded MIDI is converted with the SAME functions that built the training data
+(src.taqasim.extract_notes, taqasim_preprocessing.reduce_monophonic,
+encode_events, event_token) and the frozen duration edges / pitch vocabulary.
+Nothing is re-fitted on uploads. Every lossy step is reported as a warning.
+
+The service returns real model output: tokens, decoded note events (seconds),
+and Standard MIDI Files (base64) for the continuation alone and for the original
+prompt followed by the continuation.
+"""
+
+import base64
+from dataclasses import dataclass
+import io
+import json
+from pathlib import Path
+
+import mido
+import numpy as np
+
+from src import generation as G
+from src import musical_metrics as M
+from src import ngram as N
+from src import playback as R
+from src import rhythm as H
+from src import taqasim as T
+from src import taqasim_preprocessing as P
+from src import tuning
+from src.duration_decoder import DurationDecoder
+from src.lstm_model import load_checkpoint
+
+MAX_BYTES = 5 * 1024 * 1024
+MIN_PROMPT_NOTES = 8
+MAX_POLYPHONY_DROP = 0.30      # reject if more than 30% of notes are removed by monophonic reduction
+MAX_UNKNOWN_PITCH = 0.20       # reject if more than 20% of prompt notes fall outside the frozen pitch vocabulary
+MAX_LENGTH = 64
+MAX_CANDIDATES = 4
+PROGRAM = 24                   # GM nylon guitar (zero-based); NOT an oud model
+NAMES = ('C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B')
+
+
+class InferenceError(ValueError):
+    """A client-facing problem with the request, with a stable machine code."""
+
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    id: str
+    label: str
+    kind: str              # 'lstm' or 'ngram'
+    path: str = ''         # LSTM checkpoint, relative to the repository root
+
+
+def _midi_b64(timeline, marker_s=None):
+    buffer = io.BytesIO()
+    _timeline_to_midi(timeline, marker_s).save(file=buffer)
+    return base64.b64encode(buffer.getvalue()).decode('ascii')
+
+
+def _timeline_to_midi(timeline, marker_s=None):
+    """Same message layout as src.playback.render_timeline_midi, but in memory."""
+    midi = mido.MidiFile(ticks_per_beat=R.TICKS_PER_BEAT)
+    track = mido.MidiTrack()
+    midi.tracks.append(track)
+    track.append(mido.MetaMessage('set_tempo', tempo=R.TEMPO, time=0))
+    track.append(mido.Message('program_change', channel=0, program=PROGRAM, time=0))
+    messages = []
+    for n in timeline.notes:
+        on = R.seconds_to_ticks(n['onset'])
+        off = max(on + 1, R.seconds_to_ticks(n['offset']))
+        messages += [(on, 2, mido.Message('note_on', note=n['pitch'], velocity=n['velocity'])),
+                     (off, 0, mido.Message('note_off', note=n['pitch'], velocity=0))]
+    if marker_s is not None:
+        messages.append((R.seconds_to_ticks(marker_s), 1, mido.MetaMessage('marker', text='continuation')))
+    previous = 0
+    for tick, _, msg in sorted(messages, key=lambda item: (item[0], item[1])):
+        track.append(msg.copy(time=tick - previous))
+        previous = tick
+    end = max(previous, R.seconds_to_ticks(timeline.duration_s))
+    track.append(mido.MetaMessage('end_of_track', time=end - previous))
+    return midi
+
+
+class ContinuationService:
+    def __init__(self, root, models, default_model, presets, default_preset, rhythm_match=True,
+                 rhythm_strength=H.DEFAULT_STRENGTH, rhythm_max_factor=H.DEFAULT_MAX_FACTOR):
+        self.root = Path(root).resolve()
+        out = self.root / P.OUTPUT_DIR
+        vocab_bytes = (out / 'vocabulary.json').read_bytes()
+        manifest = json.loads((out / 'artifact_manifest.json').read_text(encoding='utf-8'))
+        if T.sha256(vocab_bytes) != manifest['vocabulary.json']:
+            raise RuntimeError('Frozen vocabulary differs from its export manifest')
+        self.vocab_sha = T.sha256(vocab_bytes)
+        self.vocabulary = json.loads(vocab_bytes)
+        self.token_to_id = self.vocabulary['token_to_id']
+        if len(self.token_to_id) != 374:
+            raise RuntimeError('Expected the frozen 374-token vocabulary')
+        self.id_to_token = {i: t for t, i in self.token_to_id.items()}
+        self.edges = self.vocabulary['duration_edges_s']
+        self.pitch_offsets = set(self.vocabulary['pitch_offsets'])
+        self.decoder = DurationDecoder.load(self.root / 'models/playback_duration_v1/decoder_profile.json', self.vocab_sha)
+        self.specs = {m.id: m for m in models}
+        self.default_model, self.presets, self.default_preset = default_model, presets, default_preset
+        H.match_factor(1.0, 1.0, rhythm_strength, rhythm_max_factor)  # validates the settings
+        self.rhythm_match, self.rhythm_strength, self.rhythm_max_factor = rhythm_match, rhythm_strength, rhythm_max_factor
+        self._lstm, self._ngram = {}, {}
+        # Training pitch-class profile per maqam, from the frozen training performances only.
+        performances = [json.loads(line) for line in (out / 'performances.jsonl').read_text(encoding='utf-8').splitlines()]
+        self.profiles = M.pitch_class_profiles([p for p in performances if p['split'] == 'train'])
+
+    # ------------------------------------------------------------ models
+
+    def model(self, model_id, maqam):
+        spec = self.specs.get(model_id)
+        if spec is None:
+            raise InferenceError('unknown_model', f'Unknown model "{model_id}".')
+        if spec.kind == 'lstm':
+            if model_id not in self._lstm:
+                model, metadata = load_checkpoint(self.root / spec.path, expected_vocabulary_sha256=self.vocab_sha)
+                if metadata.get('test_set_used'):
+                    raise RuntimeError('Checkpoint reports test-set use')
+                self._lstm[model_id] = model
+            return G.LSTMScorer(self._lstm[model_id], maqam)
+        if maqam not in self._ngram:
+            self._ngram[maqam] = N.load(self.root / N.MODEL_DIR / f'{maqam.lower()}_order4.json.gz')
+        return G.NGramScorer(self._ngram[maqam])
+
+    def describe(self):
+        return {'models': [{'id': s.id, 'label': s.label, 'kind': s.kind} for s in self.specs.values()],
+                'default_model': self.default_model,
+                'presets': {k: v.as_dict() for k, v in self.presets.items()}, 'default_preset': self.default_preset,
+                'rhythm_match': {'default': self.rhythm_match, 'strength': self.rhythm_strength,
+                                 'max_factor': self.rhythm_max_factor},
+                'maqams': list(P.MAQAMS), 'tonic_reference': {m: NAMES[v % 12] + str(v // 12 - 1)
+                                                             for m, v in P.TONIC_REFERENCE.items()},
+                'limits': {'max_bytes': MAX_BYTES, 'min_prompt_notes': MIN_PROMPT_NOTES, 'max_length': MAX_LENGTH,
+                           'max_candidates': MAX_CANDIDATES}}
+
+    # ------------------------------------------------------------ input conversion
+
+    def read_midi(self, data):
+        if not data:
+            raise InferenceError('empty_file', 'The MIDI file is empty.')
+        if len(data) > MAX_BYTES:
+            raise InferenceError('file_too_large', 'MIDI files must be 5 MB or smaller.')
+        if data[:4] != b'MThd':
+            raise InferenceError('not_midi', 'This file does not have a Standard MIDI header.')
+        try:
+            midi = T.read_midi(data)
+            notes = T.extract_notes(midi)
+        except Exception as error:  # mido raises several exception types for malformed files
+            raise InferenceError('unreadable_midi', f'The MIDI file could not be parsed ({type(error).__name__}).') from error
+        drums = [n for n in notes if n['channel'] == 9]
+        notes = [n for n in notes if n['channel'] != 9]
+        if not notes:
+            raise InferenceError('no_notes', 'The MIDI file contains no pitched notes.')
+        return midi, notes, len(drums)
+
+    def convert(self, data, maqam, tonic_pitch_class=None):
+        """Uploaded bytes -> monophonic notes, frozen tokens, and warnings."""
+        if maqam not in P.MAQAMS:
+            raise InferenceError('maqam_required', 'Choose Rast or Bayati explicitly.')
+        midi, notes, drums = self.read_midi(data)
+        warnings, facts = [], {}
+        structure = T.structure(midi)
+        if drums:
+            warnings.append(f'{drums} percussion-channel notes were ignored.')
+        if structure['nonzero_pitchwheel_messages']:
+            warnings.append('Pitch-bend messages were ignored: the model only reads 12-tone MIDI keys.')
+        if len(structure['note_channels']) > 1:
+            warnings.append(f"Notes on {len(structure['note_channels'])} channels were merged into one melody.")
+        kept, audit = P.reduce_monophonic(notes)
+        dropped = sum(a['status'] != 'kept' for a in audit)
+        truncated = sum(a['truncated_by_s'] > 0 for a in audit)
+        facts.update(source_notes=len(notes), kept_notes=len(kept), dropped_notes=dropped, truncated_notes=truncated)
+        if dropped / len(notes) > MAX_POLYPHONY_DROP:
+            raise InferenceError('not_monophonic', f'This file looks polyphonic: {dropped} of {len(notes)} notes would be '
+                                 'removed. Upload a single melodic line.')
+        if dropped:
+            warnings.append(f'{dropped} simultaneous notes were removed (the longest note of each chord was kept).')
+        if truncated:
+            warnings.append(f'{truncated} overlapping notes were shortened to make one melodic line.')
+        if len(kept) < MIN_PROMPT_NOTES:
+            raise InferenceError('too_few_notes', f'At least {MIN_PROMPT_NOTES} notes are needed; this melody has {len(kept)}.')
+
+        # Tonic: the model assumes Rast on C and Bayati on D (pitch-class relative).
+        reference = P.TONIC_REFERENCE[maqam]
+        histogram = P.pitch_class_histogram([n['pitch'] for n in kept])
+        template = np.array([self.profiles[maqam][pc] for pc in range(12)])
+        template = np.roll(template, reference % 12)  # training profile in absolute pitch classes
+        detected_shift, score = P.best_transposition(histogram, template)
+        if tonic_pitch_class is None:
+            tonic_pitch_class = reference % 12
+        if not 0 <= int(tonic_pitch_class) <= 11:
+            raise InferenceError('invalid_tonic', 'Tonic must be a pitch class from 0 (C) to 11 (B).')
+        shift = (int(tonic_pitch_class) - reference) % 12
+        shift = shift - 12 if shift > 6 else shift
+        detected_tonic = (reference + detected_shift) % 12
+        facts.update(tonic=NAMES[int(tonic_pitch_class)], transposition_semitones=shift,
+                     profile_best_tonic=NAMES[detected_tonic], profile_correlation=round(score, 3))
+        difference = (detected_tonic - int(tonic_pitch_class)) % 12
+        if difference in (5, 7):
+            # Notebook 04: profiles cannot separate a maqam from its transposition by a fourth/fifth.
+            facts['tonic_note'] = (f'Pitch-class profile also fits {NAMES[detected_tonic]} (a fourth/fifth away); '
+                                   'this is a known ambiguity, not evidence of a wrong tonic.')
+        elif difference:
+            warnings.append(f'Tonic check: the melody\'s notes fit {maqam} on {NAMES[detected_tonic]} best, but the '
+                            f'chosen tonic is {NAMES[int(tonic_pitch_class)]}. Results may not follow the maqam; '
+                            'choose the tonic if it differs.')
+        if shift:
+            warnings.append(f'The melody was transposed by {-shift:+d} semitones to the model\'s {maqam} tonic '
+                            f'({NAMES[reference % 12]}) and the continuation transposed back.')
+        transposed = [{**n, 'pitch': n['pitch'] - shift, 'offset_original': n['offset_original']} for n in kept]
+        events = P.encode_events(transposed, maqam)
+        tokens = [P.event_token(e, self.edges, self.pitch_offsets) for e in events]
+        notes_tokens = [t for t in tokens if t.startswith('N:')]
+        unknown = sum(t.startswith('N:UNK') for t in notes_tokens)
+        if unknown / len(notes_tokens) > MAX_UNKNOWN_PITCH:
+            raise InferenceError('pitch_range', f'{unknown} of {len(notes_tokens)} notes are outside the pitch range seen in '
+                                 f'training ({min(self.pitch_offsets):+d} to {max(self.pitch_offsets):+d} semitones '
+                                 f'around {NAMES[reference % 12]}4). Check the octave and tonic.')
+        if unknown:
+            warnings.append(f'{unknown} notes are outside the trained pitch range and enter the model as "unknown pitch".')
+        long_notes = sum(e['kind'] == 'note' and e['duration_s'] > self.edges[-1] for e in events)
+        short_notes = sum(e['kind'] == 'note' and e['duration_s'] < self.edges[0] for e in events)
+        if long_notes:
+            warnings.append(f'{long_notes} notes are longer than {self.edges[-1]:.2f} s and share the longest duration class.')
+        if short_notes:
+            warnings.append(f'{short_notes} notes are shorter than {self.edges[0] * 1000:.0f} ms and share the shortest class.')
+        facts.update(events=len(tokens), rests=sum(t.startswith('R:') for t in tokens), breaks=tokens.count(P.BREAK),
+                     context_events_used=min(len(tokens), 64))
+        prompt_notes = [{'onset': n['onset'] - kept[0]['onset'], 'offset': n['offset'] - kept[0]['onset'],
+                         'pitch': n['pitch'], 'velocity': n['velocity']} for n in kept]
+        return {'tokens': tokens, 'token_ids': [self.token_to_id[t] for t in tokens], 'shift': shift,
+                'notes': prompt_notes, 'source_notes': notes, 'warnings': warnings, 'facts': facts,
+                'tonic_midi': reference + shift}
+
+    # ------------------------------------------------------------ generation
+
+    def _timing(self, timeline, shift, prompt_timeline, prompt_end):
+        notes = [{**n, 'pitch': n['pitch'] + shift} for n in timeline.notes]
+        if any(not 0 <= n['pitch'] <= 127 for n in notes):
+            raise InferenceError('pitch_range', 'The transposed continuation left the MIDI range.')
+        continuation = R.Timeline(tuple(notes), timeline.duration_s, timeline.silences)
+        joined = R.join_timelines(prompt_timeline, continuation)
+        return {'duration_s': timeline.duration_s, 'notes': notes, 'silences': list(timeline.silences),
+                'midi_base64': _midi_b64(continuation), 'combined_midi_base64': _midi_b64(joined, marker_s=prompt_end)}
+
+    def continue_midi(self, data, maqam, model_id=None, preset=None, temperature=None, length=32,
+                      candidates=1, seed=0, tonic_pitch_class=None, rhythm_match=None):
+        model_id = model_id or self.default_model
+        preset = preset or self.default_preset
+        rhythm_match = self.rhythm_match if rhythm_match is None else bool(rhythm_match)
+        if preset not in self.presets:
+            raise InferenceError('unknown_preset', f'Unknown generation preset "{preset}".')
+        if not 4 <= int(length) <= MAX_LENGTH:
+            raise InferenceError('invalid_length', f'Continuation length must be between 4 and {MAX_LENGTH} events.')
+        if not 1 <= int(candidates) <= MAX_CANDIDATES:
+            raise InferenceError('invalid_candidates', f'Request between 1 and {MAX_CANDIDATES} candidates.')
+        config = self.presets[preset]
+        if temperature is not None:
+            if not 0.1 <= float(temperature) <= 2.0:
+                raise InferenceError('invalid_temperature', 'Temperature must be between 0.1 and 2.0.')
+            config = G.DecodingConfig(**{**config.as_dict(), 'temperature': float(temperature)})
+        converted = self.convert(data, maqam, tonic_pitch_class)
+        scorer = self.model(model_id, maqam)
+        prompt_ids = converted['token_ids'][-64:]
+        prompt_tokens = converted['tokens'][-64:]
+        warnings = list(converted['warnings'])
+        warnings.append('Durations come from 8 duration classes decoded with training medians; expressive timing, '
+                        'dynamics and exact long-note lengths are not reproduced. Velocity is fixed at 80.')
+        _, tuning_warnings = tuning.apply(converted['notes'], maqam, converted['tonic_midi'])
+        warnings += tuning_warnings
+        prompt_end = max(n['offset'] for n in converted['notes'])
+        prompt_timeline = R.Timeline(tuple({k: n[k] for k in ('onset', 'offset', 'pitch', 'velocity')}
+                                           for n in converted['notes']), prompt_end)
+        # Pace is measured on the notes the model actually sees (the last 64 events).
+        context_notes = sum(t.startswith('N:') for t in prompt_tokens)
+        context = converted['notes'][-context_notes:]
+        prompt_onsets = [n['onset'] for n in context]
+        prompt_ioi = H.phrase_ioi(prompt_onsets)
+        prompt_rate = len(context) / (prompt_end - context[0]['onset'])
+        results = []
+        for index in range(int(candidates)):
+            rng = np.random.default_rng([int(seed), index])
+            g = G.generate(scorer, prompt_ids, int(length), self.token_to_id, rng, config)
+            tokens = [self.id_to_token[i] for i in g['ids']]
+            original = H.scaled_timeline(tokens, maqam, self.edges, self.decoder, 1.0)
+            matched, info = H.match(prompt_onsets, tokens, maqam, self.edges, self.decoder,
+                                    self.rhythm_strength, self.rhythm_max_factor)
+            timings = {'original': self._timing(original, converted['shift'], prompt_timeline, prompt_end),
+                       'matched': self._timing(matched, converted['shift'], prompt_timeline, prompt_end)}
+            active, other = ('matched', 'original') if rhythm_match else ('original', 'matched')
+            results.append({'index': index, 'seed': [int(seed), index], 'tokens': tokens,
+                            'ended_with_eos': g['ended_with_eos'], **timings[active], 'timing': active,
+                            'alternate': {'timing': other, **timings[other]}, 'rhythm': info.as_dict(),
+                            'statistics': {k: v for k, v in M.continuation_metrics(prompt_tokens, tokens, maqam,
+                                                                                    self.profiles).items()
+                                           if k != 'duration_bins'}})
+        if rhythm_match and any(r['rhythm']['clamped'] for r in results):
+            warnings.append(f'Pace matching reached its limit (x{self.rhythm_max_factor:g}) for at least one thread, '
+                            'so it may still move faster or slower than your melody.')
+        return {'maqam': maqam, 'model': model_id, 'preset': preset, 'decoding': config.as_dict(), 'length': int(length),
+                'prompt': {'notes': converted['notes'], 'duration_s': prompt_end, 'tokens': converted['tokens'],
+                           'facts': {**converted['facts'], 'pace_ioi_s': prompt_ioi, 'notes_per_s': round(prompt_rate, 3)}},
+                'rhythm_match': {'enabled': rhythm_match, 'strength': self.rhythm_strength,
+                                 'max_factor': self.rhythm_max_factor},
+                'candidates': results, 'warnings': warnings, 'tuning': tuning.EQUAL_TEMPERAMENT.name,
+                'vocabulary_sha256': self.vocab_sha}

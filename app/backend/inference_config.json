@@ -1,0 +1,39 @@
+{
+  "note": "Models and decoding presets served by the studio. Presets come from the validation-only studies in models/generation_study_v1 and _v2 (see docs/phase2_report.md). LSTM v1 stays the default: v2 predicts held-out events better but its generated continuations were not closer to human statistics. The temperature slider overrides only the preset's temperature. Changing this file never changes trained weights.",
+  "models": [
+    {
+      "id": "lstm",
+      "label": "LSTM v1",
+      "kind": "lstm",
+      "path": "models/lstm_v1/best.pt"
+    },
+    {
+      "id": "lstm_v2",
+      "label": "LSTM v2 (longer training)",
+      "kind": "lstm",
+      "path": "models/lstm_v2/lstm_v2_long/best.pt"
+    },
+    {
+      "id": "ngram",
+      "label": "n-gram",
+      "kind": "ngram"
+    }
+  ],
+  "default_model": "lstm",
+  "presets": {
+    "balanced": {
+      "temperature": 1.0,
+      "register_margin": 12
+    },
+    "notebook06": {
+      "temperature": 1.0
+    }
+  },
+  "default_preset": "balanced",
+  "rhythm_match": {
+    "default": true,
+    "strength": 1.0,
+    "max_factor": 2.5,
+    "note": "Bounded pace matching (src/rhythm.py), chosen on validation in models/rhythm_study_v1. Scales decoded note/rest durations toward the prompt pace; pitches and event order are unchanged."
+  }
+}

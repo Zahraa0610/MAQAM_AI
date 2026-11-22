@@ -1,4 +1,5 @@
 import { Midi } from '@tonejs/midi'
+import { bufferToBase64 } from './audio'
 
 export const MAX_MIDI_BYTES = 5 * 1024 * 1024
 export interface PreviewNote { midi: number; time: number; duration: number }
@@ -8,6 +9,8 @@ export interface MelodyPreview {
   duration: number
   trackCount: number
   notes: PreviewNote[]
+  /** The original file bytes, base64-encoded, for sending to the local API. */
+  base64: string
 }
 
 export function validateFileInfo(name: string, size: number): void {
@@ -47,7 +50,7 @@ export function parseMidiPreview(name: string, buffer: ArrayBuffer): MelodyPrevi
   if (!notes.length) throw new Error('No pitched notes were found. Choose a melody rather than a percussion-only MIDI.')
   if (notes.length > 20000) throw new Error('This melody has too many notes for the preview. Choose an excerpt under 20,000 notes.')
   return { name, size: buffer.byteLength, duration: Math.max(...notes.map(n => n.time + n.duration)),
-    trackCount: midi.tracks.filter(track => track.notes.length).length, notes }
+    trackCount: midi.tracks.filter(track => track.notes.length).length, notes, base64: bufferToBase64(buffer) }
 }
 
 export async function readMidiFile(file: File): Promise<MelodyPreview> {

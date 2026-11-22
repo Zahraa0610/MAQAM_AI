@@ -1,23 +1,25 @@
-"""Read-only artifact adapter. Deliberately never imports or loads ML models.
+"""Artifact status plus a lazily loaded continuation engine (src.inference).
 
-Future integration points (not called in Phase 1):
-src.ngram.load / generate; src.lstm_model.load_checkpoint / generate;
-src.taqasim_preprocessing.event_token; src.playback.render_tokens_midi.
-An upload needs reviewed tonic, monophony, tuning and frozen-vocabulary handling
-before those functions can safely receive its events.
+Status checks never deserialize model files. The engine (torch, checkpoints,
+frozen vocabulary) is created on the first generation request and reused.
 """
 
+import base64
+import binascii
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
+import threading
 
 from .schemas import ArtifactStatus, Capabilities, ModelStatus, StudioStatus
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-BLOCKERS = [
-    'Uploaded MIDI needs reviewed tonic and frozen-vocabulary conversion.',
-    'Quarter-tone interpretation and playback tuning are not implemented.',
-    'Generation, playback and export are not connected to the studio yet.',
+CONFIG_PATH = Path(__file__).resolve().parent / 'inference_config.json'
+LIMITATIONS = [
+    'Playback uses 12-tone MIDI keys; half-flat maqam degrees are not tuned.',
+    'Durations are decoded from 8 duration classes; expressive timing and dynamics are not reproduced.',
+    'Generated continuations have not been rated by Arabic music experts.',
 ]
 
 
@@ -25,9 +27,25 @@ class InferenceUnavailable(RuntimeError):
     pass
 
 
+class RequestRejected(ValueError):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+def load_config(path=CONFIG_PATH):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
 class InferenceService:
-    def __init__(self, root: Path = PROJECT_ROOT):
-        self.root = root
+    def __init__(self, root: Path = PROJECT_ROOT, config: dict | None = None, engine_factory=None):
+        self.root = Path(root)
+        self.config = config if config is not None else load_config()
+        self._engine_factory = engine_factory
+        self._engine = None
+        self._lock = threading.Lock()
+
+    # ------------------------------------------------------------ status (read-only)
 
     def _artifact(self, key: str, label: str, relative: str) -> ArtifactStatus:
         path = self.root / relative
@@ -39,9 +57,11 @@ class InferenceService:
             pass
         return ArtifactStatus(key=key, label=label, present=path.is_file(), readable=readable)
 
+    def runtime_available(self) -> bool:
+        return self._engine_factory is not None or importlib.util.find_spec('torch') is not None
+
     def status(self) -> StudioStatus:
-        vocabulary = self._artifact('vocabulary', 'Frozen vocabulary',
-                                    'data/processed/taqasim_v1/vocabulary.json')
+        vocabulary = self._artifact('vocabulary', 'Frozen vocabulary', 'data/processed/taqasim_v1/vocabulary.json')
         vocab_size, vocab_hash = None, None
         try:
             content = (self.root / 'data/processed/taqasim_v1/vocabulary.json').read_bytes()
@@ -55,35 +75,74 @@ class InferenceService:
             vocabulary.integrity = 'verified'
         except (OSError, ValueError, KeyError, TypeError):
             vocabulary.integrity = 'unavailable'
-
+        decoder = self._artifact('duration_decoder', 'Duration decoder profile',
+                                 'models/playback_duration_v1/decoder_profile.json')
         models = []
-        definitions = [
-            ('lstm', 'LSTM', 'models/lstm_v1/report.json', [
-                ('weights', 'LSTM weights', 'models/lstm_v1/best.pt'),
-            ]),
-            ('ngram', 'n-gram', 'models/ngram_v1/metadata.json', [
-                ('rast', 'Rast model', 'models/ngram_v1/rast_order4.json.gz'),
-                ('bayati', 'Bayati model', 'models/ngram_v1/bayati_order4.json.gz'),
-            ]),
-        ]
-        for model_id, label, metadata_path, files in definitions:
+        for spec in self.config['models']:
+            if spec['kind'] == 'lstm':
+                files = [('weights', 'LSTM weights', spec['path'])]
+                metadata_path = str(Path(spec['path']).parent / 'report.json')
+            else:
+                files = [('rast', 'Rast model', 'models/ngram_v1/rast_order4.json.gz'),
+                         ('bayati', 'Bayati model', 'models/ngram_v1/bayati_order4.json.gz')]
+                metadata_path = 'models/ngram_v1/metadata.json'
             artifacts = [self._artifact(*entry) for entry in files]
             metadata = self._artifact('metadata', 'Saved model metadata', metadata_path)
             try:
                 saved = json.loads((self.root / metadata_path).read_bytes())
-                metadata.integrity = ('verified' if vocab_hash and
-                                      saved['vocabulary_sha256'] == vocab_hash else 'mismatch')
+                metadata.integrity = ('verified' if vocab_hash and saved['vocabulary_sha256'] == vocab_hash else 'mismatch')
             except (OSError, ValueError, KeyError, TypeError):
                 metadata.integrity = 'unavailable'
-            artifacts.extend([metadata, vocabulary.model_copy()])
+            artifacts.extend([metadata, vocabulary.model_copy(), decoder.model_copy()])
             available = all(a.readable for a in artifacts) and metadata.integrity == 'verified'
-            models.append(ModelStatus(id=model_id, label=label, artifacts_available=available,
-                                      artifacts=artifacts))
-        return StudioStatus(vocabulary_size=vocab_size, capabilities=Capabilities(),
-                            models=models, blockers=BLOCKERS)
+            models.append(ModelStatus(id=spec['id'], label=spec['label'], artifacts_available=available,
+                                      inference_enabled=available and self.runtime_available(), artifacts=artifacts))
+        enabled = any(m.inference_enabled for m in models)
+        capabilities = Capabilities(midi_upload=enabled, generation=enabled, playback=enabled,
+                                    midi_export=enabled, wav_export=enabled)
+        blockers = [] if enabled else ['Model artifacts or the PyTorch runtime are not available to the API.']
+        return StudioStatus(vocabulary_size=vocab_size, capabilities=capabilities, models=models,
+                            blockers=blockers + LIMITATIONS)
 
-    def generate(self) -> None:
-        raise InferenceUnavailable(
-            'Live generation is in development. MIDI-to-model conversion and tuning '
-            'must be reviewed before uploaded melodies can be continued.'
-        )
+    # ------------------------------------------------------------ generation
+
+    def engine(self):
+        with self._lock:
+            if self._engine is None:
+                try:
+                    self._engine = (self._engine_factory or self._default_engine)()
+                except (ImportError, OSError, RuntimeError, ValueError, KeyError) as error:
+                    raise InferenceUnavailable(f'The generation engine could not start: {error}') from error
+            return self._engine
+
+    def _default_engine(self):
+        from src import generation as G
+        from src import inference as I
+        import torch
+        torch.set_num_threads(2)
+        models = [I.ModelSpec(m['id'], m['label'], m['kind'], m.get('path', '')) for m in self.config['models']]
+        presets = {name: G.DecodingConfig(**values).validate() for name, values in self.config['presets'].items()}
+        rhythm = self.config.get('rhythm_match', {})
+        return I.ContinuationService(self.root, models, self.config['default_model'], presets,
+                                     self.config['default_preset'], rhythm_match=rhythm.get('default', True),
+                                     rhythm_strength=rhythm.get('strength', 1.0),
+                                     rhythm_max_factor=rhythm.get('max_factor', 2.5))
+
+    def options(self) -> dict:
+        return self.engine().describe()
+
+    def generate(self, request) -> dict:
+        try:
+            data = base64.b64decode(request.midi_base64, validate=True)
+        except (binascii.Error, ValueError) as error:
+            raise RequestRejected('invalid_encoding', 'The MIDI file was not sent as valid base64.') from error
+        engine = self.engine()
+        try:
+            return engine.continue_midi(data, request.maqam, request.model, request.preset, request.temperature,
+                                        request.length, request.candidates, request.seed, request.tonic_pitch_class,
+                                        request.rhythm_match)
+        except ValueError as error:
+            code = getattr(error, 'code', None)
+            if code is None:
+                raise
+            raise RequestRejected(code, str(error)) from error

@@ -1,14 +1,21 @@
 # MAQAM AI
 
-## Local website — Phase 1
+## Phase 2 — working studio and validation diagnostics
 
-The landing page and composition studio now live in `app/frontend/` (React,
-TypeScript, Vite, Tailwind), with a FastAPI health/artifact-status service in
-`app/backend/`. MIDI selection and browser-local piano-roll preview work.
-Generation, playback and export in the website are explicitly unavailable while
-the upload-to-model integration is reviewed. Existing research code and models
-are unchanged. See [the application guide](app/README.md) for exact setup,
-two-terminal startup commands, API behavior and verification instructions.
+The local studio (`app/`) now continues an uploaded monophonic MIDI melody with
+the trained models. `src/inference.py` converts uploads with the same functions
+and frozen vocabulary as Notebook 04. `src/generation.py` is the single decoder
+shared by diagnostics and the website; with default settings it reproduces the
+saved Notebook 06 generations exactly. Results, settings, limitations and exact
+commands are in [the Phase 2 report](docs/phase2_report.md). Tuning, tonic and
+duration findings are in
+[maqam_tuning_and_representation.md](docs/maqam_tuning_and_representation.md).
+Setup for the website is in [the application guide](app/README.md).
+
+Frozen splits, `configs/taqasim_v1`, `data/processed/taqasim_v1`,
+`models/lstm_v1` and `models/ngram_v1` are unchanged. New experiments live in
+versioned, git-ignored folders under `models/`. No final test-set evaluation has
+been run.
 
 ## Project Overview
 

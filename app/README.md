@@ -1,36 +1,42 @@
-# MAQAM AI Studio — Phase 1
+# MAQAM AI Studio — Phase 2
 
-A local website foundation for the Taqāsīm research project. The landing page and
-composition studio use the copper, indigo, dusty blue, redwood, sand, and linen
-palette, original woven SVG motifs, and self-hosted English/Arabic typography.
+A local website for the Taqāsīm research project: upload a monophonic MIDI melody,
+choose Rast or Bayati, and generate continuations with the trained models.
 
 ## What works
 
 - Landing / studio navigation, responsive layouts, keyboard access and skip link.
-- File selection or drag-and-drop for one `.mid` / `.midi` file up to 5 MB.
-- Real browser-local note preview, file feedback, removal and error recovery.
-- Format 0/1 beat-based MIDI parsing; percussion tracks are omitted. Format 2,
-  SMPTE timing, empty melodies, and truncated track chunks are rejected.
-- Rast/Bayati, model and temperature controls. These are local selections only.
-- FastAPI health check and read-only artifact/vocabulary metadata status.
-- A typed frontend client, timeout/offline states and a connection retry action.
+- Upload of one `.mid` / `.midi` file up to 5 MB, with a browser-local note preview.
+- Real generation through `POST /api/continuations` (src/inference.py): the file is
+  converted with the same functions that built the training data (monophonic
+  reduction, frozen duration edges and pitch vocabulary, fixed tonic reference),
+  continued by the LSTM or the n-gram baseline, decoded with the training-only median
+  duration decoder and returned as notes, tokens and Standard MIDI Files.
+- Maqam (required), tonic, model, temperature, length (16-64 events) and 1-4
+  candidate "threads"; each request uses a new random seed, and the API is
+  deterministic for a fixed seed.
+- Piano roll with the prompt in blue and the selected continuation in copper.
+- Playback and WAV export with a simple browser synth (12-tone; not an oud), and
+  MIDI export of prompt + continuation.
+- "Match my melody's pace" (on by default) rescales the continuation's decoded timing toward
+  the uploaded melody's pace with a bounded factor (src/rhythm.py); the original model timing
+  stays one click away and both use the same generated notes.
+- Every lossy conversion step is returned as a warning and shown under
+  "What changed when your MIDI was read".
 
-No file is uploaded or persisted. The roll shows ordinary MIDI pitches, not
-microtonal tuning. It can display polyphonic source notes; it is not an inference
-tokenizer. Up to 20,000 pitched notes can be read, with the first 2,000 drawn for
-preview. Changing Maqam does not transpose or reinterpret the preview.
+## Honest limits
 
-## Intentionally unavailable
+- Pitches are 12-tone MIDI keys. Half-flat maqam degrees are written as ordinary keys
+  in the dataset (see src/tuning.py) and are not tuned in playback.
+- Durations are decoded from 8 duration classes; expressive timing, dynamics and long
+  held notes are not reproduced.
+- Uploads with more than 30% simultaneous notes, fewer than 8 notes or more than 20%
+  out-of-range pitches are rejected with a clear message.
+- No generated continuation has been rated by Arabic music experts yet.
 
-Live generation, playback, suggestion selection, MIDI export and WAV export are
-disabled and labelled as in development. No sample results are fabricated.
-The research functions work offline but are not connected to uploaded MIDI.
-Tonic selection, microtones, polyphony reduction, out-of-vocabulary notes and
-model compatibility need review before implementing that connection.
-
-`InferenceService.generate()` raises `InferenceUnavailable`. The reserved
-`POST /api/continuations` endpoint returns HTTP **503** with
-`detail.code = "inference_not_enabled"`; it has no upload/request contract yet.
+API errors use `{"detail": {"code", "message"}}`: 422 for rejected files/settings
+(codes such as `not_midi`, `not_monophonic`, `too_few_notes`, `pitch_range`,
+`maqam_required`) and 503 when the model engine cannot start.
 
 ## Local setup (Windows PowerShell)
 
@@ -64,8 +70,8 @@ API documentation: **http://127.0.0.1:8000/docs**.
 Stop each server with Ctrl+C.
 
 On macOS/Linux, use `app/backend/.venv/bin/python` in place of the Windows venv
-executable. Install `requirements.txt` separately only when running the existing
-research pipeline; the Phase 1 API does not import PyTorch or that pipeline.
+executable. The API now imports PyTorch (CPU) for inference; `app/backend/requirements.txt`
+installs it. The models load on the first generation request.
 
 Vite proxies same-origin `/api` requests to port 8000. No wildcard CORS or public
 hosting is configured. The UI works without the API, with an explicit offline

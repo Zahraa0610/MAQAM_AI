@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type React from 'react'
-import type { MelodyPreview } from './midi'
+import type { MelodyPreview, PreviewNote } from './midi'
 import { CX, CY, HEIGHT, LOOM_LINES, MOTIF_CELLS, MOTIF_LINES, PALETTE, STAIRCASE, UNIT, WEAVE_REACH, WEAVE_STEPS, WIDTH, cellPath, linePath } from './textile'
 
 export function Motif({ className = '' }: { className?: string }) {
@@ -93,17 +93,30 @@ export function Icon({ name, size = 20 }: { name: 'upload' | 'play' | 'download'
 
 const pitchName = (pitch: number) => `${['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][pitch % 12]}${Math.floor(pitch / 12) - 1}`
 
-export function PianoRoll({ melody }: { melody: MelodyPreview | null }) {
+export interface RollContinuation { notes: PreviewNote[]; start: number; duration: number }
+
+export function PianoRoll({ melody, continuation = null }: { melody: MelodyPreview | null; continuation?: RollContinuation | null }) {
   const notes = melody?.notes ?? []
-  const low = Math.min(60, ...notes.map(n => n.midi)) - 2
-  const high = Math.max(72, ...notes.map(n => n.midi)) + 2
+  const added = continuation?.notes ?? []
+  const low = Math.min(60, ...notes.map(n => n.midi), ...added.map(n => n.midi)) - 2
+  const high = Math.max(72, ...notes.map(n => n.midi), ...added.map(n => n.midi)) + 2
   const rows = high - low + 1
-  const total = Math.max(8, (melody?.duration ?? 8) * 1.35)
-  const boundary = melody ? 52 + melody.duration / total * 864 : 638
+  const end = continuation ? continuation.start + continuation.duration : melody?.duration ?? 8
+  const total = Math.max(8, continuation ? end * 1.08 : end * 1.35)
+  const boundaryTime = continuation ? continuation.start : melody?.duration
+  const boundary = boundaryTime !== undefined ? 52 + boundaryTime / total * 864 : 638
+  const scroller = useRef<HTMLDivElement>(null)
+  // On narrow screens the roll scrolls sideways: bring a new continuation into view.
+  const continuationKey = continuation ? `${continuation.start}|${continuation.duration}|${continuation.notes.length}` : ''
+  useEffect(() => {
+    const el = scroller.current
+    if (!el || !continuationKey || el.scrollWidth <= el.clientWidth) return
+    el.scrollLeft = Math.max(0, boundary / 960 * el.scrollWidth - el.clientWidth * 0.35)
+  }, [continuationKey, boundary])
   const rowHeight = 222 / rows
   return <div className={`piano-roll ${melody ? 'has-melody' : ''}`}>
-    <div className="roll-scroll" tabIndex={0} role="region" aria-label="Piano roll, scroll horizontally on small screens">
-      <svg viewBox="0 0 960 280" role="img" aria-label={melody ? `Original melody: ${notes.length} notes over ${melody.duration.toFixed(1)} seconds. No generated notes.` : 'Empty piano roll. Select a MIDI file to preview its notes.'}>
+    <div className="roll-scroll" ref={scroller} tabIndex={0} role="region" aria-label="Piano roll, scroll horizontally on small screens">
+      <svg viewBox="0 0 960 280" role="img" aria-label={melody ? `Original melody: ${notes.length} notes over ${melody.duration.toFixed(1)} seconds. ${continuation ? `Continuation: ${added.length} generated notes over ${continuation.duration.toFixed(1)} seconds.` : 'No generated notes.'}` : 'Empty piano roll. Select a MIDI file to preview its notes.'}>
         <rect x="52" y="32" width="864" height="222" fill="var(--paper)" />
         {Array.from({ length: rows }, (_, i) => {
           const pitch = high - i
@@ -123,9 +136,11 @@ export function PianoRoll({ melody }: { melody: MelodyPreview | null }) {
         <path d={`M${boundary} 32V254`} stroke="var(--copper)" strokeDasharray="4 5" opacity=".6" />
         {notes.slice(0, 2000).map((note, i) => <rect key={i} x={52 + note.time / total * 864} y={32 + (high - note.midi) * rowHeight + .5}
           width={Math.max(2, note.duration / total * 864)} height={Math.max(1, rowHeight - 1)} fill="var(--blue)"><title>{pitchName(note.midi)}, {note.time.toFixed(2)} seconds</title></rect>)}
+        {continuation && added.map((note, i) => <rect key={`c${i}`} className="continuation-note" x={52 + (continuation.start + note.time) / total * 864} y={32 + (high - note.midi) * rowHeight + .5}
+          width={Math.max(2, note.duration / total * 864)} height={Math.max(1, rowHeight - 1)} fill="var(--copper)"><title>Continuation: {pitchName(note.midi)}, {(continuation.start + note.time).toFixed(2)} seconds</title></rect>)}
       </svg>
     </div>
     {!melody && <div className="roll-empty"><Icon name="music" size={27} /><p>Your melody begins here.</p><span>Select a MIDI file to see the notes.</span></div>}
-    <div className="roll-caption"><span>{melody ? `${notes.length.toLocaleString()} pitched notes · ${melody.duration.toFixed(1)} seconds${notes.length > 2000 ? ' · First 2,000 notes shown' : ''}` : 'A little space for your next idea.'}</span><span>Seconds · 12-tone preview</span></div>
+    <div className="roll-caption"><span>{melody ? `${notes.length.toLocaleString()} pitched notes · ${melody.duration.toFixed(1)} seconds${continuation ? ` · ${added.length} continuation notes · ${continuation.duration.toFixed(1)} seconds` : ''}${notes.length > 2000 ? ' · First 2,000 notes shown' : ''}` : 'A little space for your next idea.'}</span><span>Seconds · 12-tone preview</span></div>
   </div>
 }

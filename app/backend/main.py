@@ -2,14 +2,17 @@
 
 from fastapi import FastAPI, HTTPException
 
-from .schemas import HealthResponse, StudioStatus, UnavailableDetail
-from .service import InferenceService, InferenceUnavailable
+from .schemas import ContinuationRequest, ContinuationResponse, ErrorDetail, HealthResponse, StudioStatus, UnavailableDetail
+from .service import InferenceService, InferenceUnavailable, RequestRejected
 
 
 def create_app(service: InferenceService | None = None) -> FastAPI:
     adapter = service if service is not None else InferenceService()
-    api = FastAPI(title='MAQAM Studio API', version='0.1.0',
-                  description='Local Phase 1 foundation. Inference is not enabled.')
+    api = FastAPI(title='MAQAM Studio API', version='0.2.0',
+                  description='Local MAQAM AI studio: MIDI upload, maqam-conditioned continuation and MIDI export.')
+
+    def unavailable(error):
+        return HTTPException(status_code=503, detail=UnavailableDetail(message=str(error)).model_dump())
 
     @api.get('/api/health', response_model=HealthResponse)
     def health() -> HealthResponse:
@@ -19,14 +22,23 @@ def create_app(service: InferenceService | None = None) -> FastAPI:
     def studio_status() -> StudioStatus:
         return adapter.status()
 
-    @api.post('/api/continuations', status_code=503,
-              responses={503: {'description': 'Inference is not enabled in Phase 1.'}})
-    def continuations() -> None:
+    @api.get('/api/studio/options', responses={503: {'description': 'Generation engine unavailable.'}})
+    def studio_options() -> dict:
         try:
-            adapter.generate()
+            return adapter.options()
         except InferenceUnavailable as error:
-            detail = UnavailableDetail(message=str(error))
-            raise HTTPException(status_code=503, detail=detail.model_dump()) from error
+            raise unavailable(error) from error
+
+    @api.post('/api/continuations', response_model=ContinuationResponse,
+              responses={422: {'description': 'The MIDI file or settings were rejected.'},
+                         503: {'description': 'Generation engine unavailable.'}})
+    def continuations(request: ContinuationRequest) -> dict:
+        try:
+            return adapter.generate(request)
+        except RequestRejected as error:
+            raise HTTPException(status_code=422, detail=ErrorDetail(code=error.code, message=str(error)).model_dump()) from error
+        except InferenceUnavailable as error:
+            raise unavailable(error) from error
 
     return api
 
