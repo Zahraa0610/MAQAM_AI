@@ -14,6 +14,18 @@
       "path": "models/lstm_v2/lstm_v2_long/best.pt"
     },
     {
+      "id": "v3_main",
+      "label": "LSTM v3 (experimental)",
+      "kind": "lstm_v3",
+      "path": "models/v3/v3_main/best.pt"
+    },
+    {
+      "id": "v3_stretch_moderate_s42",
+      "label": "LSTM v3 stretch (experimental)",
+      "kind": "lstm_v3",
+      "path": "models/v3/v3_stretch_moderate_s42/best.pt"
+    },
+    {
       "id": "ngram",
       "label": "n-gram",
       "kind": "ngram"

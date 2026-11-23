@@ -40,6 +40,9 @@ MODEL_FILES = [
     # Full resumable training state (optimizer/RNG), where it exists locally.
     'models/lstm_v1/training_state.pt', 'models/lstm_v1/recovery_start.pt', 'models/lstm_v1/recovery_history.json',
     'models/lstm_v2/lstm_v2_long/training_state.pt',
+    # Paused capacity ablation (2 epochs done); resumes with `python -m src.lstm_v2_training lstm_v2_h256`.
+    'models/lstm_v2/lstm_v2_h256/best.pt', 'models/lstm_v2/lstm_v2_h256/history.json',
+    'models/lstm_v2/lstm_v2_h256/training_state.pt',
     'models/lstm_v2/lstm_v2_long/best.pt', 'models/lstm_v2/lstm_v2_long/report.json',
     'models/lstm_v2/lstm_v2_long/history.json', 'models/lstm_v2/lstm_v2_long/paired_comparison_vs_v1.json',
     'models/ngram_v1/rast_order4.json.gz', 'models/ngram_v1/bayati_order4.json.gz', 'models/ngram_v1/metadata.json',
