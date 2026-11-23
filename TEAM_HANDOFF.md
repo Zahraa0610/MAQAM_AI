@@ -3,17 +3,22 @@
 This gets you the same code, data, trained models and website that Zahraa has. It takes about
 30–45 minutes, mostly installs. Everything runs on CPU; no GPU is needed.
 
-You will receive two private ZIPs from Zahraa (not via GitHub):
+You get the **code from GitHub** (`main`, which includes all the v3 and round-2 code since commit
+`7098528` on 2026-11-23) and the **trained models from one private ZIP** that Zahraa sends you:
 
 | ZIP | What it holds |
 |---|---|
-| `MAQAM_AI_code_snapshot.zip` | The full working code: every file Git tracks, plus the new v3 code that isn't committed yet. Only needed until Zahraa pushes; after that, `git clone` replaces it. |
-| `MAQAM_AI_models_for_Aya.zip` | Trained checkpoints and their metadata: LSTM v1 and v2, the n-gram baseline, and all eight v3 runs, plus the frozen vocabularies and validation results. It also has the full resumable training state (optimizer and RNG) for LSTM v1 and v2. |
+| `MAQAM_AI_models_for_Aya.zip` (~46 MB) | Trained checkpoints and their metadata: LSTM v1 and v2, the n-gram baseline, and all eight v3 runs, plus the frozen vocabularies and validation results. It also has the full resumable training state (optimizer and RNG) for LSTM v1, LSTM v2 and the paused `lstm_v2_h256` ablation. |
+
+`MAQAM_AI_code_snapshot.zip` was a stopgap from before the push. You don't need it; use `git clone`.
 
 **v3 resume state:** the v3 `last.pt` files were never downloaded from Colab. They are in Zahraa's
-Google Drive at `MyDrive/MAQAM_AI_v3/runs/<run>/last.pt` (round 2 is in the same folder). You only
-need them to continue training an existing v3 run, and if so Zahraa can share that Drive folder
-with you. The `best.pt` files in the ZIP are enough for evaluation, listening tests and the website.
+Google Drive at `MyDrive/MAQAM_AI_v3/runs/<run>/last.pt`. In practice you won't need them. All
+eight v3 runs **finished by early stopping**, so resuming one exits immediately. Changing any
+training setting (more epochs, a different patience) makes `last.pt` refuse to load with "made
+with a different config", so a changed setting is always a new experiment: a new config name
+and a new output folder. The `best.pt` files in the ZIP are enough for evaluation, listening
+tests and the website.
 
 What is deliberately **not** included:
 - the raw Taqāsīm dataset (you download it from its source in step 3);
@@ -21,7 +26,7 @@ What is deliberately **not** included:
 - the private listening answer keys and the expert listening packages;
 - audio renders and any secrets.
 
-Keep both ZIPs private, and don't post them or upload them anywhere public. The dataset has no
+Keep the ZIP private, and don't post them or upload them anywhere public. The dataset has no
 explicit licence yet (academic-use permission is still to be confirmed), and the checkpoints are
 derived from it.
 
@@ -36,19 +41,14 @@ derived from it.
 names, and deep folders hit Windows' 260-character path limit. Avoid OneDrive or Desktop
 subfolders several levels deep.
 
-**Until Zahraa pushes**, unzip `MAQAM_AI_code_snapshot.zip` into a new folder called `MAQAM_AI`.
-Then, from inside that folder:
-
 ```powershell
-git init   # optional: lets you diff against the pushed version later
-```
-
-**After Zahraa pushes**, use the repository instead:
-
-```powershell
+cd C:\
 git clone https://github.com/Zahraa0610/MAQAM_AI.git
 cd MAQAM_AI
+git log -1 --oneline   # should be 7098528 or newer
 ```
+
+Later, to pick up Zahraa's changes: `git switch main` then `git pull`.
 
 All commands below run from this folder: the **repository root**, the one that contains `src/`,
 `app/`, `configs/` and `tests/`.
@@ -116,8 +116,8 @@ Copy `MAQAM_AI_models_for_Aya.zip` into the repository root, then:
    Expand-Archive MAQAM_AI_models_for_Aya.zip -DestinationPath . -Force
    ```
 
-`TRANSFER_MANIFEST_models.json` (and `TRANSFER_MANIFEST_code.json` from the code snapshot) list
-every file with its SHA-256 hash.
+`TRANSFER_MANIFEST_models.json` lists every file with its SHA-256 hash. It's an untracked file at
+the repository root; delete it or leave it, but don't commit it.
 
 ## 5. Check that everything works
 
@@ -129,8 +129,8 @@ Expect 185 tests with 1 skipped (the FastAPI test, which runs in the website env
 instead). If you skipped the AMICOR step, the two `test_preprocessing` tests fail with "Raw data
 not found"; that's expected.
 
-This whole setup (steps 2–6) was rehearsed on 2026-11-23 in an empty folder, using only the two
-ZIPs and the raw archives. The rebuilt data matched the checkpoints byte for byte, all 185 tests
+This whole setup (steps 2–6) was rehearsed on 2026-11-23 in an empty folder, using only the code,
+the model ZIP and the raw archives. The rebuilt data matched the checkpoints byte for byte, all 185 tests
 passed (1 skipped), and the website generated with all three models.
 
 ## 6. Run the website
@@ -159,7 +159,47 @@ The v3 models are research checkpoints and are not on the website yet.
 
 Website tests: `.\app\backend\.venv\Scripts\python.exe -m unittest discover -s app/backend/tests`.
 
-## 7. Where things are
+## 7. Keep your work separate and merge it safely
+
+Never work directly on `main`. Use one branch per task:
+
+```powershell
+git switch main
+git pull
+git switch -c aya/drift-diagnosis
+# ... work, then commit small steps on your branch:
+git add src/v3/drift.py tests/test_v3_drift.py docs/drift_report.md
+git commit -m "Add drift diagnosis by continuation position"
+git push -u origin aya/drift-diagnosis
+```
+
+Then open a pull request on GitHub into `main` and ask Zahraa to review it before merging.
+
+Before opening the pull request, update your branch with `git switch main`, `git pull`,
+`git switch aya/drift-diagnosis`, `git merge main`, then re-run the tests.
+
+- **Add files by name.** Don't use `git add .`: it can pick up `TRANSFER_MANIFEST_models.json`,
+  `app/frontend/.vite/` or other local files. `models/`, `data/` and `dist/` are ignored, but check
+  `git status` before every commit.
+- **Write new experiments under new names.** Use a new config in `configs/taqasim_v3/experiments/`
+  and a new folder under `models/v3/`, so the two of you never edit the same results.
+- **Share results as numbers in a report** (e.g. `docs/...md`) plus, if needed, a small ZIP of the
+  new run folder. Use the same ZIP structure as the transfer (`python -m src.team_transfer` shows
+  the pattern). Never commit checkpoints.
+- **Conflicts are most likely** in `PHASE4_PROGRESS.md`, `README.md` and
+  `app/backend/inference_config.json`. Agree who edits which one.
+
+## 8. Resuming or continuing training
+
+| Situation | What to do |
+|---|---|
+| A Colab v3 run was interrupted | Re-run Notebook 07 Steps 1–4, then Step 6. The notebook finds `MyDrive/MAQAM_AI_v3/runs/<run>/last.pt` and continues exactly, and finished runs are skipped. Locally, re-running the same `python -m src.v3.train --data data/processed/taqasim_v3 --config <config> --out <same folder>` command does the same. |
+| You want to continue a finished v3 run | You can't, by design: it early-stopped, and changing settings breaks the resume signature. Make a new config (copy one in `configs/taqasim_v3/experiments/`, change `name` and the setting) and train it into a new folder. |
+| You need a new v3 experiment on Colab | Add the config, rebuild the bundle with `python -m src.v3.package_colab`, upload `dist/maqam_v3_colab_bundle.zip` to your own `MyDrive/MAQAM_AI_v3/`, and add the run name to Notebook 07 Step 6. That step checks each config changes only its intended setting, so extend its `EXPECTED_CHANGES` list. Bring results back with `python -m src.v3.import_runs`. |
+| The paused `lstm_v2_h256` ablation (2 epochs done) | `python -m src.lstm_v2_training lstm_v2_h256` resumes from `models/lstm_v2/lstm_v2_h256/training_state.pt` (in the ZIP). |
+| LSTM v1 | Finished. Notebook 06 can resume with `MAQAM_LSTM_RESUME=1`, but there's no reason to retrain it. |
+
+## 9. Where things are
 
 | What | Where |
 |---|---|
@@ -170,7 +210,9 @@ Website tests: `.\app\backend\.venv\Scripts\python.exe -m unittest discover -s a
 | Colab training notebook | `notebooks/07_colab_training.ipynb` |
 | Model comparison tables | `models/v3/comparison_round2/COMPARE.md` (round 2), `models/v3/comparison/COMPARE.md` (round 1) |
 
-## 8. Where the research stands (2026-11-23)
+| Full project status report (LaTeX) | `docs/MAQAM_AI_PROJECT_STATUS.tex`, figures in `docs/figures/` |
+
+## 10. Where the research stands (2026-11-23)
 
 - **Website default:** LSTM v1. LSTM v2 and the n-gram are selectable.
 - **v3** (8 checkpoints in the ZIP): every v3 run predicts real validation music better than v1
@@ -184,14 +226,15 @@ Website tests: `.\app\backend\.venv\Scripts\python.exe -m unittest discover -s a
 - **Not started:** the drift diagnosis (why Bayati's characteristic notes fade during free
   generation), and the final summary and submission checklist. The deadline is 2026-11-30.
 
-## 9. Rules we're keeping until the final evaluation
+## 11. Rules we're keeping until the final evaluation
 
 - **Never touch the test set.** No script should read test data until the model and generation
   settings are frozen. `configs/taqasim_v1/` holds the frozen membership; never regenerate it.
 - **Never overwrite a checkpoint** under `models/`. New experiments get new names.
   `src.v3.import_runs` refuses to overwrite.
-- **Don't commit, push or merge** without agreeing first. `models/`, `data/` and `dist/` are
-  git-ignored on purpose.
+- **Commit and push only on your own branch; merge into `main` only through a reviewed pull
+  request** (section 7). `models/`, `data/` and `dist/` are git-ignored on purpose; never force-add
+  them.
 - **Keep the listening test blind.** Only the `dist/MAQAM_AI_listening_test*.zip` files go to
   listeners. The answer keys (`PRIVATE_answer_key.json`, under `models/`) stay with Zahraa until
   the ratings are in.
