@@ -1,0 +1,7 @@
+{
+  "version": "taqasim_v3",
+  "exclude_from_training": [],
+  "criterion": "Ablation: keep the three Bayati tonic-conflict training files (taqasim:0077, 0084, 0087). Build into data/processed/taqasim_v3_keep_conflicts and train v3_main on that package to measure the effect of the filter.",
+  "scope": "Training only; validation/test membership unchanged.",
+  "requires_expert_confirmation": true
+}

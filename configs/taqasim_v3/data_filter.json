@@ -1,0 +1,8 @@
+{
+  "version": "taqasim_v3",
+  "exclude_from_training": ["taqasim:0077", "taqasim:0084", "taqasim:0087"],
+  "criterion": "Notebook 04 tonic evidence = 'conflict' (neither the final note nor the pitch-class profile supports the fixed Bayati tonic D). 0077 (Rami violin, final C, profile shift +10 -> C), 0084 (Rami qanun, final F, shift +10 -> C), 0087 (Rami qanun, final A, shift +5). If these are performed on another tonic, their tonic-relative pitch offsets are inconsistent with the rest of the Bayati data.",
+  "scope": "Training statistics and training windows only. Validation/test membership is unchanged. All three are frozen TRAINING performances.",
+  "reversible": "Set exclude_from_training to [] and rebuild for the ablation 'v3_keep_conflicts'.",
+  "requires_expert_confirmation": true
+}

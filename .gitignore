@@ -52,3 +52,7 @@ app/frontend/dist/
 *.tsbuildinfo
 app/frontend/test-results/
 app/frontend/playwright-report/
+
+# Phase 3 (v3) local runs and the Colab upload bundle
+models/v3/
+dist/

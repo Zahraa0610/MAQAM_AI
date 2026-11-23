@@ -27,6 +27,7 @@ from src import rhythm as H
 from src import taqasim as T
 from src import taqasim_preprocessing as P
 from src import tuning
+from src.v3 import serve as V3
 from src.duration_decoder import DurationDecoder
 from src.lstm_model import load_checkpoint
 
@@ -108,7 +109,7 @@ class ContinuationService:
         self.default_model, self.presets, self.default_preset = default_model, presets, default_preset
         H.match_factor(1.0, 1.0, rhythm_strength, rhythm_max_factor)  # validates the settings
         self.rhythm_match, self.rhythm_strength, self.rhythm_max_factor = rhythm_match, rhythm_strength, rhythm_max_factor
-        self._lstm, self._ngram = {}, {}
+        self._lstm, self._ngram, self._v3 = {}, {}, {}
         # Training pitch-class profile per maqam, from the frozen training performances only.
         performances = [json.loads(line) for line in (out / 'performances.jsonl').read_text(encoding='utf-8').splitlines()]
         self.profiles = M.pitch_class_profiles([p for p in performances if p['split'] == 'train'])
@@ -119,6 +120,11 @@ class ContinuationService:
         spec = self.specs.get(model_id)
         if spec is None:
             raise InferenceError('unknown_model', f'Unknown model "{model_id}".')
+        if spec.kind == 'lstm_v3':
+            if model_id not in self._v3:
+                from src.v3.serve import V3Generator
+                self._v3[model_id] = V3Generator(self.root, spec.path)
+            return self._v3[model_id]
         if spec.kind == 'lstm':
             if model_id not in self._lstm:
                 model, metadata = load_checkpoint(self.root / spec.path, expected_vocabulary_sha256=self.vocab_sha)
@@ -238,7 +244,7 @@ class ContinuationService:
                          'pitch': n['pitch'], 'velocity': n['velocity']} for n in kept]
         return {'tokens': tokens, 'token_ids': [self.token_to_id[t] for t in tokens], 'shift': shift,
                 'notes': prompt_notes, 'source_notes': notes, 'warnings': warnings, 'facts': facts,
-                'tonic_midi': reference + shift}
+                'tonic_midi': reference + shift, 'events': events}
 
     # ------------------------------------------------------------ generation
 
@@ -283,25 +289,37 @@ class ContinuationService:
         context_notes = sum(t.startswith('N:') for t in prompt_tokens)
         context = converted['notes'][-context_notes:]
         prompt_onsets = [n['onset'] for n in context]
-        prompt_ioi = H.phrase_ioi(prompt_onsets)
+        prompt_offsets = [n['offset'] for n in context]
+        prompt_ioi = H.phrase_ioi(prompt_onsets, offsets=prompt_offsets)
         prompt_rate = len(context) / (prompt_end - context[0]['onset'])
+        if self.specs[model_id].kind == 'lstm_v3' and config.repetition_penalty > 1:
+            warnings.append('The v3 model does not use the repetition penalty of this preset.')
         results = []
         for index in range(int(candidates)):
             rng = np.random.default_rng([int(seed), index])
-            g = G.generate(scorer, prompt_ids, int(length), self.token_to_id, rng, config)
-            tokens = [self.id_to_token[i] for i in g['ids']]
-            original = H.scaled_timeline(tokens, maqam, self.edges, self.decoder, 1.0)
-            matched, info = H.match(prompt_onsets, tokens, maqam, self.edges, self.decoder,
-                                    self.rhythm_strength, self.rhythm_max_factor)
+            if self.specs[model_id].kind == 'lstm_v3':
+                tokens, original, ended = scorer.continue_events(
+                    converted['events'], maqam, int(length), rng, config.temperature, config.top_p, config.register_margin)
+                metric_tokens = V3.pseudo_v1_tokens(tokens)
+            else:
+                g = G.generate(scorer, prompt_ids, int(length), self.token_to_id, rng, config)
+                tokens, ended = [self.id_to_token[i] for i in g['ids']], g['ended_with_eos']
+                original = H.scaled_timeline(tokens, maqam, self.edges, self.decoder, 1.0)
+                metric_tokens = tokens
+            matched, info = H.match_timeline(prompt_onsets, original, self.rhythm_strength, self.rhythm_max_factor,
+                                             prompt_offsets=prompt_offsets)
             timings = {'original': self._timing(original, converted['shift'], prompt_timeline, prompt_end),
                        'matched': self._timing(matched, converted['shift'], prompt_timeline, prompt_end)}
             active, other = ('matched', 'original') if rhythm_match else ('original', 'matched')
             results.append({'index': index, 'seed': [int(seed), index], 'tokens': tokens,
-                            'ended_with_eos': g['ended_with_eos'], **timings[active], 'timing': active,
+                            'ended_with_eos': ended, **timings[active], 'timing': active,
                             'alternate': {'timing': other, **timings[other]}, 'rhythm': info.as_dict(),
-                            'statistics': {k: v for k, v in M.continuation_metrics(prompt_tokens, tokens, maqam,
+                            'statistics': {k: v for k, v in M.continuation_metrics(prompt_tokens, metric_tokens, maqam,
                                                                                     self.profiles).items()
                                            if k != 'duration_bins'}})
+        if rhythm_match and not all(r['rhythm']['applied'] for r in results):
+            warnings.append('Pace matching could not measure the pace of your melody or of a thread (too few notes '
+                            "within phrases), so those threads keep the model's own timing.")
         if rhythm_match and any(r['rhythm']['clamped'] for r in results):
             warnings.append(f'Pace matching reached its limit (x{self.rhythm_max_factor:g}) for at least one thread, '
                             'so it may still move faster or slower than your melody.')

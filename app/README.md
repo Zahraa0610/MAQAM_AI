@@ -24,6 +24,14 @@ choose Rast or Bayati, and generate continuations with the trained models.
 - Every lossy conversion step is returned as a warning and shown under
   "What changed when your MIDI was read".
 
+## Model kinds in `inference_config.json`
+
+| `kind` | Model | Notes |
+|---|---|---|
+| `lstm` | LSTM v1 / v2 (frozen taqasim_v1 vocabulary) | v1 is the default |
+| `ngram` | Order-4 Kneser-Ney baseline | one model per maqam |
+| `lstm_v3` | taqasim_v3 LSTM (`src/v3/serve.py`) | Not configured yet. Add it only after a trained checkpoint passes the listening test (see `OVERNIGHT_HANDOVER.md`). It needs `data/processed/taqasim_v3/v3_vocabulary.json`, and the checkpoint must match it. |
+
 ## Honest limits
 
 - Pitches are 12-tone MIDI keys. Half-flat maqam degrees are written as ordinary keys

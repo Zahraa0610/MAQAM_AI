@@ -47,6 +47,15 @@ class FactorTests(unittest.TestCase):
         self.assertAlmostEqual(H.match_factor(0.4, 0.1, strength=0.5).factor, 2.0)
         self.assertEqual(H.match_factor(0.4, 0.1, strength=0).factor, 1.0)
 
+    def test_slow_legato_melodies_keep_their_pace_when_offsets_are_known(self):
+        onsets = [i * 1.2 for i in range(10)]                         # 1.2 s legato notes, no silence
+        self.assertIsNone(H.phrase_ioi(onsets))                       # validated research rule: all look like breaks
+        self.assertAlmostEqual(H.phrase_ioi(onsets, offsets=[o + 1.2 for o in onsets]), 1.2)
+        # ...but a real silence longer than the break threshold is still excluded.
+        onsets2 = [0, 0.5, 1.0, 1.5, 4.0, 4.5]
+        offsets2 = [0.5, 1.0, 1.5, 1.8, 4.5, 5.0]
+        self.assertAlmostEqual(H.phrase_ioi(onsets2, offsets=offsets2), 0.5)
+
     def test_missing_pace_leaves_timing_unchanged(self):
         info = H.match_factor(None, 0.2)
         self.assertEqual((info.factor, info.applied), (1.0, False))
@@ -123,6 +132,14 @@ class InferenceExportTests(unittest.TestCase):
             original = len(c['alternate']['notes']) / c['alternate']['duration_s']
             self.assertLess(rate, original)
             self.assertTrue(1 <= c['rhythm']['factor'] <= 2.5)
+
+    def test_very_slow_uploads_are_pace_matched_up_to_the_limit(self):
+        result = self.service.continue_midi(slow_midi([62, 64, 65, 67, 65, 64, 62, 65, 67, 69, 67, 65], 1.2), 'Bayati',
+                                            length=24, seed=2)
+        info = result['candidates'][0]['rhythm']
+        self.assertTrue(info['applied'])
+        self.assertAlmostEqual(info['prompt_ioi_s'], 1.2, places=3)
+        self.assertGreater(info['factor'], 1.0)
 
     def test_rhythm_match_can_be_turned_off_per_request(self):
         on = self.service.continue_midi(self.slow, 'Bayati', length=16, seed=9)['candidates'][0]

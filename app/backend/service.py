@@ -79,18 +79,25 @@ class InferenceService:
                                  'models/playback_duration_v1/decoder_profile.json')
         models = []
         for spec in self.config['models']:
-            if spec['kind'] == 'lstm':
+            if spec['kind'] in ('lstm', 'lstm_v3'):
                 files = [('weights', 'LSTM weights', spec['path'])]
                 metadata_path = str(Path(spec['path']).parent / 'report.json')
             else:
                 files = [('rast', 'Rast model', 'models/ngram_v1/rast_order4.json.gz'),
                          ('bayati', 'Bayati model', 'models/ngram_v1/bayati_order4.json.gz')]
                 metadata_path = 'models/ngram_v1/metadata.json'
+            expected_hash = vocab_hash
+            if spec['kind'] == 'lstm_v3':  # v3 uses its own frozen vocabulary (data/processed/taqasim_v3)
+                files.append(('v3_vocabulary', 'v3 vocabulary', 'data/processed/taqasim_v3/v3_vocabulary.json'))
+                try:
+                    expected_hash = hashlib.sha256((self.root / 'data/processed/taqasim_v3/v3_vocabulary.json').read_bytes()).hexdigest()
+                except OSError:
+                    expected_hash = None
             artifacts = [self._artifact(*entry) for entry in files]
             metadata = self._artifact('metadata', 'Saved model metadata', metadata_path)
             try:
                 saved = json.loads((self.root / metadata_path).read_bytes())
-                metadata.integrity = ('verified' if vocab_hash and saved['vocabulary_sha256'] == vocab_hash else 'mismatch')
+                metadata.integrity = ('verified' if expected_hash and saved['vocabulary_sha256'] == expected_hash else 'mismatch')
             except (OSError, ValueError, KeyError, TypeError):
                 metadata.integrity = 'unavailable'
             artifacts.extend([metadata, vocabulary.model_copy(), decoder.model_copy()])
