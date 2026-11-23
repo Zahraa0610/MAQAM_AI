@@ -1,0 +1,6 @@
+{
+  "description": "Seconds-long smoke test of the full loop (training, validation, checkpoint, resume, export). Not a real experiment.",
+  "train": {"name": "v3_smoke", "seed": 1, "batch_size": 4, "window": 48, "steps_per_epoch": 3, "max_epochs": 2,
+            "patience": 5, "warmup_steps": 2, "save_every_steps": 2, "max_validation_performances": 2},
+  "model": {"token_dim": 16, "condition_dim": 4, "hidden_dim": 32, "layers": 1, "dropout": 0.0}
+}

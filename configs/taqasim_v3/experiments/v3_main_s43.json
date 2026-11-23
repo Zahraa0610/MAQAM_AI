@@ -1,0 +1,30 @@
+{
+ "description": "Seed replicate of v3_main (seed 43): measures run-to-run variation, so differences between experiments can be judged.",
+ "train": {
+  "name": "v3_main_s43",
+  "seed": 43,
+  "batch_size": 32,
+  "window": 256,
+  "steps_per_epoch": 100,
+  "max_epochs": 80,
+  "patience": 8,
+  "learning_rate": 0.002,
+  "weight_decay": 0.01,
+  "warmup_steps": 200,
+  "balance": "maqam_group",
+  "stretch_probability": 0.7,
+  "stretch_range": [
+   0.7,
+   3.0
+  ]
+ },
+ "model": {
+  "token_dim": 128,
+  "condition_dim": 16,
+  "hidden_dim": 256,
+  "layers": 2,
+  "dropout": 0.3,
+  "use_tempo": true
+ },
+ "status": "APPROVED for round 2 on 2026-11-23 (Notebook 07, Step 6)."
+}

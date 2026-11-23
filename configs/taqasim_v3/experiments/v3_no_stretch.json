@@ -1,0 +1,7 @@
+{
+  "description": "Ablation: identical to v3_main without time-stretch augmentation (tests whether augmentation is what teaches pace following).",
+  "train": {"name": "v3_no_stretch", "seed": 42, "batch_size": 32, "window": 256, "steps_per_epoch": 100, "max_epochs": 80,
+            "patience": 8, "learning_rate": 0.002, "weight_decay": 0.01, "warmup_steps": 200,
+            "balance": "maqam_group", "stretch_probability": 0.0, "stretch_range": [1.0, 1.0]},
+  "model": {"token_dim": 128, "condition_dim": 16, "hidden_dim": 256, "layers": 2, "dropout": 0.3, "use_tempo": true}
+}

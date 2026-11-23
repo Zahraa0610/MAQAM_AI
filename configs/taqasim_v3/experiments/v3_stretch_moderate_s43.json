@@ -1,0 +1,30 @@
+{
+ "description": "Experiment 2: softer time-stretch augmentation (50% of windows, 0.8-2.5x instead of 70%, 0.7-3.0x). The ablation removing augmentation raised Bayati window-final tonic notes but broke tempo following; this tests a middle ground. Everything else identical to v3_main.",
+ "train": {
+  "name": "v3_stretch_moderate_s43",
+  "seed": 43,
+  "batch_size": 32,
+  "window": 256,
+  "steps_per_epoch": 100,
+  "max_epochs": 80,
+  "patience": 8,
+  "learning_rate": 0.002,
+  "weight_decay": 0.01,
+  "warmup_steps": 200,
+  "balance": "maqam_group",
+  "stretch_probability": 0.5,
+  "stretch_range": [
+   0.8,
+   2.5
+  ]
+ },
+ "model": {
+  "token_dim": 128,
+  "condition_dim": 16,
+  "hidden_dim": 256,
+  "layers": 2,
+  "dropout": 0.3,
+  "use_tempo": true
+ },
+ "status": "APPROVED for round 2 on 2026-11-23 (Notebook 07, Step 6)."
+}

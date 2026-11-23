@@ -99,8 +99,21 @@ async function readJson<T>(response: Response): Promise<T> {
   return body as T
 }
 
+const UNREACHABLE = 'The studio service is not reachable. Start the local API and try again.'
+
+// fetch() rejects with a bare TypeError ("Failed to fetch") when the API is down; say what happened instead.
+// Aborts are re-thrown unchanged so callers can ignore them.
+async function request(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(path, init)
+  } catch (error) {
+    if (init.signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) throw error
+    throw new ApiError(UNREACHABLE, 0, 'unreachable')
+  }
+}
+
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  return readJson<T>(await fetch(path, { signal, headers: { Accept: 'application/json' } }))
+  return readJson<T>(await request(path, { signal, headers: { Accept: 'application/json' } }))
 }
 
 // Same-origin /api requests use Vite's local proxy; no credentials or model paths.
@@ -108,7 +121,7 @@ export const api = {
   health: (signal?: AbortSignal) => getJson<{ status: 'ok'; service: 'maqam-studio'; phase: number }>('/api/health', signal),
   studioStatus: (signal?: AbortSignal) => getJson<StudioStatus>('/api/studio/status', signal),
   options: (signal?: AbortSignal) => getJson<StudioOptions>('/api/studio/options', signal),
-  continue: async (request: ContinuationRequest, signal?: AbortSignal) => readJson<ContinuationResult>(
-    await fetch('/api/continuations', { method: 'POST', signal, body: JSON.stringify(request),
+  continue: async (body: ContinuationRequest, signal?: AbortSignal) => readJson<ContinuationResult>(
+    await request('/api/continuations', { method: 'POST', signal, body: JSON.stringify(body),
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' } })),
 }

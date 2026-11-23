@@ -1,0 +1,33 @@
+{
+ "description": "Experiment 1: modulation-aware window sampling. Diagnostics (models/v3/diagnostics) show v3 predicts Bayati less-common pitch classes well under teacher forcing (7.1% vs 8.1%) but they fade during free generation (8.5% -> 3.7% from events 1-8 to 25-32; human 12-16%). Oversampling windows rich in each maqam's less-common classes (fitted on training notes; threshold 2.5% keeps the audit set Bayati +1,+4,+6,+11) gives the model more examples of entering and sustaining these passages. alpha=10 raises the mean Bayati window share from 7.6% to 9.7%. Everything else identical to v3_main.",
+ "train": {
+  "name": "v3_modulation_s42",
+  "seed": 42,
+  "batch_size": 32,
+  "window": 256,
+  "steps_per_epoch": 100,
+  "max_epochs": 80,
+  "patience": 8,
+  "learning_rate": 0.002,
+  "weight_decay": 0.01,
+  "warmup_steps": 200,
+  "balance": "maqam_group",
+  "stretch_probability": 0.7,
+  "stretch_range": [
+   0.7,
+   3.0
+  ],
+  "modulation_oversample": 10.0,
+  "modulation_candidates": 4,
+  "rare_class_threshold": 0.025
+ },
+ "model": {
+  "token_dim": 128,
+  "condition_dim": 16,
+  "hidden_dim": 256,
+  "layers": 2,
+  "dropout": 0.3,
+  "use_tempo": true
+ },
+ "status": "APPROVED for round 2 on 2026-11-23 (Notebook 07, Step 6)."
+}

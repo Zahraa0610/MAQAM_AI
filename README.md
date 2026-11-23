@@ -17,6 +17,23 @@ Frozen splits, `configs/taqasim_v1`, `data/processed/taqasim_v1`,
 versioned, git-ignored folders under `models/`. No final test-set evaluation has
 been run.
 
+## Phase 3 — taqasim_v3 (prepared for Colab, not yet trained)
+
+`src/v3/` implements a new, versioned representation:
+- separate pitch and duration tokens, with 16 duration bins up to 3.3 s and a
+  legato/detached flag;
+- rest and phrase-break lengths;
+- causal tempo conditioning, time-stretch augmentation and balanced sampling;
+- exclusion of the three tonic-conflict Bayati training files.
+
+It is GPU-ready, with resumable training via `notebooks/07_colab_training.ipynb`. It is
+built from the frozen v1 export, reuses the v1 split identities, and never includes test
+performances. v1/v2 checkpoints and the website default are unchanged.
+
+Start with [OVERNIGHT_HANDOVER.md](OVERNIGHT_HANDOVER.md) for the exact steps. The design,
+the Bayati audit and the pre-registered evaluation rules are in
+[docs/v3_experiment.md](docs/v3_experiment.md).
+
 ## Project Overview
 
 MAQAM AI is an AI-assisted Arabic music co-composer under development. The intended workflow lets users provide an unfinished MIDI melody and select a maqam to generate melodic continuations.

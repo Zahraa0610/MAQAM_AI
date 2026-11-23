@@ -1,0 +1,7 @@
+{
+  "description": "Main v3 run: factorized pitch/duration tokens, 16 duration bins + articulation, rest/break lengths, causal tempo conditioning, 0.7-3.0x time-stretch augmentation, maqam x dataset-group balanced sampling, tonic-conflict files excluded (data filter).",
+  "train": {"name": "v3_main", "seed": 42, "batch_size": 32, "window": 256, "steps_per_epoch": 100, "max_epochs": 80,
+            "patience": 8, "learning_rate": 0.002, "weight_decay": 0.01, "warmup_steps": 200,
+            "balance": "maqam_group", "stretch_probability": 0.7, "stretch_range": [0.7, 3.0]},
+  "model": {"token_dim": 128, "condition_dim": 16, "hidden_dim": 256, "layers": 2, "dropout": 0.3, "use_tempo": true}
+}
