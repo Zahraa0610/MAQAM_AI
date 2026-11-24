@@ -56,3 +56,16 @@ app/frontend/playwright-report/
 # Phase 3 (v3) local runs and the Colab upload bundle
 models/v3/
 dist/
+
+# Tool caches (regenerated automatically)
+.pytest_cache/
+app/frontend/.vite/
+
+# Private team-transfer manifests, returned listening sheets and local assistant settings
+TRANSFER_MANIFEST_*.json
+ratings*/
+*_ratings*.csv
+.claude/
+
+# Generated microtonal prototype outputs (rebuild: python -m src.microtonal.build_examples / studio_ab)
+models/microtonal_prototype/

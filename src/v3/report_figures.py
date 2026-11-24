@@ -1,4 +1,4 @@
-"""Figures for docs/MAQAM_AI_PROJECT_STATUS.tex, computed from saved validation artifacts only.
+"""Figures for docs/archive/MAQAM_AI_PROJECT_STATUS.tex, computed from saved validation artifacts only.
 
 Reads models/v3/<run>/history.json, report.json, evaluation/generation_records.jsonl and
 models/v3/comparison_round2/round2_checks.json. Never trains, never loads test data.

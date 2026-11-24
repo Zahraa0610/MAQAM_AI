@@ -64,7 +64,7 @@ Output: `models/microtonal_prototype/dataset_audit.json`.
 | Files with any non-zero pitch bend | 74 of 718 (all 8 maqams; violin 37, oud 15, qanun 15, nay 7) |
 | Rast + Bayati files with non-zero bends | **26** (15 Rast, 11 Bayati). All are Johnny-group files, and all set the range to ±12 |
 | Shape of the bends | Runs of about 8–30 messages that rise and return to 0 within about 0.1–0.3 s. Example: Rast oud "46.mid" at 20.25 s rises to 621 (+91 ¢) and is back at 0 by 20.40 s. These are scoops, vibrato and slides. |
-| Bend extent | Clipped at exactly ±1365 = 8192/6, which is **±200 ¢ at ±12 semitones**. The earlier "1–12 ¢" estimate in [maqam_tuning_and_representation.md](maqam_tuning_and_representation.md) assumed ±2 semitones; with the real ±12 range the bends are ±6–200 ¢. |
+| Bend extent | Clipped at exactly ±1365 = 8192/6, which is **±200 ¢ at ±12 semitones**. The earlier "1–12 ¢" estimate in [maqam_tuning_and_representation.md](archive/maqam_tuning_and_representation.md) assumed ±2 semitones; with the real ±12 range the bends are ±6–200 ¢. |
 | Share of notes bent at all (Rast / Bayati) | Rast E (+4): 24 of 7,831 (0.3%). Rast F (+5): 58 of 8,377. Bayati E (+2): 9 of 6,767. **Bends are spread over every degree, not concentrated on the half-flats.** |
 | Direction on the half-flat degrees | Rast E bends go **up** (median +128 ¢), the opposite of a half-flat correction. |
 | Text / marker meta | Track names only ("Kontakt 5", "accordion", drum names). No tuning labels. |

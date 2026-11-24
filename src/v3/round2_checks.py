@@ -1,4 +1,4 @@
-"""Apply the pre-registered round-2 objective checks (PHASE4_PROGRESS.md, section 3) to the evaluated runs.
+"""Apply the pre-registered round-2 objective checks (docs/archive/PHASE4_PROGRESS.md, section 3) to the evaluated runs.
 
 Validation only. Reads models/v3/comparison_round2/compare.json and each run's evaluation/comparison.json;
 writes models/v3/comparison_round2/ROUND2_CHECKS.md and round2_checks.json.
@@ -59,7 +59,7 @@ def run():
 
     pct = lambda v: f'{100 * v:.1f}%'
     lines = ['# Round 2: pre-registered objective checks (validation only)', '',
-             'Rules written before any round-2 result existed (PHASE4_PROGRESS.md, section 3). These are proxies for '
+             'Rules written before any round-2 result existed (docs/archive/PHASE4_PROGRESS.md, section 3). These are proxies for '
              'screening; only the blind listening test measures musical quality.', '',
              '| Run | bits/event | pitch bits/note | pitch bits, Bayati | Bayati modulation share | late (events 25-32) | pace error 2x | pace corr. 2x |',
              '|---|---:|---:|---:|---:|---:|---:|---:|']

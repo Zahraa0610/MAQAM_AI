@@ -1,4 +1,4 @@
-# MAQAM AI Studio — Phase 2
+# MAQAM AI Studio
 
 A local website for the Taqāsīm research project: upload a monophonic MIDI melody,
 choose Rast or Bayati, and generate continuations with the trained models.
@@ -16,8 +16,11 @@ choose Rast or Bayati, and generate continuations with the trained models.
   candidate "threads"; each request uses a new random seed, and the API is
   deterministic for a fixed seed.
 - Piano roll with the prompt in blue and the selected continuation in copper.
-- Playback and WAV export with a simple browser synth (12-tone; not an oud), and
+- Playback and WAV export with a simple browser synth (not an oud), and
   MIDI export of prompt + continuation.
+- Optional **experimental maqam tuning** (off by default): half-flat degrees get provisional
+  cents offsets in playback, WAV and pitch-bend MIDI, with a 12-tone → maqam A/B button
+  (`src/microtonal/`, see [../docs/MICROTONAL_INTEGRATION_REPORT.md](../docs/MICROTONAL_INTEGRATION_REPORT.md)).
 - "Match my melody's pace" (on by default) rescales the continuation's decoded timing toward
   the uploaded melody's pace with a bounded factor (src/rhythm.py); the original model timing
   stays one click away and both use the same generated notes.
@@ -30,17 +33,18 @@ choose Rast or Bayati, and generate continuations with the trained models.
 |---|---|---|
 | `lstm` | LSTM v1 / v2 (frozen taqasim_v1 vocabulary) | v1 is the default |
 | `ngram` | Order-4 Kneser-Ney baseline | one model per maqam |
-| `lstm_v3` | taqasim_v3 LSTM (`src/v3/serve.py`) | Not configured yet. Add it only after a trained checkpoint passes the listening test (see `OVERNIGHT_HANDOVER.md`). It needs `data/processed/taqasim_v3/v3_vocabulary.json`, and the checkpoint must match it. |
+| `lstm_v3` | taqasim_v3 LSTM (`src/v3/serve.py`) | `v3_main` and `v3_stretch_moderate_s42` are served as "experimental". Needs `data/processed/taqasim_v3/v3_vocabulary.json`, and the checkpoint must match it. |
 
 ## Honest limits
 
-- Pitches are 12-tone MIDI keys. Half-flat maqam degrees are written as ordinary keys
-  in the dataset (see src/tuning.py) and are not tuned in playback.
-- Durations are decoded from 8 duration classes; expressive timing, dynamics and long
-  held notes are not reproduced.
+- Models predict 12-tone MIDI keys: half-flat maqam degrees are written as ordinary keys
+  in the dataset. The optional tuning adds provisional offsets that no Arabic-music expert
+  has reviewed yet.
+- v1/v2 durations come from 8 duration classes (v3: 16 plus articulation); dynamics and
+  ornaments are not reproduced.
 - Uploads with more than 30% simultaneous notes, fewer than 8 notes or more than 20%
   out-of-range pitches are rejected with a clear message.
-- No generated continuation has been rated by Arabic music experts yet.
+- No generated continuation has been rated by listeners or Arabic-music experts yet.
 
 API errors use `{"detail": {"code", "message"}}`: 422 for rejected files/settings
 (codes such as `not_midi`, `not_monophonic`, `too_few_notes`, `pitch_range`,
@@ -93,13 +97,15 @@ app/
     main.py            FastAPI routes and injectable application factory
     schemas.py         Pydantic response contracts
     service.py         Read-only local artifact adapter; inference boundary
-    tests/test_api.py  Health, missing/corrupt artifacts, metadata mismatch, 503
+    tests/test_api.py  Health, artifacts, generation, pace matching, tuning and MIDI round trips
     requirements*.txt  Isolated backend/runtime and testing dependencies
   frontend/
     src/App.tsx        Landing, studio state, API readiness and file interaction
     src/components.tsx Original woven graphics, icons and source-note piano roll
     src/midi.ts        Browser-only validation and MIDI note extraction
     src/api.ts         Typed same-origin API client
+    src/audio.ts       Browser synth, playback and offline WAV rendering
+    src/tuning.ts      Applies optional maqam-tuning cents to synth and piano-roll notes
     src/styles.css     Palette, typography, responsive layouts and focus states
     e2e/               Chrome interaction/responsiveness checks
     public/            Original favicon and bundled font licenses
@@ -114,8 +120,10 @@ classes define the visual system; Tailwind is available through the Vite plugin.
 
 - `GET /api/health`: process health, independent of model availability.
 - `GET /api/studio/status`: dataset, supported Maqams, vocabulary size, model
-  file availability, capabilities (all false in Phase 1), and known blockers.
-- `POST /api/continuations`: explicit 503; never executes inference.
+  file availability, capabilities and known limitations.
+- `GET /api/studio/options`: served models, presets, pace-matching default and limits.
+- `POST /api/continuations`: generation (see "What works"); 422 for rejected input,
+  503 if the engine cannot start.
 
 The service resolves paths from its own location, not the process working
 directory. It checks these existing files without modifying them:
@@ -129,15 +137,13 @@ models/ngram_v1/bayati_order4.json.gz
 models/ngram_v1/metadata.json
 ```
 
-Vocabulary structure and saved vocabulary SHA-256 metadata are checked. Model
-files are checked for nonempty readability, **not deserialized or validated**.
-The API does not return local absolute paths. Availability never enables inference.
-Ignored artifacts may be absent on another checkout; this is reported normally.
+Vocabulary structure and saved vocabulary SHA-256 metadata are checked; models load on
+the first generation request. The API does not return local absolute paths. Ignored
+artifacts may be absent on another checkout; this is reported normally.
 
-Future integration should reuse `src.ngram.load()/generate()`,
-`src.lstm_model.load_checkpoint()/generate()`, frozen preprocessing constants,
-and the shared playback functions. Do not duplicate models or fit new vocabulary
-from uploaded files. Keep all current datasets, freezes and checkpoints intact.
+Inference reuses `src.ngram`, `src.lstm_model`, `src.v3.serve`, the frozen preprocessing
+constants and the shared decoder (`src.generation`). Never fit a vocabulary from uploaded
+files or overwrite datasets, freezes or checkpoints.
 
 ## Verification commands
 
@@ -163,7 +169,7 @@ are written under ignored `app/frontend/test-results/`. No browser is downloaded
 by the application or its install script.
 
 The production build goes to ignored `app/frontend/dist/`. Deploying it later
-requires a same-origin `/api` reverse proxy to the Python backend. Phase 1 does
+requires a same-origin `/api` reverse proxy to the Python backend. The project does
 not provide production hosting or an authentication system.
 
 ## Font and artwork licenses

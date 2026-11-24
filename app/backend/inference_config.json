@@ -1,5 +1,5 @@
 {
-  "note": "Models and decoding presets served by the studio. Presets come from the validation-only studies in models/generation_study_v1 and _v2 (see docs/phase2_report.md). LSTM v1 stays the default: v2 predicts held-out events better but its generated continuations were not closer to human statistics. The temperature slider overrides only the preset's temperature. Changing this file never changes trained weights.",
+  "note": "Models and decoding presets served by the studio. Presets come from the validation-only studies in models/generation_study_v1 and _v2 (see docs/archive/phase2_report.md). LSTM v1 stays the default: v2 predicts held-out events better but its generated continuations were not closer to human statistics. The temperature slider overrides only the preset's temperature. Changing this file never changes trained weights.",
   "models": [
     {
       "id": "lstm",
