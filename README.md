@@ -24,6 +24,10 @@ Zahraa Jouny and Aya Al Daouk, EECE 490, American University of Beirut.
   [Taqāsīm MIDI dataset](https://github.com/FadiGhawanmeh/TaqasimDataset).
 - **Output:** 1–4 continuations of 16–64 events, shown on a piano roll and played with a
   simple browser synth. Downloads contain your melody plus the continuation.
+- **Tonic suggestion:**
+  - the studio suggests the likely tonic from the melody's notes;
+  - it warns when your choice conflicts, or when a fourth/fifth ambiguity remains;
+  - it is a statistical hint, not a reliable detector.
 - **Pace matching** (on by default) makes the continuation follow your melody's tempo.
 - **Maqam tuning** (experimental, off by default):
   - lowers the half-flat degrees with provisional offsets, in playback, WAV and pitch-bend

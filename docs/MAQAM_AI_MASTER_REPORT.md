@@ -50,6 +50,10 @@ continuations. Each continuation can be heard, compared, and downloaded as MIDI 
 - Pace matching, on by default, so the continuation follows the tempo of the melody.
 - Optional, experimental maqam tuning. When it is on, half-flat degrees are lowered with
   provisional offsets in playback, WAV and pitch-bend MIDI.
+- Tonic suggestion: after upload, the studio grades all 12 tonics as supported, uncertain or conflicting. It
+  pre-selects a non-default tonic only when the profile and the final note agree on it and both contradict
+  C/D. It warns before generation when the chosen tonic conflicts, and it always flags fourth/fifth
+  ambiguity. This is a statistical hint from the training pitch-class profile and the melody's final note (the Notebook 04 tonic-evidence cues), not a tonic detector.
 - Every lossy step in reading the upload is reported to the user.
 
 **Main limitations** (detail in §E):
@@ -99,6 +103,7 @@ Browser (React + TypeScript, Vite)                     Python (FastAPI, CPU PyTo
   - `GET /api/health`
   - `GET /api/studio/status`: dataset, model availability and vocabulary checks
   - `GET /api/studio/options`: models, presets, limits
+  - `POST /api/tonic`: tonic evidence for an upload (no generation)
   - `POST /api/continuations`
 - **Errors:** 422 with a code for a rejected file or setting (`not_midi`, `not_monophonic`,
   `too_few_notes`, `pitch_range`, `maqam_required`, …); 503 if the engine cannot start.
@@ -110,7 +115,20 @@ Browser (React + TypeScript, Vite)                     Python (FastAPI, CPU PyTo
 2. Reduce it to one melodic line with the training rule: keep the longest note per 10 ms onset
    cluster and cut overlaps. **Reject** the file if more than 30% of the notes would be
    removed.
-3. Check the tonic against the training pitch-class profile, and transpose a non-default tonic.
+3. Grade the tonic with `assess_tonic()`, which reuses the training pitch-class profile, `best_transposition`
+   and Notebook 04's `tonic_evidence`:
+   - **supported:** profile and final note agree;
+   - **conflict:** neither cue agrees, and the tonic is not a fourth/fifth of the profile's best fit;
+   - **uncertain:** everything else, including fourth/fifth cases.
+
+   Conflicts and fourth/fifth ambiguity become warnings that explain the effect on generation and tuning.
+   A non-default tonic is transposed to C/D and back.
+   - **Validation result** (frozen validation split, every melody in all 12 keys, no test data): the
+     profile's best fit is the true tonic for only 50–70% of melodies.
+   - **When both cues agree,** that tonic is right 70–85% of the time on phrases, and nearly all
+     remaining errors are fourth/fifth confusions.
+   - **The pre-selection rule** changes the tonic for 17–31% of melodies and is right 63–79% of the
+     time when it does. For melodies actually in C/D, it moves away from the correct tonic in about 1%.
 4. Tokenize with the frozen duration edges and pitch vocabulary. **Reject** the file if more
    than 20% of the pitches fall outside the vocabulary. Notes beyond the duration edges get a
    warning.
@@ -259,6 +277,7 @@ All items below are implemented and covered by automated tests unless stated oth
 |---|---|---|
 | Website and studio | Landing page and studio; upload, 1–4 threads, piano roll, playback, MIDI and WAV export; offline and error states; keyboard access; layouts checked at 1440/768/390/320 px | Playwright e2e (10 tests) |
 | MIDI validation | Size, parse, ≥ 8 notes, monophonic reduction with a 30% rejection limit, tonic check, out-of-vocabulary limit, all lossy steps reported | `app/backend/tests/test_api.py`, `tests/test_phase2.py` |
+| Tonic suggestion | `POST /api/tonic`; pre-selection only on agreeing evidence; prominent conflict warning with a one-click fix; fourth/fifth flagged; manual choice never overwritten | backend tests (7), `tonic.test.ts` (6), e2e tonic test |
 | Melody generation | One shared decoder for n-gram/v1/v2, v3 serving, deterministic for a fixed seed, transposition in and out | `tests/test_phase2.py`, `tests/test_v3_serving.py` |
 | Decoding study | 10 settings on all 106 validation tasks; T = 1 + register guard chosen; greedy and low temperature loop | `models/generation_study_v1`, [archive/phase2_report.md](archive/phase2_report.md) |
 | Pace matching | Bounded per-melody tempo factor, on by default, both timings returned | `tests/test_rhythm.py`, `models/rhythm_study_v1` |
@@ -357,7 +376,10 @@ Bayati performers move into Hijaz and Saba colours (offsets +1, +4, +6, +11 from
 ### Playback instrument
 - **Studio:** a simple two-partial synth, clearly labelled "not an oud".
 - **A/B and listening files:** the CC0 FreePats nylon guitar.
-- **No oud:** no legally reusable oud sample set exists that we could verify.
+- **No oud:** no legally reusable oud sample set exists that we could verify. Also ruled out:
+  - the RWC instrument database: 50 instruments, none of them an oud;
+  - Harmonic Frontier Audio's oud set: commercial, in production, licence only;
+  - CompMusic: performances only, CC BY-NC-ND.
   - Searches of Freesound, Wikimedia Commons, Internet Archive and the free SFZ/SF2 catalogues
     found one CC0-labelled pack that was converted from Yamaha Motif keyboard samples (rejected,
     because its provenance is not genuine).

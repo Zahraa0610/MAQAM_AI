@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { api, ApiError, type Candidate, type ContinuationResult, type StudioOptions, type StudioStatus, type Timing } from './api'
+import { api, ApiError, type Candidate, type ContinuationResult, type StudioOptions, type StudioStatus, type Timing, type TonicAnalysis } from './api'
 import { base64ToBlob, download, play, renderWav, type Playback } from './audio'
 import { Icon, Motif, PianoRoll, TextileStrip, WovenArtwork } from './components'
 import { readMidiFile, type MelodyPreview } from './midi'
+import { tonicGuidance } from './tonic'
 import { fullSynthNotes, offsetSummary, previewNotes, synthNotes } from './tuning'
 
 function subscribeRoute(onChange: () => void) {
@@ -111,6 +112,9 @@ function Studio() {
   // Optional experimental maqam tuning. Off by default: 12-TET stays the studio's standard output.
   const [maqamTuning, setMaqamTuning] = useState(false)
   const [abPhase, setAbPhase] = useState<'12-tone' | 'maqam' | null>(null)
+  // Tonic evidence for the uploaded melody (a hint, not a detector). A tonic the user picked is never overwritten.
+  const [tonicAnalysis, setTonicAnalysis] = useState<TonicAnalysis | null>(null)
+  const tonicTouched = useRef(false)
   const playback = useRef<Playback | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const revision = useRef(0)
@@ -126,6 +130,16 @@ function Studio() {
     setTemperature(options.presets[options.default_preset]?.temperature ?? 1)
     setPaceMatch(options.rhythm_match?.default ?? true)
   }, [options])
+  useEffect(() => {
+    setTonicAnalysis(null)
+    if (!melody || !canGenerate) return
+    const controller = new AbortController()
+    api.tonic({ midi_base64: melody.base64, maqam }, controller.signal).then(analysis => {
+      setTonicAnalysis(analysis)
+      if (!tonicTouched.current) setTonic(analysis.recommended_tonic)
+    }).catch(() => { if (!controller.signal.aborted) setTonicAnalysis(null) })
+    return () => controller.abort()
+  }, [melody, maqam, canGenerate])
 
   function stopPlayback() { playback.current?.stop(); playback.current = null; setPlaying(null); setAbPhase(null) }
 
@@ -135,7 +149,7 @@ function Studio() {
     if (!file) return
     const current = ++revision.current
     resetResult()
-    setReading(true); setFileError(''); setMelody(null)
+    setReading(true); setFileError(''); setMelody(null); tonicTouched.current = false
     try {
       const preview = await readMidiFile(file)
       if (revision.current === current) setMelody(preview)
@@ -152,7 +166,8 @@ function Studio() {
     if (fileInput.current) { fileInput.current.value = ''; fileInput.current.focus() }
   }
 
-  function chooseMaqam(value: Maqam) { setMaqam(value); setTonic(DEFAULT_TONIC[value]) }
+  function chooseMaqam(value: Maqam) { tonicTouched.current = false; setMaqam(value); setTonic(DEFAULT_TONIC[value]) }
+  function chooseTonic(value: number) { tonicTouched.current = true; setTonic(value) }
 
   async function generate() {
     if (!melody || generating) return
@@ -218,6 +233,7 @@ function Studio() {
   const profile = result?.maqam_tuning_profile
   const offsets = profile ? offsetSummary(profile.cents, profile.tonic) : ''
   const selectedArtifact = service.status?.models.find(item => item.id === model)
+  const guidance = melody && tonicAnalysis?.maqam === maqam ? tonicGuidance(tonicAnalysis, tonic, TONIC_NAMES) : null
   const modelLabel = (id: string) => options?.models.find(m => m.id === id)?.label ?? id
   const modelChoices = options?.models ?? [{ id: 'lstm', label: 'LSTM', kind: 'lstm' as const }, { id: 'ngram', label: 'n-gram', kind: 'ngram' as const }]
 
@@ -239,7 +255,9 @@ function Studio() {
         <p id="file-help" className="field-note">Your file is sent only to the studio service running on this computer.</p>
         <div id="file-feedback" aria-live="polite" aria-atomic="true">{fileError && <p className="field-error" role="alert">{fileError}</p>}{melody && <div className="file-ready"><span>Ready to continue</span><button type="button" onClick={clearFile} aria-label="Remove selected MIDI file"><Icon name="close" size={16} /> Remove</button></div>}</div>
         <fieldset className="control-group"><legend>Choose your Maqam</legend><div className="maqam-options">{(['Rast', 'Bayati'] as const).map(value => <label className={maqam === value ? 'chosen' : ''} key={value}><input type="radio" name="maqam" value={value} checked={maqam === value} onChange={() => chooseMaqam(value)} /><span lang="ar" dir="rtl">{value === 'Rast' ? 'راست' : 'بياتي'}</span><span>{value}</span></label>)}</div></fieldset>
-        <div className="control-group"><label htmlFor="tonic">Tonic of your melody</label><div className="select-wrap"><select id="tonic" value={tonic} onChange={event => setTonic(Number(event.target.value))}>{TONIC_NAMES.map((name, i) => <option key={name} value={i}>{name}{i === DEFAULT_TONIC[maqam] ? ' (as in the training data)' : ''}</option>)}</select></div><p className="field-note">The models learned {maqam} on {maqam === 'Rast' ? 'C' : 'D'}. Other tonics are transposed in and back out.</p></div>
+        <div className="control-group"><label htmlFor="tonic">Tonic of your melody</label><div className="select-wrap"><select id="tonic" value={tonic} aria-describedby="tonic-guidance" onChange={event => chooseTonic(Number(event.target.value))}>{TONIC_NAMES.map((name, i) => <option key={name} value={i}>{name}{i === DEFAULT_TONIC[maqam] ? ' (as in the training data)' : ''}</option>)}</select></div><p className="field-note">The models learned {maqam} on {maqam === 'Rast' ? 'C' : 'D'}. Other tonics are transposed in and back out.</p><div id="tonic-guidance" aria-live="polite">{guidance && (guidance.level === 'conflict'
+          ? <div className="field-error tonic-warning" role="alert"><strong>{guidance.title}.</strong> {guidance.message}{guidance.suggestion !== null && <button type="button" className="text-link tonic-use" onClick={() => chooseTonic(guidance.suggestion!)}>Use {TONIC_NAMES[guidance.suggestion]}</button>}</div>
+          : <p className={guidance.level === 'uncertain' ? 'tonic-notice' : 'field-note tonic-supported'}><strong>{guidance.title}.</strong> {guidance.message}</p>)}</div></div>
         <div className="control-group"><label htmlFor="model">Composition model</label><div className="select-wrap"><select id="model" value={model} onChange={event => setModel(event.target.value)}>{modelChoices.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select></div><p className="field-note">{modelChoices.find(m => m.id === model)?.kind === 'ngram' ? 'A direction shaped by local note patterns.' : 'A longer view of your melodic phrase.'}</p></div>
         <div className="control-group"><label className="temperature-label" htmlFor="temperature">Temperature <output htmlFor="temperature">{temperature.toFixed(1)}</output></label><input id="temperature" type="range" min="0.5" max="1.3" step="0.1" value={temperature} onChange={event => setTemperature(Number(event.target.value))} aria-valuetext={`${temperature.toFixed(1)}, higher values allow more variation`} /><div className="range-labels"><span>More familiar</span><span>More exploratory</span></div></div>
         <div className="control-pair">
@@ -247,7 +265,7 @@ function Studio() {
           <div className="control-group"><label htmlFor="count">Threads</label><div className="select-wrap"><select id="count" value={count} onChange={event => setCount(Number(event.target.value))}>{[1, 2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}</select></div></div>
         </div>
         <button type="button" className="button button-primary generate-button" disabled={!melody || !canGenerate || generating} aria-describedby="generation-note" onClick={() => void generate()}><Motif /> {generating ? 'Listening to your phrase…' : 'Generate continuations'}</button>
-        <p id="generation-note" className="generation-note" aria-live="polite">{!canGenerate ? (service.loading ? 'Checking the studio service…' : 'The studio service is offline, so generation is unavailable.') : !melody ? 'Choose a MIDI melody to begin.' : generating ? 'Generating on this computer. This takes a few seconds.' : 'Each run uses a new random seed.'}</p>
+        <p id="generation-note" className="generation-note" aria-live="polite">{!canGenerate ? (service.loading ? 'Checking the studio service…' : 'The studio service is offline, so generation is unavailable.') : !melody ? 'Choose a MIDI melody to begin.' : generating ? 'Generating on this computer. This takes a few seconds.' : guidance?.level === 'conflict' ? 'Check the tonic warning above before generating.' : 'Each run uses a new random seed.'}</p>
         {generationError && <p className="field-error" role="alert">{generationError}</p>}
       </aside>
       <div className="studio-output">

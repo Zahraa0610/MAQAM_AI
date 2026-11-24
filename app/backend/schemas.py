@@ -67,6 +67,33 @@ class ContinuationRequest(BaseModel):
     rhythm_match: bool | None = None  # None = server default from inference_config.json
 
 
+class TonicRequest(BaseModel):
+    midi_base64: str = Field(min_length=1, max_length=7_000_000)
+    maqam: Literal['Rast', 'Bayati']
+
+
+class TonicCandidate(BaseModel):
+    pitch_class: int
+    name: str
+    evidence: Literal['final_and_profile', 'final_with_fourth_fifth_ambiguity', 'final_only', 'profile_only', 'conflict']
+    status: Literal['supported', 'uncertain', 'conflict']
+
+
+class TonicAnalysis(BaseModel):
+    """A statistical hint from the training pitch-class profile and the final note; not a tonic detector."""
+    maqam: Literal['Rast', 'Bayati']
+    reference_tonic: int
+    profile_tonic: int
+    profile_correlation: float
+    final_tonic: int
+    cues: Literal['agree', 'fourth_fifth', 'disagree']
+    fourth_fifth_of_profile_tonic: list[int]
+    recommended_tonic: int
+    changed_from_reference: bool
+    note_count: int
+    candidates: list[TonicCandidate]
+
+
 class Note(BaseModel):
     onset: float
     offset: float

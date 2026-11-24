@@ -388,3 +388,8 @@ input[type="range"] { accent-color: var(--copper); width: 100%; height: 20px; ma
 .compare-button { padding: 6px 10px; border: 1px solid var(--line); color: var(--charcoal); display: inline-flex; align-items: center; gap: 6px; font-size: 11px; background: var(--paper); transition: border-color .18s, color .18s; }
 .compare-button:hover { border-color: var(--copper); color: var(--copper); }
 .tuned-key { background: var(--paper); outline: 1.2px solid var(--redwood); outline-offset: -1px; }
+
+/* Tonic suggestion under the tonic menu (same palette as the field notes and errors). */
+.tonic-notice { color: var(--charcoal); padding: 10px; margin-top: 10px; border-left: 2px solid var(--sand); background: #f1e8da; font-size: 12px; line-height: 1.65; }
+.tonic-warning strong, .tonic-notice strong, .tonic-supported strong { font-weight: 600; }
+.tonic-use { display: block; margin-top: 8px; background: none; cursor: pointer; font-family: inherit; }

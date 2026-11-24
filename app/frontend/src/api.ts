@@ -99,6 +99,28 @@ export interface ContinuationResult {
   maqam_tuning_profile?: MaqamTuningProfile
 }
 
+export interface TonicCandidate {
+  pitch_class: number
+  name: string
+  evidence: 'final_and_profile' | 'final_with_fourth_fifth_ambiguity' | 'final_only' | 'profile_only' | 'conflict'
+  status: 'supported' | 'uncertain' | 'conflict'
+}
+
+/** Tonic evidence from POST /api/tonic: a statistical hint, not a tonic detector. */
+export interface TonicAnalysis {
+  maqam: 'Rast' | 'Bayati'
+  reference_tonic: number
+  profile_tonic: number
+  profile_correlation: number
+  final_tonic: number
+  cues: 'agree' | 'fourth_fifth' | 'disagree'
+  fourth_fifth_of_profile_tonic: number[]
+  recommended_tonic: number
+  changed_from_reference: boolean
+  note_count: number
+  candidates: TonicCandidate[]
+}
+
 export interface ContinuationRequest {
   midi_base64: string
   maqam: 'Rast' | 'Bayati'
@@ -150,6 +172,9 @@ export const api = {
   health: (signal?: AbortSignal) => getJson<{ status: 'ok'; service: 'maqam-studio'; phase: number }>('/api/health', signal),
   studioStatus: (signal?: AbortSignal) => getJson<StudioStatus>('/api/studio/status', signal),
   options: (signal?: AbortSignal) => getJson<StudioOptions>('/api/studio/options', signal),
+  tonic: async (body: { midi_base64: string; maqam: 'Rast' | 'Bayati' }, signal?: AbortSignal) => readJson<TonicAnalysis>(
+    await request('/api/tonic', { method: 'POST', signal, body: JSON.stringify(body),
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' } })),
   continue: async (body: ContinuationRequest, signal?: AbortSignal) => readJson<ContinuationResult>(
     await request('/api/continuations', { method: 'POST', signal, body: JSON.stringify(body),
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' } })),

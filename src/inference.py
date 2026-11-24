@@ -119,6 +119,66 @@ def _maqam_tuning(joined, prompt_count, prompt_end, maqam, tonic_midi, profile=M
                                                                              marker_s=prompt_end)).decode('ascii')}
 
 
+def tonic_status(grade, profile_shift):
+    """What the studio tells the user about one candidate tonic, from its Notebook 04 evidence grade.
+
+    'supported': the profile and the final note both point to it. 'conflict': neither does, and it is not a
+    fourth/fifth from the profile's best fit. Everything else is 'uncertain', including fourth/fifth cases,
+    which pitch-class profiles cannot separate.
+    """
+    if grade == 'final_and_profile':
+        return 'supported'
+    if grade == 'conflict' and profile_shift not in P.FOURTH_FIFTH_SHIFTS:
+        return 'conflict'
+    return 'uncertain'
+
+
+def assess_tonic(pitches, maqam, profiles):
+    """Tonic evidence for a melody, reusing the Notebook 04 cues (training pitch-class profile + final note).
+
+    This is a statistical hint, not a tonic detector. On validation phrases the profile's best fit is the true
+    tonic only about half the time; when the final note agrees with it, about 70-85% of the time, and nearly all
+    remaining errors are fourth/fifth confusions. So a tonic other than the reference is recommended only when
+    both cues agree on it AND both contradict the reference (C for Rast, D for Bayati).
+    """
+    reference = P.TONIC_REFERENCE[maqam] % 12
+    template = np.roll(np.array([profiles[maqam][pc] for pc in range(12)]), reference)
+    shift, score = P.best_transposition(P.pitch_class_histogram(pitches), template)
+    profile_tonic, final = (reference + shift) % 12, int(pitches[-1]) % 12
+    candidates = []
+    for tonic in range(12):
+        offset = (profile_tonic - tonic) % 12
+        grade = P.tonic_evidence(final == tonic, offset)
+        candidates.append({'pitch_class': tonic, 'name': NAMES[tonic], 'evidence': grade,
+                           'status': tonic_status(grade, offset)})
+    agree = final == profile_tonic
+    recommended = profile_tonic if agree and candidates[reference]['status'] == 'conflict' else reference
+    return {'maqam': maqam, 'reference_tonic': reference, 'profile_tonic': profile_tonic,
+            'profile_correlation': round(float(score), 3), 'final_tonic': final,
+            'cues': 'agree' if agree else 'fourth_fifth' if (final - profile_tonic) % 12 in P.FOURTH_FIFTH_SHIFTS else 'disagree',
+            'fourth_fifth_of_profile_tonic': sorted({(profile_tonic + 5) % 12, (profile_tonic + 7) % 12}),
+            'recommended_tonic': recommended, 'changed_from_reference': recommended != reference,
+            'note_count': len(pitches), 'candidates': candidates}
+
+
+def tonic_message(assessment, tonic):
+    """Warning text for generation (None when the chosen tonic is supported or only weakly uncertain)."""
+    status = assessment['candidates'][tonic]['status']
+    profile, final = assessment['profile_tonic'], assessment['final_tonic']
+    maqam = assessment['maqam']
+    effect = ('A wrong tonic changes the scale degrees the model continues from and, with maqam tuning on, '
+              'which notes are lowered.')
+    if status == 'conflict':
+        hint = NAMES[profile] if final == profile else f'{NAMES[profile]} (or {NAMES[final]})'
+        return (f'Tonic check: the melody\'s notes point to {maqam} on {hint}, not the chosen {NAMES[tonic]}. '
+                f'{effect} This is a statistical hint from the notes, not a certainty.')
+    related = {(tonic + 5) % 12, (tonic + 7) % 12} & {profile, final}
+    if status == 'uncertain' and related:
+        return (f'Tonic uncertain: {NAMES[tonic]} and {", ".join(NAMES[r] for r in sorted(related))} are a fourth/fifth '
+                f'apart and share most notes, which pitch analysis cannot tell apart. Check the tonic by ear. {effect}')
+    return None
+
+
 class ContinuationService:
     def __init__(self, root, models, default_model, presets, default_preset, rhythm_match=True,
                  rhythm_strength=H.DEFAULT_STRENGTH, rhythm_max_factor=H.DEFAULT_MAX_FACTOR):
@@ -199,6 +259,26 @@ class ContinuationService:
             raise InferenceError('no_notes', 'The MIDI file contains no pitched notes.')
         return midi, notes, len(drums)
 
+    def _melody_line(self, notes):
+        """Training-rule monophonic reduction with the studio's rejection limits."""
+        kept, audit = P.reduce_monophonic(notes)
+        dropped = sum(a['status'] != 'kept' for a in audit)
+        truncated = sum(a['truncated_by_s'] > 0 for a in audit)
+        if dropped / len(notes) > MAX_POLYPHONY_DROP:
+            raise InferenceError('not_monophonic', f'This file looks polyphonic: {dropped} of {len(notes)} notes would be '
+                                 'removed. Upload a single melodic line.')
+        if len(kept) < MIN_PROMPT_NOTES:
+            raise InferenceError('too_few_notes', f'At least {MIN_PROMPT_NOTES} notes are needed; this melody has {len(kept)}.')
+        return kept, dropped, truncated
+
+    def analyze_tonic(self, data, maqam):
+        """Tonic evidence for an upload before generation (same reading rules as convert)."""
+        if maqam not in P.MAQAMS:
+            raise InferenceError('maqam_required', 'Choose Rast or Bayati explicitly.')
+        _, notes, _ = self.read_midi(data)
+        kept, _, _ = self._melody_line(notes)
+        return assess_tonic([n['pitch'] for n in kept], maqam, self.profiles)
+
     def convert(self, data, maqam, tonic_pitch_class=None):
         """Uploaded bytes -> monophonic notes, frozen tokens, and warnings."""
         if maqam not in P.MAQAMS:
@@ -212,44 +292,34 @@ class ContinuationService:
             warnings.append('Pitch-bend messages were ignored: the model only reads 12-tone MIDI keys.')
         if len(structure['note_channels']) > 1:
             warnings.append(f"Notes on {len(structure['note_channels'])} channels were merged into one melody.")
-        kept, audit = P.reduce_monophonic(notes)
-        dropped = sum(a['status'] != 'kept' for a in audit)
-        truncated = sum(a['truncated_by_s'] > 0 for a in audit)
+        kept, dropped, truncated = self._melody_line(notes)
         facts.update(source_notes=len(notes), kept_notes=len(kept), dropped_notes=dropped, truncated_notes=truncated)
-        if dropped / len(notes) > MAX_POLYPHONY_DROP:
-            raise InferenceError('not_monophonic', f'This file looks polyphonic: {dropped} of {len(notes)} notes would be '
-                                 'removed. Upload a single melodic line.')
         if dropped:
             warnings.append(f'{dropped} simultaneous notes were removed (the longest note of each chord was kept).')
         if truncated:
             warnings.append(f'{truncated} overlapping notes were shortened to make one melodic line.')
-        if len(kept) < MIN_PROMPT_NOTES:
-            raise InferenceError('too_few_notes', f'At least {MIN_PROMPT_NOTES} notes are needed; this melody has {len(kept)}.')
 
         # Tonic: the model assumes Rast on C and Bayati on D (pitch-class relative).
         reference = P.TONIC_REFERENCE[maqam]
-        histogram = P.pitch_class_histogram([n['pitch'] for n in kept])
-        template = np.array([self.profiles[maqam][pc] for pc in range(12)])
-        template = np.roll(template, reference % 12)  # training profile in absolute pitch classes
-        detected_shift, score = P.best_transposition(histogram, template)
         if tonic_pitch_class is None:
             tonic_pitch_class = reference % 12
         if not 0 <= int(tonic_pitch_class) <= 11:
             raise InferenceError('invalid_tonic', 'Tonic must be a pitch class from 0 (C) to 11 (B).')
-        shift = (int(tonic_pitch_class) - reference) % 12
+        tonic_pitch_class = int(tonic_pitch_class)
+        shift = (tonic_pitch_class - reference) % 12
         shift = shift - 12 if shift > 6 else shift
-        detected_tonic = (reference + detected_shift) % 12
-        facts.update(tonic=NAMES[int(tonic_pitch_class)], transposition_semitones=shift,
-                     profile_best_tonic=NAMES[detected_tonic], profile_correlation=round(score, 3))
-        difference = (detected_tonic - int(tonic_pitch_class)) % 12
-        if difference in (5, 7):
-            # Notebook 04: profiles cannot separate a maqam from its transposition by a fourth/fifth.
-            facts['tonic_note'] = (f'Pitch-class profile also fits {NAMES[detected_tonic]} (a fourth/fifth away); '
-                                   'this is a known ambiguity, not evidence of a wrong tonic.')
-        elif difference:
-            warnings.append(f'Tonic check: the melody\'s notes fit {maqam} on {NAMES[detected_tonic]} best, but the '
-                            f'chosen tonic is {NAMES[int(tonic_pitch_class)]}. Results may not follow the maqam; '
-                            'choose the tonic if it differs.')
+        assessment = assess_tonic([n['pitch'] for n in kept], maqam, self.profiles)
+        status = assessment['candidates'][tonic_pitch_class]['status']
+        facts.update(tonic=NAMES[tonic_pitch_class], transposition_semitones=shift,
+                     profile_best_tonic=NAMES[assessment['profile_tonic']],
+                     profile_correlation=assessment['profile_correlation'],
+                     final_note=NAMES[assessment['final_tonic']], tonic_status=status)
+        message = tonic_message(assessment, tonic_pitch_class)
+        if message:
+            warnings.append(message)
+        elif status == 'uncertain':
+            facts['tonic_note'] = ('Only one cue (pitch-class profile or final note) supports this tonic; '
+                                   'pitch analysis is a hint, not a reliable tonic detector.')
         if shift:
             warnings.append(f'The melody was transposed by {-shift:+d} semitones to the model\'s {maqam} tonic '
                             f'({NAMES[reference % 12]}) and the continuation transposed back.')

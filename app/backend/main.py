@@ -2,7 +2,8 @@
 
 from fastapi import FastAPI, HTTPException
 
-from .schemas import ContinuationRequest, ContinuationResponse, ErrorDetail, HealthResponse, StudioStatus, UnavailableDetail
+from .schemas import (ContinuationRequest, ContinuationResponse, ErrorDetail, HealthResponse, StudioStatus, TonicAnalysis,
+                      TonicRequest, UnavailableDetail)
 from .service import InferenceService, InferenceUnavailable, RequestRejected
 
 
@@ -26,6 +27,17 @@ def create_app(service: InferenceService | None = None) -> FastAPI:
     def studio_options() -> dict:
         try:
             return adapter.options()
+        except InferenceUnavailable as error:
+            raise unavailable(error) from error
+
+    @api.post('/api/tonic', response_model=TonicAnalysis,
+              responses={422: {'description': 'The MIDI file was rejected.'},
+                         503: {'description': 'Generation engine unavailable.'}})
+    def tonic(request: TonicRequest) -> dict:
+        try:
+            return adapter.analyze_tonic(request)
+        except RequestRejected as error:
+            raise HTTPException(status_code=422, detail=ErrorDetail(code=error.code, message=str(error)).model_dump()) from error
         except InferenceUnavailable as error:
             raise unavailable(error) from error
 

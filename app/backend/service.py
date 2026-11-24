@@ -139,11 +139,27 @@ class InferenceService:
     def options(self) -> dict:
         return self.engine().describe()
 
-    def generate(self, request) -> dict:
+    @staticmethod
+    def _decode(request) -> bytes:
         try:
-            data = base64.b64decode(request.midi_base64, validate=True)
+            return base64.b64decode(request.midi_base64, validate=True)
         except (binascii.Error, ValueError) as error:
             raise RequestRejected('invalid_encoding', 'The MIDI file was not sent as valid base64.') from error
+
+    def analyze_tonic(self, request) -> dict:
+        """Tonic evidence for an upload (a hint for the studio's tonic menu; no generation)."""
+        data = self._decode(request)
+        engine = self.engine()
+        try:
+            return engine.analyze_tonic(data, request.maqam)
+        except ValueError as error:
+            code = getattr(error, 'code', None)
+            if code is None:
+                raise
+            raise RequestRejected(code, str(error)) from error
+
+    def generate(self, request) -> dict:
+        data = self._decode(request)
         engine = self.engine()
         try:
             return engine.continue_midi(data, request.maqam, request.model, request.preset, request.temperature,

@@ -23,7 +23,8 @@ test('landing, upload, real generation, playback controls and MIDI export', asyn
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   let posts = 0
-  page.on('request', request => { if (request.method() === 'POST') posts++ })
+  // Generation requests only: uploads also POST to /api/tonic for the tonic suggestion (no generation).
+  page.on('request', request => { if (request.method() === 'POST' && request.url().endsWith('/api/continuations')) posts++ })
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Every melody')
   await page.getByRole('link', { name: 'Enter the Studio' }).click()
@@ -150,6 +151,53 @@ test('optional maqam tuning: default 12-TET, audible detune, pitch-bend MIDI and
   await expect(page.locator('.tuned-note')).toHaveCount(0)
   await expect(page.getByText(/half-flat maqam notes are not tuned unless/)).toBeVisible()
   expect((await downloadBytes(page, 'Download thread 1 as MIDI')).bytes.equals(plainMidi.bytes)).toBe(true)
+  expect(errors).toEqual([])
+})
+
+test('tonic suggestion: pre-selects only on agreeing evidence, warns on conflicts and fourth/fifth, honours overrides', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const tonic = page.getByLabel('Tonic of your melody')
+  await page.goto('/#/studio')
+
+  // Rast transposed to E, ending on E: both clues agree and contradict C, so E is pre-selected (with a caveat).
+  const rastOnE = [60, 62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 67, 65, 64, 62, 60, 60].map(p => p + 4)
+  await page.locator('#melody-file').setInputFiles({ name: 'rast-on-e.mid', mimeType: 'audio/midi', buffer: phrase(rastOnE) })
+  await expect(tonic).toHaveValue('4')
+  await expect(page.locator('.tonic-supported')).toContainText('selected for you')
+  await expect(page.locator('.tonic-supported')).toContainText('fourth or fifth')
+
+  // Manual override to C: a prominent warning before generation, explaining generation and tuning, with a fix.
+  await tonic.selectOption('0')
+  const warning = page.locator('.tonic-warning')
+  await expect(warning).toBeVisible()
+  await expect(warning).toHaveAttribute('role', 'alert')
+  await expect(warning).toContainText('point to E, not C')
+  await expect(warning).toContainText('maqam tuning')
+  await expect(page.locator('#generation-note')).toHaveText('Check the tonic warning above before generating.')
+  await page.waitForTimeout(500)
+  await expect(tonic).toHaveValue('0')                     // the override is not overwritten by the analysis
+  await warning.getByRole('button', { name: 'Use E' }).click()
+  await expect(tonic).toHaveValue('4')
+  await expect(page.locator('.tonic-warning')).toHaveCount(0)
+
+  // Ends on the fifth (G) of a C profile: fourth/fifth ambiguity keeps C and says it is uncertain.
+  const endsOnG = [60, 62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 67, 65, 64, 62, 65, 67]
+  await page.locator('#melody-file').setInputFiles({ name: 'ends-on-g.mid', mimeType: 'audio/midi', buffer: phrase(endsOnG) })
+  await expect(page.locator('.tonic-notice')).toContainText('fourth/fifth')
+  await expect(tonic).toHaveValue('0')
+
+  // Bayati transposed to E: E is pre-selected, and the experimental tuning lowers F♯ (its half-flat second).
+  const bayatiOnE = [62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 67, 65, 64, 62, 60, 62, 62].map(p => p + 2)
+  await page.locator('#melody-file').setInputFiles({ name: 'bayati-on-e.mid', mimeType: 'audio/midi', buffer: phrase(bayatiOnE) })
+  await page.getByRole('radio', { name: /Bayati/ }).check()
+  await expect(tonic).toHaveValue('4')
+  await page.getByLabel('Length', { exact: true }).selectOption('16')
+  await page.getByLabel('Threads', { exact: true }).selectOption('1')
+  await page.getByRole('button', { name: 'Generate continuations' }).click()
+  await expect(page.getByRole('button', { name: /Thread 1/ })).toBeVisible({ timeout: 60000 })
+  await page.getByLabel(/Maqam tuning/).check()
+  await expect(page.locator('.studio-banner.tuning-on')).toContainText('F♯ −50¢')
   expect(errors).toEqual([])
 })
 

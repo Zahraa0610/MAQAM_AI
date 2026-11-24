@@ -38,6 +38,9 @@ def midi_bytes(pitches, step=0.3, chord=False, program=None):
 
 
 RAST_PHRASE = [60, 62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 67, 65, 64, 62, 60, 60]
+# Bayati on D as the dataset writes it: the half-flat second is the E key (64).
+BAYATI_PHRASE = [62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 67, 65, 64, 62, 60, 62, 62]
+NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
 
 
 def _note_ons(midi):
@@ -287,6 +290,80 @@ class RealInferenceTests(unittest.TestCase):
         a = self.post(midi_bytes(RAST_PHRASE), length=16, seed=9).json()['candidates'][0]
         self.assertTrue(all(isinstance(n['pitch'], int) for n in a['notes']))
         self.assertTrue(all(set(n) == {'onset', 'offset', 'pitch', 'velocity'} for n in a['notes']))
+
+    # ------------------------------------------------------------ tonic suggestion (studio tonic menu)
+
+    def tonic(self, pitches, maqam='Rast'):
+        response = self.client.post('/api/tonic', json={'midi_base64': encoded(midi_bytes(pitches)), 'maqam': maqam})
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        return body, {c['name']: c['status'] for c in body['candidates']}
+
+    def test_tonic_correct_reference_is_supported_and_kept(self):
+        for maqam, pitches, name in (('Rast', RAST_PHRASE, 'C'), ('Bayati', BAYATI_PHRASE, 'D')):
+            body, status = self.tonic(pitches, maqam)
+            self.assertEqual((body['recommended_tonic'], body['changed_from_reference'], body['cues']),
+                             (body['reference_tonic'], False, 'agree'), maqam)
+            self.assertEqual(status[name], 'supported')
+            # Fourth/fifth relatives stay "uncertain", never silently confirmed or ruled out.
+            self.assertEqual({k for k, v in status.items() if v == 'uncertain'},
+                             {'F', 'G'} if maqam == 'Rast' else {'G', 'A'})
+
+    def test_tonic_transposed_melody_is_preselected_only_when_both_cues_agree(self):
+        body, status = self.tonic([p + 4 for p in RAST_PHRASE])                 # Rast on E
+        self.assertEqual((body['recommended_tonic'], body['changed_from_reference']), (4, True))
+        self.assertEqual((status['E'], status['C']), ('supported', 'conflict'))
+        body, status = self.tonic([p + 2 for p in BAYATI_PHRASE], 'Bayati')   # Bayati on E
+        self.assertEqual((body['recommended_tonic'], status['E'], status['D']), (4, 'supported', 'conflict'))
+
+    def test_tonic_fourth_fifth_ambiguity_keeps_reference_and_is_uncertain(self):
+        for maqam, pitches in (('Rast', RAST_PHRASE[:-2] + [65, 67]), ('Bayati', BAYATI_PHRASE[:-2] + [67, 69])):
+            body, status = self.tonic(pitches, maqam)
+            self.assertEqual((body['cues'], body['changed_from_reference']), ('fourth_fifth', False), maqam)
+            self.assertNotIn('supported', status.values())
+            self.assertEqual(status[NAMES[body['reference_tonic']]], 'uncertain')
+            self.assertEqual(status[NAMES[body['final_tonic']]], 'uncertain')
+            # Generation with the reference tonic warns about the ambiguity instead of treating it as confirmed.
+            gen = self.client.post('/api/continuations', json={'midi_base64': encoded(midi_bytes(pitches)), 'maqam': maqam,
+                                                                'length': 4, 'seed': 1}).json()
+            self.assertEqual(gen['prompt']['facts']['tonic_status'], 'uncertain')
+            self.assertTrue(any(w.startswith('Tonic uncertain') and 'fourth/fifth' in w for w in gen['warnings']))
+
+    def test_tonic_step_away_is_a_conflict_with_an_explained_warning(self):
+        body, status = self.tonic(RAST_PHRASE)
+        self.assertEqual(status['D'], 'conflict')
+        gen = self.post(midi_bytes(RAST_PHRASE), length=4, tonic_pitch_class=2, seed=1).json()
+        warning = next(w for w in gen['warnings'] if w.startswith('Tonic check'))
+        self.assertIn('point to Rast on C', warning)
+        self.assertIn('maqam tuning', warning)          # explains both effects: generation and tuning
+        self.assertIn('not a certainty', warning)
+        self.assertEqual(gen['prompt']['facts']['tonic_status'], 'conflict')
+
+    def test_manual_override_is_honoured_for_generation_and_tuning(self):
+        # The user overrides the supported C with D: the server must still use D, transpose, and tune D's degrees.
+        gen = self.post(midi_bytes(RAST_PHRASE), length=8, tonic_pitch_class=2, seed=3).json()
+        self.assertEqual((gen['prompt']['facts']['tonic'], gen['prompt']['facts']['transposition_semitones']), ('D', 2))
+        self.assertEqual(gen['maqam_tuning_profile']['tonic'], 'D')
+        prompt = dict(zip([n['pitch'] for n in gen['prompt']['notes']], gen['candidates'][0]['maqam_tuning']['prompt_cents']))
+        self.assertEqual(prompt[64], 0.0)               # E is not a half-flat degree of Rast on D
+
+    def test_tuning_after_transposition_follows_the_suggested_tonic(self):
+        melody = [p + 2 for p in BAYATI_PHRASE]         # Bayati on E
+        body, _ = self.tonic(melody, 'Bayati')
+        gen = self.client.post('/api/continuations', json={'midi_base64': encoded(midi_bytes(melody)), 'maqam': 'Bayati',
+                                                            'length': 8, 'seed': 4,
+                                                            'tonic_pitch_class': body['recommended_tonic']}).json()
+        self.assertEqual((gen['prompt']['facts']['tonic_status'], gen['prompt']['facts']['transposition_semitones']), ('supported', 2))
+        self.assertFalse(any(w.startswith('Tonic') for w in gen['warnings']))
+        prompt = dict(zip([n['pitch'] for n in gen['prompt']['notes']], gen['candidates'][0]['maqam_tuning']['prompt_cents']))
+        self.assertEqual((prompt[66], prompt[64], prompt[67]), (-50.0, 0.0, 0.0))   # F-sharp is the half-flat second on E
+        self.tuned_check(gen, gen['candidates'][0])
+
+    def test_tonic_analysis_rejects_like_generation(self):
+        response = self.client.post('/api/tonic', json={'midi_base64': encoded(midi_bytes(RAST_PHRASE[:4])), 'maqam': 'Rast'})
+        self.assertEqual((response.status_code, response.json()['detail']['code']), (422, 'too_few_notes'))
+        response = self.client.post('/api/tonic', json={'midi_base64': encoded(midi_bytes(RAST_PHRASE)), 'maqam': 'Hijaz'})
+        self.assertEqual(response.status_code, 422)
 
     def test_options_describe_models_and_presets(self):
         options = self.client.get('/api/studio/options').json()

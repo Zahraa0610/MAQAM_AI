@@ -24,6 +24,11 @@ choose Rast or Bayati, and generate continuations with the trained models.
 - "Match my melody's pace" (on by default) rescales the continuation's decoded timing toward
   the uploaded melody's pace with a bounded factor (src/rhythm.py); the original model timing
   stays one click away and both use the same generated notes.
+- After upload, `POST /api/tonic` suggests a tonic (a statistical hint, not a detector):
+  - it is pre-selected only when the melody's note profile and final note agree on it and both rule out C/D;
+  - a conflicting choice gets a prominent warning with a "Use X" button;
+  - fourth/fifth ambiguity is always flagged;
+  - a tonic picked by hand is never overwritten.
 - Every lossy conversion step is returned as a warning and shown under
   "What changed when your MIDI was read".
 
@@ -106,6 +111,7 @@ app/
     src/api.ts         Typed same-origin API client
     src/audio.ts       Browser synth, playback and offline WAV rendering
     src/tuning.ts      Applies optional maqam-tuning cents to synth and piano-roll notes
+    src/tonic.ts       Turns the tonic evidence into the studio's supported / uncertain / conflict message
     src/styles.css     Palette, typography, responsive layouts and focus states
     e2e/               Chrome interaction/responsiveness checks
     public/            Original favicon and bundled font licenses
@@ -122,6 +128,7 @@ classes define the visual system; Tailwind is available through the Vite plugin.
 - `GET /api/studio/status`: dataset, supported Maqams, vocabulary size, model
   file availability, capabilities and known limitations.
 - `GET /api/studio/options`: served models, presets, pace-matching default and limits.
+- `POST /api/tonic`: tonic evidence for an upload (supported / uncertain / conflict per tonic); no generation.
 - `POST /api/continuations`: generation (see "What works"); 422 for rejected input,
   503 if the engine cannot start.
 
