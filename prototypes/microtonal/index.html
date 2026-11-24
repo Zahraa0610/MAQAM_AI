@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAQAM AI · microtonal tuning prototype</title>
+<style>
+  :root { --bg:#f7f3ec; --ink:#2a2420; --muted:#6f655c; --line:#ddd3c6; --card:#fffdf9;
+          --tuned:#b5651d; --guard:#7a8a99; --plain:#3d5a50; }
+  * { box-sizing: border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px }
+  h1 { font-size: 22px; margin: 0 0 4px } h2 { font-size: 16px; margin: 0 0 10px }
+  p.lead { color: var(--muted); margin: 0 0 20px; max-width: 70ch }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px }
+  .row { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center }
+  label { font-size: 14px }
+  select, button { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: #fff; cursor: pointer }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink) }
+  button:disabled { opacity: .5; cursor: default }
+  .slider { display:grid; grid-template-columns: 170px 160px 64px; align-items:center; gap:8px }
+  .slider output { font-variant-numeric: tabular-nums; text-align:right }
+  .warn { background:#fff6e5; border-color:#f0d9a8; font-size:14px }
+  canvas { width:100%; height:260px; display:block; border-radius:6px; background:#fbf8f3; border:1px solid var(--line) }
+  .legend span { display:inline-flex; align-items:center; gap:6px; margin-right:16px; font-size:13px; color:var(--muted) }
+  .legend i { width:14px; height:8px; border-radius:2px; display:inline-block }
+  table { width:100%; border-collapse: collapse; font-size: 13px }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line) }
+  td.num { font-variant-numeric: tabular-nums; text-align:right }
+  .scroll { max-height: 220px; overflow:auto }
+  .audio-grid { display:grid; grid-template-columns: 150px 1fr 1fr; gap:6px 12px; align-items:center; font-size:13px }
+  audio { width: 100%; height: 34px }
+  #status { color: var(--muted); font-size: 13px; min-height: 1.4em }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); color:var(--muted) }
+</style>
+</head>
+<body>
+<main>
+  <h1>Microtonal tuning prototype</h1>
+  <p class="lead">Same notes, same rhythm, same instrument, same loudness. Only the tuning of the half-flat degrees changes.
+    The MIDI keys the model generates are never altered; a cents offset is added at playback and export time.</p>
+
+  <div class="card warn"><strong>Provisional tuning.</strong> The default offsets (Rast E −46¢, Rast ascending B −50¢, Bayati E −50¢)
+    are the median of 20th-century theoretical tuning systems in the Digital Arabic Maqām Archive. They have
+    <em>not</em> been measured from these performers or reviewed by an Arabic music expert. Use the sliders to try other values.</div>
+
+  <section class="card">
+    <h2>1 · Choose a melody</h2>
+    <div class="row">
+      <label>Example <select id="example"></select></label>
+      <span id="kind" class="pill"></span>
+    </div>
+    <p id="provenance" style="color:var(--muted);font-size:13px;margin:10px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <h2>2 · Tuning</h2>
+    <div class="row" style="align-items:flex-start">
+      <div id="sliders" style="display:grid;gap:6px"></div>
+      <div style="display:grid;gap:8px">
+        <label><input type="checkbox" id="guard" checked> Context guard (keep E/B at 12-TET when a modulation accidental is within 4 notes)</label>
+        <label><input type="radio" name="mode" value="maqam" checked> Maqam tuning</label>
+        <label><input type="radio" name="mode" value="tet"> 12-TET (current website)</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Listen and export (browser synth, same voice as the website)</h2>
+    <div class="row">
+      <button class="primary" id="play">Play selected tuning</button>
+      <button id="ab">Play 12-TET, then maqam</button>
+      <button id="stop">Stop</button>
+      <button id="midi">Export MIDI (pitch bend)</button>
+      <button id="wav">Export WAV</button>
+    </div>
+    <p id="status"></p>
+    <canvas id="roll" width="1880" height="520"></canvas>
+    <div class="legend" style="margin-top:8px">
+      <span><i style="background:var(--tuned)"></i>retuned (drawn at its tuned height)</span>
+      <span><i style="background:var(--guard)"></i>candidate kept by the guard</span>
+      <span><i style="background:var(--plain)"></i>unchanged</span>
+      <span><i style="background:#c9bfb2;width:2px;height:12px"></i>continuation starts</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4 · Every decision, note by note</h2>
+    <div class="scroll"><table><thead><tr><th>time (s)</th><th>key</th><th>degree</th><th class="num">cents</th><th>why</th></tr></thead>
+      <tbody id="table"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>5 · Pre-rendered audio (offline Python renderer)</h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:0">Rendered with the provisional default offsets. Guitar = CC0 FreePats nylon guitar (the bank already used by the project).
+      Oud-like = a synthetic plucked double-course string with a simple body resonance. It is <strong>not</strong> an oud recording;
+      no legally reusable oud multisample was found.</p>
+    <div class="audio-grid" id="audio"></div>
+  </section>
+</main>
+<script src="demo_data.js"></script>
+<script src="microtonal.js"></script>
+<script>
+(function () {
+  const D = window.MICROTONAL_DATA, M = window.Microtonal
+  const $ = id => document.getElementById(id)
+  const sliders = {}
+  const SLIDERS = [['Rast:4', 'Rast III · E (segāh)'], ['Rast:11', 'Rast VII ↑ · B (awj)'], ['Bayati:2', 'Bayati II · E (segāh)']]
+  SLIDERS.forEach(([key, label]) => {
+    const [maqam, pc] = key.split(':')
+    sliders[key] = D.profile.cents[maqam][pc]
+    const row = document.createElement('div'); row.className = 'slider'
+    row.innerHTML = `<label for="s-${key}">${label}</label><input id="s-${key}" type="range" min="-70" max="0" step="1" value="${sliders[key]}"><output>${sliders[key]}¢</output>`
+    row.querySelector('input').addEventListener('input', e => { sliders[key] = Number(e.target.value); row.querySelector('output').textContent = `${e.target.value}¢`; refresh() })
+    $('sliders').appendChild(row)
+  })
+  D.examples.forEach((ex, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${ex.id} (${ex.maqam})`; $('example').appendChild(o) })
+
+  const example = () => D.examples[Number($('example').value)]
+  const useMaqam = () => document.querySelector('input[name=mode]:checked').value === 'maqam'
+  const notesFor = maqam => M.tuned(example(), sliders, $('guard').checked, maqam)
+
+  function drawRoll() {
+    const ex = example(), notes = notesFor(true), c = $('roll'), g = c.getContext('2d')
+    const W = c.width, H = c.height, pad = 24
+    g.clearRect(0, 0, W, H)
+    const pitches = notes.map(n => n.pitch), lo = Math.min(...pitches) - 2, hi = Math.max(...pitches) + 2
+    const end = M.totalDuration(notes), x = t => pad + (t / end) * (W - 2 * pad), y = p => H - pad - ((p - lo) / (hi - lo)) * (H - 2 * pad)
+    g.font = '20px system-ui'; g.fillStyle = '#9b9086'
+    for (let p = Math.ceil(lo); p <= hi; p++) {
+      g.strokeStyle = p % 12 === 0 ? '#d8cdbf' : '#efe8de'; g.beginPath(); g.moveTo(pad, y(p)); g.lineTo(W - pad, y(p)); g.stroke()
+      if (p % 12 === 0) g.fillText(`C${p / 12 - 1}`, 2, y(p) - 4)
+    }
+    if (ex.marker_s) { g.strokeStyle = '#c9bfb2'; g.lineWidth = 3; g.beginPath(); g.moveTo(x(ex.marker_s), pad); g.lineTo(x(ex.marker_s), H - pad); g.stroke(); g.lineWidth = 1 }
+    const h = (H - 2 * pad) / (hi - lo) * 0.7
+    notes.forEach(n => {
+      const shown = useMaqam() ? n.pitch + n.cents / 100 : n.pitch
+      g.fillStyle = n.cents ? '#b5651d' : n.candidate ? '#7a8a99' : '#3d5a50'
+      if (n.cents && useMaqam()) { g.fillStyle = 'rgba(181,101,29,.18)'; g.fillRect(x(n.onset), y(n.pitch) - h / 2, Math.max(3, x(n.offset) - x(n.onset)), h); g.fillStyle = '#b5651d' }
+      g.fillRect(x(n.onset), y(shown) - h / 2, Math.max(3, x(n.offset) - x(n.onset)), h)
+    })
+  }
+
+  function drawTable() {
+    const notes = notesFor(true)
+    $('table').innerHTML = notes.filter(n => n.candidate || n.cents).map(n => {
+      const why = n.cents ? `lowered (provisional)` : (n.guarded && $('guard').checked ? n.reason : 'kept')
+      return `<tr><td>${n.onset.toFixed(2)}</td><td>${n.pitch}</td><td>${n.degree}</td><td class="num">${n.cents.toFixed(0)}</td><td>${why}</td></tr>`
+    }).join('') || '<tr><td colspan="5">No half-flat candidates in this melody: nothing changes. That is the correct result, e.g. a Bayati phrase in the upper register uses no E.</td></tr>'
+    const changed = notes.filter(n => n.cents).length, guarded = notes.filter(n => n.guarded && $('guard').checked).length
+    $('status').textContent = `${notes.length} notes · ${changed} retuned · ${guarded} kept by the guard · ${notes.length - changed} unchanged`
+  }
+
+  function drawAudio() {
+    const id = example().id, base = `../../models/microtonal_prototype/examples/${id}/`
+    $('audio').innerHTML = '<b></b><b>12-TET</b><b>Maqam (provisional)</b>' + ['guitar', 'oudlike'].map(inst =>
+      `<span>${inst === 'guitar' ? 'CC0 nylon guitar' : 'Oud-like synth'}</span><audio controls preload="none" src="${base}${inst}_12tet.wav"></audio><audio controls preload="none" src="${base}${inst}_maqam.wav"></audio>`).join('')
+  }
+
+  function refresh() { drawRoll(); drawTable() }
+  $('example').addEventListener('change', () => {
+    const ex = example(); $('kind').textContent = ex.kind; $('provenance').textContent = ex.provenance; refresh(); drawAudio()
+  })
+  $('guard').addEventListener('change', refresh)
+  document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', refresh))
+  $('play').addEventListener('click', () => M.play(notesFor(useMaqam())))
+  $('stop').addEventListener('click', () => M.stop())
+  $('ab').addEventListener('click', () => {
+    $('status').textContent = 'Playing 12-TET…'
+    M.play(notesFor(false), () => setTimeout(() => { $('status').textContent = 'Playing maqam tuning…'; M.play(notesFor(true), drawTable) }, 800))
+  })
+  const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click() }
+  $('midi').addEventListener('click', () => download(new Blob([M.buildMidi(notesFor(useMaqam()))], { type: 'audio/midi' }), `${example().id}_${useMaqam() ? 'maqam' : '12tet'}.mid`))
+  $('wav').addEventListener('click', async () => download(M.encodeWav(await M.renderBuffer(notesFor(useMaqam()))), `${example().id}_${useMaqam() ? 'maqam' : '12tet'}.wav`))
+  $('example').dispatchEvent(new Event('change'))
+})()
+</script>
+</body>
+</html>

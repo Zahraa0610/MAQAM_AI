@@ -40,6 +40,14 @@ def midi_bytes(pitches, step=0.3, chord=False, program=None):
 RAST_PHRASE = [60, 62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 69, 67, 65, 64, 62, 60, 60]
 
 
+def _note_ons(midi):
+    now = 0.0
+    for message in midi:
+        now += message.time
+        if message.type == 'note_on' and message.velocity > 0:
+            yield now, message
+
+
 def encoded(data):
     return base64.b64encode(data).decode()
 
@@ -219,6 +227,66 @@ class RealInferenceTests(unittest.TestCase):
         self.assertEqual(a['alternate']['notes'], b['notes'])
         self.assertGreater(a['duration_s'], b['duration_s'])
         self.assertAlmostEqual(on['prompt']['facts']['notes_per_s'], 2.0, places=1)
+
+    # ------------------------------------------------ optional experimental maqam tuning
+
+    def tuned_check(self, body, timing_view):
+        """Decode the pitch-bend MIDI independently and compare with the returned notes and cents."""
+        from src.microtonal import render as MX
+        tuning = timing_view['maqam_tuning']
+        prompt, cont = body['prompt']['notes'], timing_view['notes']
+        self.assertEqual(len(tuning['prompt_cents']), len(prompt))
+        self.assertEqual(len(tuning['cents']), len(cont))
+        combined = base64.b64decode(tuning['combined_midi_base64'])
+        start = body['prompt']['duration_s']   # continuation onsets are relative to its own start
+        expected = ([{**n, 'cents': c} for n, c in zip(prompt, tuning['prompt_cents'])]
+                    + [{**n, 'onset': n['onset'] + start, 'cents': c} for n, c in zip(cont, tuning['cents'])])
+        result = MX.verify_midi(combined, expected)       # raises if any channel lacks an explicit RPN 0 range
+        self.assertTrue(result['ok'], result)
+        self.assertEqual(result['bent_notes'], sum(c != 0 for c in tuning['prompt_cents'] + tuning['cents']))
+        alone = MX.verify_midi(base64.b64decode(tuning['midi_base64']), [{**n, 'cents': c} for n, c in zip(cont, tuning['cents'])])
+        self.assertTrue(alone['ok'], alone)
+        rpn = [(m.channel, m.value) for m in mido.MidiFile(file=io.BytesIO(combined)) if m.type == 'control_change' and m.control == 6]
+        self.assertTrue(rpn and all(value == 2 for _, value in rpn))
+        # Same notes and timing as the 12-TET file, which itself carries no pitch bends.
+        plain = mido.MidiFile(file=io.BytesIO(base64.b64decode(timing_view['combined_midi_base64'])))
+        self.assertFalse(any(m.type == 'pitchwheel' for m in plain))
+        on = lambda f: [(round(t, 4), m.note) for t, m in _note_ons(f)]
+        self.assertEqual(on(plain), on(mido.MidiFile(file=io.BytesIO(combined))))
+        return tuning
+
+    def test_maqam_tuning_is_optional_and_round_trips_through_midi(self):
+        body = self.post(midi_bytes(RAST_PHRASE), length=16, candidates=2, seed=11).json()
+        self.assertEqual(body['tuning'], '12-TET (as encoded in the MIDI)')
+        profile = body['maqam_tuning_profile']
+        self.assertEqual((profile['status'], profile['reviewed_by_expert'], profile['tonic']), ('experimental', False, 'C'))
+        self.assertEqual(profile['cents'], {'4': -46.0, '11': -50.0})
+        for candidate in body['candidates']:
+            for view in (candidate, candidate['alternate']):
+                tuning = self.tuned_check(body, view)
+        # Prompt: every E (64) is lowered -46 (no modulation accidentals nearby); other keys unchanged.
+        cents = dict(zip([n['pitch'] for n in body['prompt']['notes']], tuning['prompt_cents']))
+        self.assertEqual(cents[64], -46.0)
+        self.assertTrue(all(cents[p] == 0 for p in (60, 62, 65, 67, 69)))
+
+    def test_bayati_and_transposed_tonics_use_the_reference_degrees(self):
+        bayati = [62, 64, 65, 67, 69, 67, 65, 64, 62, 64, 65, 67, 69, 70, 69, 67, 65, 64, 62, 62]
+        body = self.client.post('/api/continuations', json={'midi_base64': encoded(midi_bytes(bayati)), 'maqam': 'Bayati',
+                                                              'length': 8, 'seed': 2}).json()
+        prompt = dict(zip([n['pitch'] for n in body['prompt']['notes']], body['candidates'][0]['maqam_tuning']['prompt_cents']))
+        self.assertEqual((prompt[64], prompt[65], prompt[70]), (-50.0, 0.0, 0.0))
+        self.assertEqual(body['maqam_tuning_profile']['tonic'], 'D')
+        self.tuned_check(body, body['candidates'][0])
+        # Rast on D: the half-flat third is F-sharp (66), not E.
+        on_d = self.post(midi_bytes([p + 2 for p in RAST_PHRASE]), length=8, tonic_pitch_class=2, seed=2).json()
+        prompt = dict(zip([n['pitch'] for n in on_d['prompt']['notes']], on_d['candidates'][0]['maqam_tuning']['prompt_cents']))
+        self.assertEqual((prompt[66], prompt[64]), (-46.0, 0.0))
+        self.tuned_check(on_d, on_d['candidates'][0])
+
+    def test_tuning_never_changes_generated_notes(self):
+        a = self.post(midi_bytes(RAST_PHRASE), length=16, seed=9).json()['candidates'][0]
+        self.assertTrue(all(isinstance(n['pitch'], int) for n in a['notes']))
+        self.assertTrue(all(set(n) == {'onset', 'offset', 'pitch', 'velocity'} for n in a['notes']))
 
     def test_options_describe_models_and_presets(self):
         options = self.client.get('/api/studio/options').json()

@@ -27,6 +27,8 @@ from src import rhythm as H
 from src import taqasim as T
 from src import taqasim_preprocessing as P
 from src import tuning
+from src.microtonal import maqam_tuning as MT
+from src.microtonal import render as MX
 from src.v3 import serve as V3
 from src.duration_decoder import DurationDecoder
 from src.lstm_model import load_checkpoint
@@ -85,6 +87,36 @@ def _timeline_to_midi(timeline, marker_s=None):
     end = max(previous, R.seconds_to_ticks(timeline.duration_s))
     track.append(mido.MetaMessage('end_of_track', time=end - previous))
     return midi
+
+
+def tuning_profile(maqam, tonic_midi, profile=MT.PROVISIONAL_DIARMAQAR):
+    """Describes the OPTIONAL experimental tuning returned next to the default 12-TET output."""
+    return {'name': profile.name, 'status': 'experimental', 'reviewed_by_expert': profile.reviewed_by_expert,
+            'source': profile.source, 'maqam': maqam, 'tonic': NAMES[tonic_midi % 12],
+            'cents': {str(k): v for k, v in profile.cents[maqam].items()}, 'context_window': profile.window,
+            'midi_bend_range_semitones': MX.BEND_RANGE_SEMITONES,
+            'note': ('Provisional offsets from 20th-century theoretical tuning systems (DiArMaqAr); not measured from '
+                     'these performers and not reviewed by an Arabic music expert. Pitches and timing are unchanged.')}
+
+
+def _maqam_tuning(joined, prompt_count, prompt_end, maqam, tonic_midi, profile=MT.PROVISIONAL_DIARMAQAR):
+    """Experimental tuning for one timing view, computed over prompt + continuation together so the
+    context guard sees across the boundary. Keys, onsets, offsets and velocities are never changed."""
+    annotated = MT.annotate(joined.notes, maqam, tonic_midi, profile)
+    if [(a['onset'], a['pitch']) for a in annotated] != [(n['onset'], n['pitch']) for n in joined.notes]:
+        raise RuntimeError('Tuning annotation changed the note order')
+    prompt, continuation = annotated[:prompt_count], annotated[prompt_count:]
+    # join_timelines shifted the continuation by the prompt length; the continuation-only file starts at 0 like the 12-TET one.
+    local = [{**n, 'onset': n['onset'] - prompt_end, 'offset': n['offset'] - prompt_end} for n in continuation]
+    short = lambda n: (f"{n['degree']}: {n['cents']:+.0f} cents (provisional)" if n['cents'] else
+                       n['reason'] if n['guarded'] else '')
+    return {'prompt_cents': [n['cents'] for n in prompt], 'cents': [n['cents'] for n in continuation],
+            'prompt_labels': [short(n) for n in prompt], 'labels': [short(n) for n in continuation],
+            'retuned': sum(n['cents'] != 0 for n in annotated), 'guarded': sum(n['guarded'] for n in annotated),
+            'midi_base64': base64.b64encode(MX.microtonal_midi_bytes(local, program=PROGRAM))
+            .decode('ascii'),
+            'combined_midi_base64': base64.b64encode(MX.microtonal_midi_bytes(annotated, program=PROGRAM,
+                                                                             marker_s=prompt_end)).decode('ascii')}
 
 
 class ContinuationService:
@@ -248,14 +280,15 @@ class ContinuationService:
 
     # ------------------------------------------------------------ generation
 
-    def _timing(self, timeline, shift, prompt_timeline, prompt_end):
+    def _timing(self, timeline, shift, prompt_timeline, prompt_end, maqam, tonic_midi):
         notes = [{**n, 'pitch': n['pitch'] + shift} for n in timeline.notes]
         if any(not 0 <= n['pitch'] <= 127 for n in notes):
             raise InferenceError('pitch_range', 'The transposed continuation left the MIDI range.')
         continuation = R.Timeline(tuple(notes), timeline.duration_s, timeline.silences)
         joined = R.join_timelines(prompt_timeline, continuation)
         return {'duration_s': timeline.duration_s, 'notes': notes, 'silences': list(timeline.silences),
-                'midi_base64': _midi_b64(continuation), 'combined_midi_base64': _midi_b64(joined, marker_s=prompt_end)}
+                'midi_base64': _midi_b64(continuation), 'combined_midi_base64': _midi_b64(joined, marker_s=prompt_end),
+                'maqam_tuning': _maqam_tuning(joined, len(prompt_timeline.notes), prompt_end, maqam, tonic_midi)}
 
     def continue_midi(self, data, maqam, model_id=None, preset=None, temperature=None, length=32,
                       candidates=1, seed=0, tonic_pitch_class=None, rhythm_match=None):
@@ -308,8 +341,8 @@ class ContinuationService:
                 metric_tokens = tokens
             matched, info = H.match_timeline(prompt_onsets, original, self.rhythm_strength, self.rhythm_max_factor,
                                              prompt_offsets=prompt_offsets)
-            timings = {'original': self._timing(original, converted['shift'], prompt_timeline, prompt_end),
-                       'matched': self._timing(matched, converted['shift'], prompt_timeline, prompt_end)}
+            timings = {k: self._timing(t, converted['shift'], prompt_timeline, prompt_end, maqam, converted['tonic_midi'])
+                       for k, t in (('original', original), ('matched', matched))}
             active, other = ('matched', 'original') if rhythm_match else ('original', 'matched')
             results.append({'index': index, 'seed': [int(seed), index], 'tokens': tokens,
                             'ended_with_eos': ended, **timings[active], 'timing': active,
@@ -329,4 +362,5 @@ class ContinuationService:
                 'rhythm_match': {'enabled': rhythm_match, 'strength': self.rhythm_strength,
                                  'max_factor': self.rhythm_max_factor},
                 'candidates': results, 'warnings': warnings, 'tuning': tuning.EQUAL_TEMPERAMENT.name,
+                'maqam_tuning_profile': tuning_profile(maqam, converted['tonic_midi']),
                 'vocabulary_sha256': self.vocab_sha}

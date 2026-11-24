@@ -2,7 +2,11 @@ import { Midi } from '@tonejs/midi'
 import { bufferToBase64 } from './audio'
 
 export const MAX_MIDI_BYTES = 5 * 1024 * 1024
-export interface PreviewNote { midi: number; time: number; duration: number }
+export interface PreviewNote {
+  midi: number; time: number; duration: number
+  /** Experimental maqam tuning only: deviation from the written key in cents, and why. */
+  cents?: number; label?: string
+}
 export interface MelodyPreview {
   name: string
   size: number

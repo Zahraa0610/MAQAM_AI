@@ -1,0 +1,67 @@
+{
+ "rast": {
+  "maqam": "Rast",
+  "validation_task": "taqasim:0202:cut00036",
+  "model": "lstm",
+  "preset": "balanced",
+  "seed": 42,
+  "prompt_notes": 36,
+  "continuation_notes": 32,
+  "retuned_total": 17,
+  "retuned_in_continuation": 7,
+  "guarded": 0,
+  "continuation_starts_s": 12.88,
+  "ab_maqam_version_starts_s": 21.73,
+  "midi_check": {
+   "notes": 68,
+   "keys_identical": true,
+   "max_cents_error": 0.00390625,
+   "bent_notes": 17,
+   "distinct_cents": [
+    -50.0,
+    -46.0,
+    0.0
+   ],
+   "ok": true
+  },
+  "loudness_active_rms_dbfs": [
+   -20.0,
+   -20.0
+  ],
+  "measured_shift_max_error_cents": 0.2,
+  "profile": "Provisional maqam tuning (DiArMaqAr 20th-century median)",
+  "expert_reviewed": false
+ },
+ "bayati": {
+  "maqam": "Bayati",
+  "validation_task": "taqasim:0073:cut00270",
+  "model": "lstm",
+  "preset": "balanced",
+  "seed": 42,
+  "prompt_notes": 59,
+  "continuation_notes": 32,
+  "retuned_total": 22,
+  "retuned_in_continuation": 7,
+  "guarded": 4,
+  "continuation_starts_s": 12.44,
+  "ab_maqam_version_starts_s": 19.3,
+  "midi_check": {
+   "notes": 91,
+   "keys_identical": true,
+   "max_cents_error": 0.0,
+   "bent_notes": 22,
+   "distinct_cents": [
+    -50.0,
+    0.0
+   ],
+   "ok": true
+  },
+  "loudness_active_rms_dbfs": [
+   -20.0,
+   -20.0
+  ],
+  "measured_shift_max_error_cents": 0.06,
+  "profile": "Provisional maqam tuning (DiArMaqAr 20th-century median)",
+  "expert_reviewed": false
+ }
+}

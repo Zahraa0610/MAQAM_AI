@@ -1,0 +1,315 @@
+{
+ "measured_notes": 44,
+ "max_abs_error_cents": 3.64,
+ "median_abs_error_cents": 0.0,
+ "rows": [
+  {
+   "onset": 0.163,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 0.349,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 1.0,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 1.179,
+   "pitch": 57,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 1.712,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 1.87,
+   "pitch": 70,
+   "degree": "ajam (VI)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 2.042,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 2.336,
+   "pitch": 55,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 3.028,
+   "pitch": 66,
+   "degree": "F-sharp (foreign)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 3.179,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 3.639,
+   "pitch": 63,
+   "degree": "E-flat / kurdi (foreign)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 4.155,
+   "pitch": 62,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 4.33,
+   "pitch": 50,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 6.172,
+   "pitch": 62,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 6.41,
+   "pitch": 62,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 6.627,
+   "pitch": 54,
+   "degree": "F-sharp (foreign)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 6.757,
+   "pitch": 66,
+   "degree": "F-sharp (foreign)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 7.899,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 8.097,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 8.378,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 8.586,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 8.869,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 9.152,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 9.35,
+   "pitch": 64,
+   "degree": "segah (II)",
+   "expected_cents": -50.0,
+   "measured_cents": -50.07
+  },
+  {
+   "onset": 9.548,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": -0.01
+  },
+  {
+   "onset": 9.747,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 10.028,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 10.152,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 10.35,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 10.632,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 10.756,
+   "pitch": 65,
+   "degree": "chahargah (III)",
+   "expected_cents": 0.0,
+   "measured_cents": -0.0
+  },
+  {
+   "onset": 10.88,
+   "pitch": 64,
+   "degree": "segah (II)",
+   "expected_cents": -50.0,
+   "measured_cents": -50.0
+  },
+  {
+   "onset": 11.004,
+   "pitch": 65,
+   "degree": "chahargah (III)",
+   "expected_cents": 0.0,
+   "measured_cents": -3.64
+  },
+  {
+   "onset": 11.212,
+   "pitch": 62,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": -0.15
+  },
+  {
+   "onset": 11.336,
+   "pitch": 64,
+   "degree": "segah (II)",
+   "expected_cents": -50.0,
+   "measured_cents": -52.26
+  },
+  {
+   "onset": 11.46,
+   "pitch": 65,
+   "degree": "chahargah (III)",
+   "expected_cents": 0.0,
+   "measured_cents": 1.24
+  },
+  {
+   "onset": 11.584,
+   "pitch": 64,
+   "degree": "segah (II)",
+   "expected_cents": -50.0,
+   "measured_cents": -48.63
+  },
+  {
+   "onset": 11.708,
+   "pitch": 65,
+   "degree": "chahargah (III)",
+   "expected_cents": 0.0,
+   "measured_cents": 1.9
+  },
+  {
+   "onset": 11.832,
+   "pitch": 64,
+   "degree": "segah (II)",
+   "expected_cents": -50.0,
+   "measured_cents": -48.0
+  },
+  {
+   "onset": 11.956,
+   "pitch": 62,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": -0.36
+  },
+  {
+   "onset": 12.08,
+   "pitch": 64,
+   "degree": "segah (II)",
+   "expected_cents": -50.0,
+   "measured_cents": -51.53
+  },
+  {
+   "onset": 12.204,
+   "pitch": 62,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 1.1
+  },
+  {
+   "onset": 12.328,
+   "pitch": 64,
+   "degree": "segah (II)",
+   "expected_cents": -50.0,
+   "measured_cents": -49.78
+  },
+  {
+   "onset": 12.452,
+   "pitch": 62,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.61
+  }
+ ]
+}

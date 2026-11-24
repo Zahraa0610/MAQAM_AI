@@ -74,12 +74,25 @@ class Note(BaseModel):
     velocity: int
 
 
+class MaqamTuning(BaseModel):
+    """OPTIONAL experimental tuning for one timing view; the 12-TET fields stay the default."""
+    prompt_cents: list[float]
+    cents: list[float]
+    prompt_labels: list[str]
+    labels: list[str]
+    retuned: int
+    guarded: int
+    midi_base64: str             # continuation only, pitch bends + explicit RPN 0 bend range
+    combined_midi_base64: str    # prompt then continuation, pitch bends + explicit RPN 0 bend range
+
+
 class Timing(BaseModel):
     timing: Literal['original', 'matched']
     duration_s: float
     notes: list[Note]
     midi_base64: str
     combined_midi_base64: str
+    maqam_tuning: MaqamTuning
 
 
 class RhythmInfo(BaseModel):
@@ -100,6 +113,7 @@ class Candidate(BaseModel):
     notes: list[Note]
     midi_base64: str
     combined_midi_base64: str
+    maqam_tuning: MaqamTuning
     alternate: Timing
     rhythm: RhythmInfo
     statistics: dict
@@ -122,4 +136,5 @@ class ContinuationResponse(BaseModel):
     rhythm_match: dict
     candidates: list[Candidate]
     warnings: list[str]
-    tuning: str
+    tuning: str                    # what the default playback/export uses (12-TET)
+    maqam_tuning_profile: dict     # the optional experimental profile (provisional, not expert-reviewed)

@@ -95,7 +95,9 @@ const pitchName = (pitch: number) => `${['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F�
 
 export interface RollContinuation { notes: PreviewNote[]; start: number; duration: number }
 
-export function PianoRoll({ melody, continuation = null }: { melody: MelodyPreview | null; continuation?: RollContinuation | null }) {
+const centsText = (cents?: number) => (cents ? ` ${cents < 0 ? '−' : '+'}${Math.abs(cents)} cents (experimental tuning)` : '')
+
+export function PianoRoll({ melody, continuation = null, tuned = false }: { melody: MelodyPreview | null; continuation?: RollContinuation | null; tuned?: boolean }) {
   const notes = melody?.notes ?? []
   const added = continuation?.notes ?? []
   const low = Math.min(60, ...notes.map(n => n.midi), ...added.map(n => n.midi)) - 2
@@ -134,13 +136,26 @@ export function PianoRoll({ melody, continuation = null }: { melody: MelodyPrevi
         })}
         <rect x={boundary} y="32" width={916 - boundary} height="222" fill="var(--copper)" opacity=".045" />
         <path d={`M${boundary} 32V254`} stroke="var(--copper)" strokeDasharray="4 5" opacity=".6" />
-        {notes.slice(0, 2000).map((note, i) => <rect key={i} x={52 + note.time / total * 864} y={32 + (high - note.midi) * rowHeight + .5}
-          width={Math.max(2, note.duration / total * 864)} height={Math.max(1, rowHeight - 1)} fill="var(--blue)"><title>{pitchName(note.midi)}, {note.time.toFixed(2)} seconds</title></rect>)}
-        {continuation && added.map((note, i) => <rect key={`c${i}`} className="continuation-note" x={52 + (continuation.start + note.time) / total * 864} y={32 + (high - note.midi) * rowHeight + .5}
-          width={Math.max(2, note.duration / total * 864)} height={Math.max(1, rowHeight - 1)} fill="var(--copper)"><title>Continuation: {pitchName(note.midi)}, {(continuation.start + note.time).toFixed(2)} seconds</title></rect>)}
+        {/* With the experimental tuning, an adjusted note is drawn at its tuned height (cents / 100 of a row)
+            and its written 12-tone key stays visible as a dashed outline. */}
+        {[...notes.slice(0, 2000).map(note => ({ note, start: 0, kind: 'original' as const })),
+          ...(continuation ? added.map(note => ({ note, start: continuation.start, kind: 'continuation' as const })) : [])].map(({ note, start, kind }, i) => {
+          const x = 52 + (start + note.time) / total * 864
+          const width = Math.max(2, note.duration / total * 864)
+          const height = Math.max(1, rowHeight - 1)
+          const written = 32 + (high - note.midi) * rowHeight + .5
+          const adjusted = tuned && note.cents ? note.cents : 0
+          const fill = kind === 'original' ? 'var(--blue)' : 'var(--copper)'
+          const title = `${kind === 'continuation' ? 'Continuation: ' : ''}${pitchName(note.midi)}${centsText(adjusted)}, ${(start + note.time).toFixed(2)} seconds`
+          return <g key={`${kind}${i}`}>
+            {adjusted !== 0 && <rect className="written-key-ghost" x={x} y={written} width={width} height={height} fill="none" stroke={fill} strokeWidth=".8" strokeDasharray="2 2" opacity=".55" />}
+            <rect className={`${kind === 'continuation' ? 'continuation-note' : 'original-note'}${adjusted ? ' tuned-note' : ''}`} x={x} y={written - adjusted / 100 * rowHeight}
+              width={width} height={height} fill={fill} stroke={adjusted ? 'var(--redwood)' : undefined} strokeWidth={adjusted ? 1.2 : undefined}><title>{title}</title></rect>
+          </g>
+        })}
       </svg>
     </div>
     {!melody && <div className="roll-empty"><Icon name="music" size={27} /><p>Your melody begins here.</p><span>Select a MIDI file to see the notes.</span></div>}
-    <div className="roll-caption"><span>{melody ? `${notes.length.toLocaleString()} pitched notes · ${melody.duration.toFixed(1)} seconds${continuation ? ` · ${added.length} continuation notes · ${continuation.duration.toFixed(1)} seconds` : ''}${notes.length > 2000 ? ' · First 2,000 notes shown' : ''}` : 'A little space for your next idea.'}</span><span>Seconds · 12-tone preview</span></div>
+    <div className="roll-caption"><span>{melody ? `${notes.length.toLocaleString()} pitched notes · ${melody.duration.toFixed(1)} seconds${continuation ? ` · ${added.length} continuation notes · ${continuation.duration.toFixed(1)} seconds` : ''}${notes.length > 2000 ? ' · First 2,000 notes shown' : ''}` : 'A little space for your next idea.'}</span><span>{tuned ? 'Seconds · experimental maqam tuning' : 'Seconds · 12-tone preview'}</span></div>
   </div>
 }

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { api, ApiError, type Candidate, type ContinuationResult, type Note, type StudioOptions, type StudioStatus, type Timing } from './api'
+import { api, ApiError, type Candidate, type ContinuationResult, type StudioOptions, type StudioStatus, type Timing } from './api'
 import { base64ToBlob, download, play, renderWav, type Playback } from './audio'
 import { Icon, Motif, PianoRoll, TextileStrip, WovenArtwork } from './components'
 import { readMidiFile, type MelodyPreview } from './midi'
+import { fullSynthNotes, offsetSummary, previewNotes, synthNotes } from './tuning'
 
 function subscribeRoute(onChange: () => void) {
   window.addEventListener('hashchange', onChange)
@@ -44,7 +45,7 @@ function Landing() {
         <article><Motif /><h3>Set a direction</h3><p>Choose Rast or Bayati, a model and how adventurous the continuation may be.</p></article>
         <article><Icon name="sound" size={28} /><h3>Follow what resonates</h3><p>Listen to a few continuations side by side, then keep the one you like as MIDI or WAV.</p></article>
       </div>
-      <div className="approach-note"><span className="phase-label">A research prototype</span><p>Continuations come from models trained on Taqāsīm recordings. Playback is a simple 12-tone synth, so half-flat maqam notes sound as their nearest written key.</p></div>
+      <div className="approach-note"><span className="phase-label">A research prototype</span><p>Continuations come from models trained on Taqāsīm recordings. Playback is a simple 12-tone synth by default, so half-flat maqam notes sound as their nearest written key. An experimental maqam tuning can be switched on in the Studio.</p></div>
     </div></section>
     <section className="closing page-width"><Motif /><p>A familiar language.<br /><em>An unwritten next phrase.</em></p></section>
   </main>
@@ -78,8 +79,6 @@ type Maqam = 'Rast' | 'Bayati'
 const TONIC_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']
 const DEFAULT_TONIC: Record<Maqam, number> = { Rast: 0, Bayati: 2 }
 
-const toSynth = (notes: Note[], shift = 0) => notes.map(n => ({ ...n, onset: n.onset + shift, offset: n.offset + shift }))
-const toPreview = (notes: Note[]) => notes.map(n => ({ midi: n.pitch, time: n.onset, duration: n.offset - n.onset }))
 
 function useStudioOptions(enabled: boolean) {
   const [options, setOptions] = useState<StudioOptions | null>(null)
@@ -109,6 +108,9 @@ function Studio() {
   const [generationError, setGenerationError] = useState('')
   const [playing, setPlaying] = useState<string | null>(null)
   const [paceMatch, setPaceMatch] = useState(true)
+  // Optional experimental maqam tuning. Off by default: 12-TET stays the studio's standard output.
+  const [maqamTuning, setMaqamTuning] = useState(false)
+  const [abPhase, setAbPhase] = useState<'12-tone' | 'maqam' | null>(null)
   const playback = useRef<Playback | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const revision = useRef(0)
@@ -125,7 +127,7 @@ function Studio() {
     setPaceMatch(options.rhythm_match?.default ?? true)
   }, [options])
 
-  function stopPlayback() { playback.current?.stop(); playback.current = null; setPlaying(null) }
+  function stopPlayback() { playback.current?.stop(); playback.current = null; setPlaying(null); setAbPhase(null) }
 
   function resetResult() { request.current?.abort(); stopPlayback(); setResult(null); setSelected(0); setGenerationError('') }
 
@@ -175,8 +177,13 @@ function Studio() {
   const view = (c: Candidate): Timing => (c.timing === (paceMatch ? 'matched' : 'original') ? c : c.alternate)
   const rate = (t: Timing) => (t.duration_s ? t.notes.length / t.duration_s : 0)
   const promptRate = result ? Number(result.prompt.facts.notes_per_s ?? 0) : 0
-  const rollMelody: MelodyPreview | null = result && melody ? { ...melody, notes: toPreview(result.prompt.notes), duration: result.prompt.duration_s } : melody
-  const continuation = result && candidate ? { notes: toPreview(view(candidate).notes), start: result.prompt.duration_s, duration: view(candidate).duration_s } : null
+  // An older studio service sends no tuning data; the toggle is then disabled instead of failing.
+  const tuningAvailable = Boolean(candidate && view(candidate).maqam_tuning)
+  const tuningOn = maqamTuning && tuningAvailable
+  const tuningFor = (c: Candidate, tuned = tuningOn) => (tuned ? view(c).maqam_tuning ?? null : null)
+  const shownTuning = candidate ? tuningFor(candidate) : null
+  const rollMelody: MelodyPreview | null = result && melody ? { ...melody, notes: previewNotes(result.prompt.notes, shownTuning?.prompt_cents, shownTuning?.prompt_labels), duration: result.prompt.duration_s } : melody
+  const continuation = result && candidate ? { notes: previewNotes(view(candidate).notes, shownTuning?.cents, shownTuning?.labels), start: result.prompt.duration_s, duration: view(candidate).duration_s } : null
 
   function listen(key: string, notes: Parameters<typeof play>[0]) {
     if (playing === key) { stopPlayback(); return }
@@ -186,18 +193,39 @@ function Studio() {
     void current.ended.then(() => { if (playback.current === current) { playback.current = null; setPlaying(null) } })
   }
 
-  const fullNotes = (c: Candidate) => [...toSynth(result!.prompt.notes), ...toSynth(view(c).notes, result!.prompt.duration_s)]
-  const fileSuffix = paceMatch ? '' : '_model-pace'
+  // Same notes, timing and synth voice in both versions; the tuned one only adds per-note cents.
+  const fullNotes = (c: Candidate, tuned = tuningOn) => fullSynthNotes(result!.prompt.notes, result!.prompt.duration_s, view(c).notes, tuningFor(c, tuned))
+  const fileSuffix = `${paceMatch ? '' : '_model-pace'}${tuningOn ? '_maqam-tuning' : ''}`
   function choosePace(value: boolean) { stopPlayback(); setPaceMatch(value) }
+  function chooseTuning(value: boolean) { stopPlayback(); setMaqamTuning(value) }
   const baseName = melody ? melody.name.replace(/\.midi?$/i, '') : 'melody'
   async function exportWav(c: Candidate) { download(await renderWav(fullNotes(c)), `${baseName}_maqam-ai_${c.index + 1}${fileSuffix}.wav`) }
+  const midiFor = (c: Candidate) => (tuningFor(c)?.combined_midi_base64 ?? view(c).combined_midi_base64)
+
+  // A/B: the identical melody, timing and synth, first in 12-TET, then with the experimental tuning.
+  function listenAB(c: Candidate) {
+    if (playing === 'ab') { stopPlayback(); return }
+    stopPlayback()
+    const first = play(fullNotes(c, false))
+    playback.current = first; setPlaying('ab'); setAbPhase('12-tone')
+    void first.ended.then(() => window.setTimeout(() => {
+      if (playback.current !== first) return
+      const second = play(fullNotes(c, true))
+      playback.current = second; setAbPhase('maqam')
+      void second.ended.then(() => { if (playback.current === second) { playback.current = null; setPlaying(null); setAbPhase(null) } })
+    }, 700))
+  }
+  const profile = result?.maqam_tuning_profile
+  const offsets = profile ? offsetSummary(profile.cents, profile.tonic) : ''
   const selectedArtifact = service.status?.models.find(item => item.id === model)
   const modelLabel = (id: string) => options?.models.find(m => m.id === id)?.label ?? id
   const modelChoices = options?.models ?? [{ id: 'lstm', label: 'LSTM', kind: 'lstm' as const }, { id: 'ngram', label: 'n-gram', kind: 'ngram' as const }]
 
   return <main id="main-content" tabIndex={-1} className="studio page-width">
     <div className="studio-heading"><div><p className="eyebrow"><Motif /> The composition studio</p><h1>A phrase. <em>A possibility.</em></h1><p>Start with what you have. Make space for what comes next.</p></div>{/* U+200D keeps the lāms joined but stops Amiri's automatic shadda ligature on الل. */}<span className="studio-arabic" lang="ar" dir="rtl">{'نكمل ال‍لحن'}</span></div>
-    <div className="studio-banner"><span className="phase-label">A research prototype</span><p>Continuations come from the trained models. Playback is a simple 12-tone synth; half-flat maqam notes are not tuned.</p></div>
+    {tuningOn
+      ? <div className="studio-banner tuning-on" role="status"><span className="phase-label">Experimental tuning on</span><p>Half-flat maqam degrees are lowered with provisional offsets{offsets ? ` (${offsets})` : ''}. They come from historical tuning theory and have not been reviewed by an Arabic music expert. Notes and timing are unchanged.</p></div>
+      : <div className="studio-banner"><span className="phase-label">A research prototype</span><p>Continuations come from the trained models. Playback is a simple 12-tone synth; half-flat maqam notes are not tuned unless you switch on the experimental maqam tuning.</p></div>}
     <div className="studio-workspace">
       <aside className="studio-input" aria-label="Composition settings">
         <div className="panel-heading"><h2>Your starting point</h2><Motif /></div>
@@ -223,17 +251,17 @@ function Studio() {
         {generationError && <p className="field-error" role="alert">{generationError}</p>}
       </aside>
       <div className="studio-output">
-        <section className="melody-panel" aria-labelledby="melody-title"><div className="panel-heading"><div><p className="eyebrow">The shape of your melody</p><h2 id="melody-title">{result ? `Thread ${selected + 1} of ${result.candidates.length}` : 'A place to begin'}</h2></div><div className="roll-legend"><span><i className="original-key" />Original</span><span><i className="generated-key" />Continuation</span></div></div><PianoRoll melody={rollMelody} continuation={continuation} /><div className="playback-bar"><button type="button" className="play-button" disabled={!candidate} aria-label={playing === 'full' ? 'Stop playback' : 'Play melody and continuation'} onClick={() => candidate && listen('full', fullNotes(candidate))}><Icon name={playing === 'full' ? 'close' : 'play'} size={16} /></button><span>{candidate ? (playing === 'full' ? 'Playing your phrase, then the continuation' : 'Play your phrase and this continuation') : 'Playback starts after generation'}</span><span className="preview-label">{result ? `${modelLabel(result.model)} · ${result.maqam}` : melody ? 'Local note preview' : 'Waiting for your melody'}</span></div>{result && candidate && <div className="pace-bar"><label className="pace-toggle"><input type="checkbox" checked={paceMatch} onChange={event => choosePace(event.target.checked)} /><span>Match my melody’s pace</span></label><span className="pace-readout">Your melody {promptRate.toFixed(1)} notes/s · this thread {rate(view(candidate)).toFixed(1)} notes/s{paceMatch && candidate.rhythm.applied ? ` · timing ×${candidate.rhythm.factor.toFixed(2)}${candidate.rhythm.clamped ? ' (limit)' : ''}` : ' · model’s own timing'}</span></div>}</section>
+        <section className="melody-panel" aria-labelledby="melody-title"><div className="panel-heading"><div><p className="eyebrow">The shape of your melody</p><h2 id="melody-title">{result ? `Thread ${selected + 1} of ${result.candidates.length}` : 'A place to begin'}</h2></div><div className="roll-legend"><span><i className="original-key" />Original</span><span><i className="generated-key" />Continuation</span>{tuningOn && result && <span><i className="tuned-key" />Adjusted pitch</span>}</div></div><PianoRoll melody={rollMelody} continuation={continuation} tuned={tuningOn && Boolean(result)} /><div className="playback-bar"><button type="button" className="play-button" disabled={!candidate} aria-label={playing === 'full' ? 'Stop playback' : 'Play melody and continuation'} onClick={() => candidate && listen('full', fullNotes(candidate))}><Icon name={playing === 'full' ? 'close' : 'play'} size={16} /></button><span>{candidate ? (playing === 'full' ? 'Playing your phrase, then the continuation' : playing === 'ab' ? (abPhase === 'maqam' ? 'Comparison: now with maqam tuning (experimental)' : 'Comparison: 12-tone first') : 'Play your phrase and this continuation') : 'Playback starts after generation'}</span><span className="preview-label">{result ? `${modelLabel(result.model)} · ${result.maqam}${tuningOn ? ' · maqam tuning (experimental)' : ' · 12-tone'}` : melody ? 'Local note preview' : 'Waiting for your melody'}</span></div>{result && candidate && <div className="pace-bar"><label className="pace-toggle"><input type="checkbox" checked={paceMatch} onChange={event => choosePace(event.target.checked)} /><span>Match my melody’s pace</span></label><span className="pace-readout">Your melody {promptRate.toFixed(1)} notes/s · this thread {rate(view(candidate)).toFixed(1)} notes/s{paceMatch && candidate.rhythm.applied ? ` · timing ×${candidate.rhythm.factor.toFixed(2)}${candidate.rhythm.clamped ? ' (limit)' : ''}` : ' · model’s own timing'}</span></div>}{result && candidate && <div className="pace-bar tuning-bar"><label className="pace-toggle"><input type="checkbox" checked={tuningOn} disabled={!tuningAvailable} onChange={event => chooseTuning(event.target.checked)} /><span>Maqam tuning <em className="experimental-tag">experimental</em></span></label><span className="tuning-readout">{!tuningAvailable ? 'Unavailable: restart the studio service to load maqam tuning' : shownTuning ? `${shownTuning.retuned} adjusted pitches${shownTuning.guarded ? ` · ${shownTuning.guarded} kept at 12-tone (possible modulation)` : ''} · provisional offsets` : 'Off: standard 12-tone playback and export'}</span><button type="button" className="compare-button" disabled={!tuningAvailable} onClick={() => listenAB(candidate)} aria-label={playing === 'ab' ? 'Stop comparison' : 'Compare 12-tone and maqam tuning'}><Icon name={playing === 'ab' ? 'close' : 'play'} size={13} /> {playing === 'ab' ? 'Stop' : 'Compare 12-tone → maqam'}</button></div>}</section>
         <section className="suggestions" aria-labelledby="suggestions-title"><div className="panel-heading"><h2 id="suggestions-title">Threads to follow</h2><span className="secondary-label">Your continuations</span></div>
           {!result ? <div className="suggestion-empty"><div className="thread-mark"><Motif /></div><div><h3>The next phrase is still unwritten.</h3><p>Choose a melody and generate. Your continuations will live here: listen, compare, and keep the one that feels like you.</p></div></div>
             : <ol className="thread-list">{result.candidates.map(c => <li key={c.index} className={c.index === selected ? 'chosen' : ''}>
               <button type="button" className="thread-select" aria-pressed={c.index === selected} onClick={() => setSelected(c.index)}><span className="thread-number">{c.index + 1}</span><span><strong>Thread {c.index + 1}</strong><span>{view(c).notes.length} notes · {view(c).duration_s.toFixed(1)} s · {rate(view(c)).toFixed(1)} notes/s{c.ended_with_eos ? ' · ended early' : ''}</span></span></button>
               <div className="thread-actions">
-                <button type="button" onClick={() => listen(`c${c.index}`, toSynth(view(c).notes))} aria-label={playing === `c${c.index}` ? `Stop thread ${c.index + 1}` : `Play thread ${c.index + 1} alone`}><Icon name={playing === `c${c.index}` ? 'close' : 'play'} size={14} /> {playing === `c${c.index}` ? 'Stop' : 'Listen'}</button>
-                <button type="button" onClick={() => download(base64ToBlob(view(c).combined_midi_base64), `${baseName}_maqam-ai_${c.index + 1}${fileSuffix}.mid`)} aria-label={`Download thread ${c.index + 1} as MIDI`}><Icon name="download" size={14} /> MIDI</button>
+                <button type="button" onClick={() => listen(`c${c.index}`, synthNotes(view(c).notes, 0, tuningFor(c)?.cents))} aria-label={playing === `c${c.index}` ? `Stop thread ${c.index + 1}` : `Play thread ${c.index + 1} alone`}><Icon name={playing === `c${c.index}` ? 'close' : 'play'} size={14} /> {playing === `c${c.index}` ? 'Stop' : 'Listen'}</button>
+                <button type="button" onClick={() => download(base64ToBlob(midiFor(c)), `${baseName}_maqam-ai_${c.index + 1}${fileSuffix}.mid`)} aria-label={`Download thread ${c.index + 1} as MIDI`}><Icon name="download" size={14} /> MIDI</button>
                 <button type="button" onClick={() => void exportWav(c)} aria-label={`Download thread ${c.index + 1} as WAV`}><Icon name="download" size={14} /> WAV</button>
               </div></li>)}</ol>}
-          <div className="export-bar"><span>{result ? 'MIDI and WAV include your phrase, then the continuation. WAV uses the simple browser synth.' : 'No continuations generated'}</span></div>
+          <div className="export-bar"><span>{result ? `MIDI and WAV include your phrase, then the continuation. WAV uses the simple browser synth.${tuningOn ? ' Experimental maqam tuning is included (MIDI: pitch bends, bend range ±2 semitones).' : ' Standard 12-tone tuning.'}` : 'No continuations generated'}</span></div>
           {result && result.warnings.length > 0 && <details className="result-notes"><summary>What changed when your MIDI was read ({result.warnings.length})</summary><ul>{result.warnings.map(w => <li key={w}>{w}</li>)}</ul></details>}
         </section>
         <details className="readiness"><summary>Studio readiness <span>{service.loading ? 'Checking local service…' : service.error ? 'Service offline' : canGenerate ? 'Generation available' : 'Generation unavailable'}</span></summary><div aria-live="polite"><p>{service.loading ? 'Checking the API and saved artifact availability.' : service.error ? 'The local API is not reachable. MIDI selection and note preview still work. Start the backend and try again.' : selectedArtifact?.inference_enabled ? `${selectedArtifact.label} artifacts and vocabulary metadata are available, and the model runs on this computer.` : 'Some selected-model artifacts are missing, unreadable, or have mismatched vocabulary metadata.'}</p>{service.status && <><ul>{selectedArtifact?.artifacts.map(artifact => <li key={artifact.key}><span>{artifact.label}</span><span>{!artifact.readable ? 'Unavailable' : artifact.integrity === 'mismatch' ? 'Metadata mismatch' : artifact.integrity === 'unavailable' ? 'Could not verify' : artifact.integrity === 'verified' ? 'Metadata checked' : 'File present'}</span></li>)}</ul><p className="field-note">Dataset: Taqāsīm · {service.status.vocabulary_size ?? 'Unavailable'} vocabulary tokens.</p>{service.status.blockers.length > 0 && <ul className="limitations">{service.status.blockers.map(b => <li key={b}>{b}</li>)}</ul>}</>}<button type="button" className="text-link" disabled={service.loading} onClick={service.retry}>Check connection again</button></div></details>

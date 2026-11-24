@@ -17,7 +17,8 @@ from .schemas import ArtifactStatus, Capabilities, ModelStatus, StudioStatus
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = Path(__file__).resolve().parent / 'inference_config.json'
 LIMITATIONS = [
-    'Playback uses 12-tone MIDI keys; half-flat maqam degrees are not tuned.',
+    'Playback defaults to 12-tone MIDI keys. Optional experimental maqam tuning uses provisional offsets that '
+    'have not been reviewed by an Arabic music expert.',
     'Durations are decoded from 8 duration classes; expressive timing and dynamics are not reproduced.',
     'Generated continuations have not been rated by Arabic music experts.',
 ]

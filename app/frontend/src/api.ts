@@ -39,12 +39,40 @@ export interface Note { onset: number; offset: number; pitch: number; velocity: 
 
 export type TimingMode = 'original' | 'matched'
 
+/** Optional experimental tuning for one timing view. The 12-TET fields above it stay the default. */
+export interface MaqamTuning {
+  prompt_cents: number[]
+  cents: number[]
+  prompt_labels: string[]
+  labels: string[]
+  retuned: number
+  guarded: number
+  /** Pitch-bend MIDI with an explicit RPN 0 bend range (continuation only / prompt + continuation). */
+  midi_base64: string
+  combined_midi_base64: string
+}
+
 export interface Timing {
   timing: TimingMode
   duration_s: number
   notes: Note[]
   midi_base64: string
   combined_midi_base64: string
+  /** Missing when the studio service predates the experimental tuning. */
+  maqam_tuning?: MaqamTuning
+}
+
+export interface MaqamTuningProfile {
+  name: string
+  status: 'experimental'
+  reviewed_by_expert: boolean
+  source: string
+  maqam: 'Rast' | 'Bayati'
+  tonic: string
+  cents: Record<string, number>
+  context_window: number
+  midi_bend_range_semitones: number
+  note: string
 }
 
 export interface Candidate extends Timing {
@@ -68,6 +96,7 @@ export interface ContinuationResult {
   candidates: Candidate[]
   warnings: string[]
   tuning: string
+  maqam_tuning_profile?: MaqamTuningProfile
 }
 
 export interface ContinuationRequest {

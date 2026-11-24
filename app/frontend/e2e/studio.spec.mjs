@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { promises as fs } from 'node:fs'
+import { createRequire } from 'node:module'
+
+const { Midi } = createRequire(import.meta.url)('@tonejs/midi')
 
 const midi = Buffer.from([
   0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96,
@@ -62,6 +66,90 @@ test('landing, upload, real generation, playback controls and MIDI export', asyn
   await expect(page.getByText(/What changed when your MIDI was read/)).toBeVisible()
   await page.getByRole('button', { name: 'Remove selected MIDI file' }).click()
   await expect(page.getByText('Your melody begins here.')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+// ---------------------------------------------------------------- experimental maqam tuning
+
+/** f0 (Hz) of a 16-bit mono WAV segment by autocorrelation with parabolic interpolation. */
+function wavF0(buffer, fromS, toS, nominalHz) {
+  const rate = buffer.readUInt32LE(24)
+  const data = buffer.indexOf('data') + 8
+  const sample = i => buffer.readInt16LE(data + i * 2)
+  const a = Math.round(fromS * rate), b = Math.round(toS * rate)
+  const r = lag => { let s = 0; for (let i = a; i + lag < b; i++) s += sample(i) * sample(i + lag); return s }
+  const expected = rate / nominalHz
+  let best = -Infinity, bestLag = 0
+  for (let lag = Math.floor(expected * 0.9); lag <= Math.ceil(expected * 1.1); lag++) { const v = r(lag); if (v > best) { best = v; bestLag = lag } }
+  const y0 = r(bestLag - 1), y2 = r(bestLag + 1)
+  return rate / (bestLag + 0.5 * (y0 - y2) / (y0 - 2 * best + y2))
+}
+
+async function downloadBytes(page, buttonName) {
+  const pending = page.waitForEvent('download')
+  await page.getByRole('button', { name: buttonName }).click()
+  const download = await pending
+  return { name: download.suggestedFilename(), bytes: await fs.readFile(await download.path()) }
+}
+
+test('optional maqam tuning: default 12-TET, audible detune, pitch-bend MIDI and A/B comparison', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/#/studio')
+  await page.locator('#melody-file').setInputFiles({ name: 'rast-phrase.mid', mimeType: 'audio/midi', buffer: rast })
+  await page.getByLabel('Length', { exact: true }).selectOption('16')
+  await page.getByLabel('Threads', { exact: true }).selectOption('1')
+  await page.getByRole('button', { name: 'Generate continuations' }).click()
+  await expect(page.getByRole('button', { name: /Thread 1/ })).toBeVisible({ timeout: 60000 })
+
+  // Default: standard 12-TET, no adjusted notes, untuned files.
+  const toggle = page.getByLabel(/Maqam tuning/)
+  await expect(toggle).not.toBeChecked()
+  await expect(page.getByText('Off: standard 12-tone playback and export')).toBeVisible()
+  await expect(page.locator('.tuned-note')).toHaveCount(0)
+  const plainMidi = await downloadBytes(page, 'Download thread 1 as MIDI')
+  expect(plainMidi.name).toBe('rast-phrase_maqam-ai_1.mid')
+  const plain = new Midi(plainMidi.bytes)
+  expect(plain.tracks.flatMap(t => t.pitchBends)).toHaveLength(0)
+  const plainWav = await downloadBytes(page, 'Download thread 1 as WAV')
+
+  // Switch on: clear experimental notice, adjusted notes drawn, tuned files.
+  await toggle.check()
+  await expect(page.locator('.studio-banner.tuning-on')).toContainText('not been reviewed by an Arabic music expert')
+  await expect(page.locator('.studio-banner.tuning-on')).toContainText('E −46¢, B −50¢')
+  await expect(page.locator('.tuned-note').first()).toBeVisible()
+  await expect(page.locator('.written-key-ghost').first()).toBeAttached()
+  await expect(page.locator('.tuning-readout')).toContainText(/\d+ adjusted pitches/)
+  await expect(page.locator('.roll-caption')).toContainText('experimental maqam tuning')
+  const tunedMidi = await downloadBytes(page, 'Download thread 1 as MIDI')
+  expect(tunedMidi.name).toBe('rast-phrase_maqam-ai_1_maqam-tuning.mid')
+  const tuned = new Midi(tunedMidi.bytes)
+  const bends = tuned.tracks.flatMap(t => t.pitchBends.map(b => Math.round(b.value * 200)))   // value is normalised to ±1 of the ±2-semitone range
+  expect(bends.filter(c => c !== 0).every(c => c === -46 || c === -50)).toBe(true)
+  expect(bends).toContain(-46)                                   // the prompt's E notes
+  for (const track of tuned.tracks.filter(t => t.notes.length)) {
+    expect(track.controlChanges[6]?.[0]?.value * 127).toBeCloseTo(2, 5)   // RPN 0 data entry: ±2 semitones, explicit
+  }
+  const ons = m => m.tracks.flatMap(t => t.notes.map(n => `${n.time.toFixed(3)}:${n.midi}`)).sort()
+  expect(ons(tuned)).toEqual(ons(plain))                         // identical notes and timing
+  const tunedWav = await downloadBytes(page, 'Download thread 1 as WAV')
+  expect(tunedWav.name).toBe('rast-phrase_maqam-ai_1_maqam-tuning.wav')
+  // The third prompt note (E4, 1.0-1.5 s) must sound ~46 cents lower; the first (C4) must not move.
+  const cents = (from, to, hz) => 1200 * Math.log2(wavF0(tunedWav.bytes, from, to, hz) / wavF0(plainWav.bytes, from, to, hz))
+  expect(cents(1.05, 1.4, 329.63)).toBeGreaterThan(-49)
+  expect(cents(1.05, 1.4, 329.63)).toBeLessThan(-43)
+  expect(Math.abs(cents(0.05, 0.4, 261.63))).toBeLessThan(0.5)
+
+  // A/B comparison plays the 12-tone version first, then the tuned one.
+  await page.getByRole('button', { name: 'Compare 12-tone and maqam tuning' }).click()
+  await expect(page.getByText('Comparison: 12-tone first')).toBeVisible()
+  await page.getByRole('button', { name: 'Stop comparison' }).click()
+
+  // Switching off restores the standard output.
+  await toggle.uncheck()
+  await expect(page.locator('.tuned-note')).toHaveCount(0)
+  await expect(page.getByText(/half-flat maqam notes are not tuned unless/)).toBeVisible()
+  expect((await downloadBytes(page, 'Download thread 1 as MIDI')).bytes.equals(plainMidi.bytes)).toBe(true)
   expect(errors).toEqual([])
 })
 

@@ -1,0 +1,51 @@
+{
+ "midi_12tet": {
+  "notes": 32,
+  "keys_identical": true,
+  "max_cents_error": 0.0,
+  "bent_notes": 0,
+  "distinct_cents": [
+   0.0
+  ],
+  "ok": true
+ },
+ "midi_maqam": {
+  "notes": 32,
+  "keys_identical": true,
+  "max_cents_error": 0.00390625,
+  "bent_notes": 3,
+  "distinct_cents": [
+   -50.0,
+   -46.0,
+   0.0
+  ],
+  "ok": true
+ },
+ "audio_guitar": {
+  "gain": 0.49750445275893795,
+  "active_rms_dbfs": [
+   -20.0,
+   -20.0
+  ],
+  "measured_notes": 32,
+  "max_abs_error_cents": 0.16,
+  "median_abs_error_cents": 0.0
+ },
+ "audio_oudlike": {
+  "gain": 0.5761225984090638,
+  "active_rms_dbfs": [
+   -20.51,
+   -20.52
+  ],
+  "measured_notes": 32,
+  "max_abs_error_cents": 1.06,
+  "median_abs_error_cents": 0.0
+ },
+ "summary": {
+  "notes": 32,
+  "candidates": 5,
+  "retuned": 3,
+  "guarded": 2,
+  "unchanged": 29
+ }
+}

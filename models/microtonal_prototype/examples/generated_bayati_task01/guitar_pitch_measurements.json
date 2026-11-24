@@ -1,0 +1,245 @@
+{
+ "measured_notes": 34,
+ "max_abs_error_cents": 0.0,
+ "median_abs_error_cents": 0.0,
+ "rows": [
+  {
+   "onset": 0.0,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 0.186,
+   "pitch": 75,
+   "degree": "E-flat / kurdi (foreign)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 0.375,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 0.546,
+   "pitch": 60,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 0.728,
+   "pitch": 70,
+   "degree": "ajam (VI)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 0.876,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 1.048,
+   "pitch": 74,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 1.676,
+   "pitch": 70,
+   "degree": "ajam (VI)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 1.845,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 2.133,
+   "pitch": 74,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 2.787,
+   "pitch": 67,
+   "degree": "nawa (IV)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 2.946,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 3.827,
+   "pitch": 50,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 5.389,
+   "pitch": 62,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 5.561,
+   "pitch": 66,
+   "degree": "F-sharp (foreign)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 5.726,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 5.919,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 7.596,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 7.899,
+   "pitch": 74,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 9.513,
+   "pitch": 70,
+   "degree": "ajam (VI)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 9.706,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 9.9,
+   "pitch": 74,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 10.177,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 10.724,
+   "pitch": 70,
+   "degree": "ajam (VI)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 10.869,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 11.014,
+   "pitch": 70,
+   "degree": "ajam (VI)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 11.207,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 11.811,
+   "pitch": 69,
+   "degree": "husayni (V)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 12.114,
+   "pitch": 70,
+   "degree": "ajam (VI)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 12.307,
+   "pitch": 71,
+   "degree": "B natural (ambiguous)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 12.854,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 13.107,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 13.328,
+   "pitch": 74,
+   "degree": "dugah (I)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  },
+  {
+   "onset": 13.473,
+   "pitch": 72,
+   "degree": "kurdan (VII)",
+   "expected_cents": 0.0,
+   "measured_cents": 0.0
+  }
+ ]
+}

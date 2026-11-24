@@ -1,7 +1,8 @@
-// A deliberately simple browser synth for previewing continuations.
-// 12-tone equal temperament (the keys stored in the data); not an oud model.
+// A deliberately simple browser synth for previewing continuations; not an oud model.
+// Default: 12-tone equal temperament (the keys stored in the data). With the optional experimental
+// maqam tuning, a note may carry `cents`, applied through the oscillators' detune parameter.
 
-export interface SynthNote { pitch: number; onset: number; offset: number; velocity: number }
+export interface SynthNote { pitch: number; onset: number; offset: number; velocity: number; cents?: number }
 
 export const SAMPLE_RATE = 44100
 const RELEASE_S = 0.12
@@ -9,7 +10,7 @@ const RELEASE_S = 0.12
 export const frequency = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12)
 
 // One plucked voice: two detuned partials with a fast attack and exponential decay.
-function scheduleVoice(context: BaseAudioContext, destination: AudioNode, note: SynthNote, start: number) {
+export function scheduleVoice(context: BaseAudioContext, destination: AudioNode, note: SynthNote, start: number) {
   const gain = context.createGain()
   const level = 0.22 * (note.velocity / 127)
   const t0 = start + note.onset
@@ -24,6 +25,7 @@ function scheduleVoice(context: BaseAudioContext, destination: AudioNode, note: 
     const partial = context.createGain()
     oscillator.type = type
     oscillator.frequency.value = frequency(note.pitch) * ratio
+    oscillator.detune.value = note.cents ?? 0   // 0 = 12-TET; both partials move together
     partial.gain.value = mix
     oscillator.connect(partial).connect(gain)
     oscillator.start(t0)
