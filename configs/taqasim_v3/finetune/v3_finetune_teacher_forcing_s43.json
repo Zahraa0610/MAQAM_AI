@@ -1,0 +1,32 @@
+{
+ "description": "Seed replicate of the control (seed 43). Optional but recommended: gives the noise floor between two identical fine-tunes.",
+ "finetune": {
+  "name": "v3_finetune_teacher_forcing_s43",
+  "mode": "teacher_forcing",
+  "seed": 43,
+  "base_checkpoint": "models/v3/v3_stretch_moderate_s42/best.pt",
+  "base_checkpoint_sha256": "cdad1e3e7d0ed65f23d8a62ab678c8ef671b9dbf7036dc1535e11d3d206abbff",
+  "batch_size": 32,
+  "window": 256,
+  "steps_per_epoch": 100,
+  "epochs": 5,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.01,
+  "warmup_steps": 50,
+  "min_lr_ratio": 0.1,
+  "gradient_clip": 1.0,
+  "ss_prefix_events": 32,
+  "ss_temperature": 1.0,
+  "ss_mask_substituted_duration_loss": true,
+  "probe_tasks": 106,
+  "probe_events": 32,
+  "ss_schedule": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "status": "PREPARED 2026-11-26; not trained. Launch only after the local smoke tests pass and the team approves."
+}

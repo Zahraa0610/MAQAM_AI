@@ -1,0 +1,30 @@
+{
+ "description": "Seconds-long smoke test of the full fine-tuning loop on the real base checkpoint (scheduled sampling, checkpoint, resume, export). Not an experiment.",
+ "finetune": {
+  "name": "v3_finetune_smoke",
+  "mode": "scheduled_sampling",
+  "seed": 1,
+  "base_checkpoint": "models/v3/v3_stretch_moderate_s42/best.pt",
+  "base_checkpoint_sha256": "cdad1e3e7d0ed65f23d8a62ab678c8ef671b9dbf7036dc1535e11d3d206abbff",
+  "batch_size": 2,
+  "window": 64,
+  "steps_per_epoch": 3,
+  "epochs": 2,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.01,
+  "warmup_steps": 1,
+  "min_lr_ratio": 0.1,
+  "gradient_clip": 1.0,
+  "ss_prefix_events": 4,
+  "ss_temperature": 1.0,
+  "ss_mask_substituted_duration_loss": true,
+  "probe_tasks": 2,
+  "probe_events": 8,
+  "save_every_steps": 2,
+  "ss_schedule": [
+   0.0,
+   0.5
+  ],
+  "max_validation_performances": 2
+ }
+}

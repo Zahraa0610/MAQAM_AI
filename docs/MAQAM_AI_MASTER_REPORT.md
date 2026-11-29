@@ -410,7 +410,7 @@ One list, in priority order for the deadline. Status: **Completed**, **In progre
 | 4 | Final model and decoding selection | **Blocked** on 1 | Apply `src.v3.listening_analysis` rules. Default stays LSTM v1 until ratings plus team approval. |
 | 5 | Final test-set evaluation (once) | **Not started**, blocked on 4 | No script exists yet. Must reuse the validation metrics on the 100 frozen test tasks, run once, after settings are frozen. |
 | 6 | Demo and submission preparation | **Not started** | Demo script with fixed example melodies, slides or poster, final checklist, and confirming the dataset licence for academic use. |
-| 7 | Improve musical coherence (drift) | **Not started** | Drift diagnosis by position (teacher-forced vs free-running), then possibly scheduled sampling as a new v3 run. The data-side fix (`v3_modulation`) is **Completed and failed**. |
+| 7 | Improve musical coherence (drift) | **Completed, negative** | Scheduled-sampling fine-tuning vs a matched teacher-forcing control, two seeds (2026-11-26): pitch prediction improved (−0.022 bits/note) but Bayati colour still fades in free generation; C − B +0.7 pp [−1.2, +2.3] (s42), +1.6 pp (s43); one Rast register non-regression failed. Pre-registered verdict: not supported. Details: [v3_scheduled_sampling.md](v3_scheduled_sampling.md) §11. The data-side fix (`v3_modulation`) also failed. |
 | 8 | Rhythm and ornament improvements | **In progress** | Done: pace matching, v3 duration bins, articulation, tempo conditioning. Missing: ornaments, dynamics, phrasing; only verified by statistics. |
 | 9 | Licensed oud instrument | **Blocked** | No legitimate samples found. Path: record ~15–20 single oud notes across the range ourselves, then build a sampled instrument (about half a day). |
 | 10 | `lstm_v2_h256` capacity ablation | **Not started** (paused at 2 epochs) | Low priority; resumable. |
@@ -484,6 +484,7 @@ npm --prefix app/frontend run dev                                               
 | v3 on Colab | Upload the bundle to `MyDrive/MAQAM_AI_v3/`, run `notebooks/07_colab_training.ipynb` Steps 1–8 on a T4, then `python -m src.v3.import_runs dist/maqam_v3_round2_runs.zip` (never overwrites) |
 | v3 locally | `python -m src.v3.train --data data/processed/taqasim_v3 --config configs/taqasim_v3/experiments/<cfg>.json --out models/v3/<new name>` |
 | Evaluate a v3 run | `python -m src.v3.evaluate --checkpoint models/v3/<run>/best.pt` |
+| v3 fine-tuning (scheduled sampling vs control) | `python -m src.v3.finetune --config configs/taqasim_v3/finetune/<run>.json`, or Notebook 08 on Colab; then `python -m src.v3.finetune_evaluate` and `python -m src.v3.finetune_listening` ([v3_scheduled_sampling.md](v3_scheduled_sampling.md) §8) |
 | Compare runs | `python -m src.v3.compare --runs v3_main v3_main_s43 … --out models/v3/comparison_round2`, then `python -m src.v3.round2_checks` |
 | Decoding / pace studies | `python -m src.generation_study`, `python -m src.rhythm_study` |
 | Listening packages | `python -m src.v3.round2_listening --runs …`, then `python -m src.v3.share_listening --package … --output dist/…zip` |
