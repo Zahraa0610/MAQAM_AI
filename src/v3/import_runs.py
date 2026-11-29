@@ -2,14 +2,16 @@
 
     python -m src.v3.import_runs dist/maqam_v3_round2_runs.zip            # import
     python -m src.v3.import_runs dist/maqam_v3_round2_runs.zip --dry-run  # check only
+    python -m src.v3.import_runs dist/maqam_v3_finetune_runs.zip --configs configs/taqasim_v3/finetune   # fine-tuned runs
 
 Guarantees:
 * never overwrites: refuses a run whose folder already exists in models/v3/, and refuses the
   round-1 names (v3_main, v3_no_tempo, v3_no_stretch) outright;
 * every file must be listed in EXPORT_MANIFEST.json with a matching SHA-256, and nothing
   else may be in the ZIP (no paths outside <run>/<file>);
-* each run's config.json must be byte-identical to the local configs/taqasim_v3/experiments/<run>.json;
-* best.pt must load on CPU with weights_only=True, match the local v3 vocabulary
+* each run's config.json must be byte-identical to the local <configs>/<run>.json (default
+  configs/taqasim_v3/experiments; fine-tuned runs use configs/taqasim_v3/finetune);
+* the weights (best.pt, or final.pt for fixed-budget fine-tuned runs) must load on CPU with weights_only=True, match the local v3 vocabulary
   fingerprint and report test_set_used = False.
 Files are first extracted into a temporary folder and moved into place only after all checks pass.
 """
@@ -25,7 +27,8 @@ import zipfile
 from src.v3.model import load
 
 PROTECTED = {'v3_main', 'v3_no_tempo', 'v3_no_stretch'}
-ALLOWED_FILES = {'best.pt', 'report.json', 'history.json', 'config.json'}
+ALLOWED_FILES = {'best.pt', 'final.pt', 'report.json', 'history.json', 'config.json'}
+WEIGHTS = ('best.pt', 'final.pt')
 DATA_MANIFEST = Path('data/processed/taqasim_v3/v3_manifest.json')
 CONFIGS = Path('configs/taqasim_v3/experiments')
 
@@ -60,8 +63,8 @@ def check_zip(archive, configs=CONFIGS, data_manifest=DATA_MANIFEST):
     for run, files in runs.items():
         if run in PROTECTED:
             raise ValueError(f'{run} is a round-1 run; it is never imported over the existing one')
-        if 'best.pt' not in files or 'config.json' not in files:
-            raise ValueError(f'{run}: best.pt and config.json are required')
+        if sum(w in files for w in WEIGHTS) != 1 or 'config.json' not in files:
+            raise ValueError(f'{run}: config.json and exactly one of best.pt / final.pt are required')
         local = Path(configs) / f'{run}.json'
         if not local.is_file() or local.read_bytes() != files['config.json']:
             raise ValueError(f'{run}: config differs from local {local} (or is missing)')
@@ -83,7 +86,8 @@ def import_runs(zip_path, dest='models/v3', dry_run=False, configs=CONFIGS, data
             staging.mkdir()
             for name, data in files.items():
                 (staging / name).write_bytes(data)
-            model, meta = load(staging / 'best.pt', device='cpu', expected_vocabulary_sha256=vocabulary_sha)
+            weights = next(w for w in WEIGHTS if w in files)
+            model, meta = load(staging / weights, device='cpu', expected_vocabulary_sha256=vocabulary_sha)
             if meta.get('test_set_used') is not False:
                 raise ValueError(f'{run}: checkpoint metadata does not declare test_set_used = false')
             if meta['train_config']['name'] != run:
@@ -101,8 +105,9 @@ if __name__ == '__main__':
     parser.add_argument('zip')
     parser.add_argument('--dest', default='models/v3')
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--configs', default=str(CONFIGS), help='folder holding <run>.json (configs/taqasim_v3/finetune for fine-tuned runs)')
     args = parser.parse_args()
-    result = import_runs(args.zip, args.dest, args.dry_run)
+    result = import_runs(args.zip, args.dest, args.dry_run, configs=args.configs)
     for run, s in result.items():
         print(f"{run:25s} best epoch {s['best_epoch']:3d}  {s['bits_per_event']:.4f} bits/event  "
               f"pitch {s['pitch_bits_per_note']:.4f} bits/note  {'(checked only)' if args.dry_run else '-> ' + args.dest + '/' + run}")

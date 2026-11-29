@@ -13,7 +13,8 @@ venv/
 data/raw/
 data/processed/
 
-# Trained models and checkpoints
+# Trained models and checkpoints (never committed: derived from an unlicensed dataset)
+models/
 models/*.pt
 models/*.pth
 models/*.ckpt
