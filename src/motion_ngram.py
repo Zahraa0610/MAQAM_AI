@@ -395,7 +395,11 @@ def evaluate_scorer(scorer_for, space, performances):
         tokens = perf['tokens'] + [P.EOS]
         ids, prev = [bos], None
         for position, target in enumerate(tokens):
-            dist = np.exp(scorer(ids))
+            logits = np.asarray(scorer(ids), dtype=float)        # LSTM scorers return raw logits: normalise
+            finite = np.isfinite(logits)
+            top = logits[finite].max()
+            dist = np.where(finite, np.exp(logits - top), 0.0)
+            dist /= dist.sum()
             rows.append({'performance_id': perf['performance_id'], 'maqam': perf['maqam'],
                          'dataset_group': perf['dataset_group'], 'position': position + 1, 'target': target,
                          **target_rows(dist, target, prev, space)})
