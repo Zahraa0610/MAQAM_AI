@@ -103,7 +103,8 @@ conservative: full points only where the specific check has been verified. The i
 - **Evidence:** nested, leakage-group-aware subsets (25/50/75/100%), n-grams × 5 draws and LSTM × 2 runs, validation fixed
   ([DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md)). Pitch n-gram degrades most (2.65 ± 0.08 → 2.14 pitch bits/note from 25% to 100%);
   pitch × interval on 25% (2.12 ± 0.04) matches the pitch n-gram on 100%; rare-note prediction is where scarcity hurts most. Operating limits
-  stated in the study. *(LSTM curve: see the study; filled from the completed runs.)*
+  stated in the study. LSTM (v1 architecture, 2 runs): 2.41 → 1.93 pitch bits/note,
+  yet its generations stay closest to human at every fraction (0.19–0.27 vs ≥ 0.47 for n-grams).
 
 ## 9. Responsible ML — provisional 5
 

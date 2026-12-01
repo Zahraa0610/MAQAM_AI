@@ -149,7 +149,7 @@ def lstm_rows(path, data, validation):
                 prev = states[e['performance_id']][e['target_position'] - 1]
                 rows.append({'performance_id': p['performance_id'], 'maqam': p['maqam'],
                              'dataset_group': p['dataset_group'], 'position': e['target_position'],
-                             **MN.target_rows(probs[row], id_to_token[target], prev, space)})
+                             'target': id_to_token[target], **MN.target_rows(probs[row], id_to_token[target], prev, space)})
     return rows
 
 
