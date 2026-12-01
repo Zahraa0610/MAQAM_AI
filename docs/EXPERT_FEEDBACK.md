@@ -8,7 +8,10 @@
   ([EXPRESSIVE_PITCH_BEND_STUDY.md](EXPRESSIVE_PITCH_BEND_STUDY.md)); try n-grams on melodic direction and justify N
   ([DIRECTION_NGRAM_STUDY.md](DIRECTION_NGRAM_STUDY.md)); quantify jumps per temperature ([temperature study](figures/temperature_study/REPORT.md)).
 - **Date of the review:** 26 November 2026 (recorded in this file on 1 December 2026).
-- *To add by the team:* which model/examples were shown, and any further remarks.
+- **What he heard:** generated continuations from all models in the studio at the time: LSTM v1 (default), LSTM v2, the two
+  experimental LSTM v3 checkpoints and the n-gram baseline. (The pitch × interval n-gram and the vibrato layer were added on
+  1 December 2026, after this review.)
+- **Further remarks:** none recorded beyond the dataset-size comment.
 
 ## How this evidence is used
 
