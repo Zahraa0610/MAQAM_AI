@@ -45,6 +45,7 @@ Oud sound was out of scope and not touched.
 | Browser `npm run test:browser` | 12 / 12 |
 | `python -m src.reliability_check` | 54 / 54 |
 | `python -m src.verify_setup` | all 18 artifacts present and matching |
+| Reproduction: `python -m src.final_evaluation --split validation --output models/final_evaluation_v1/internal_rerun` from clean commit 53f5e7e | **identical** to the dry run (every distance, paired difference and teacher-forced number; same input hashes) |
 
 Compute: all studies on a laptop CPU; the slowest were the 8 data-efficiency LSTM trainings (≈ 2.5 h wall with 4 in parallel). The
 final-evaluation dry run takes about 10 minutes.

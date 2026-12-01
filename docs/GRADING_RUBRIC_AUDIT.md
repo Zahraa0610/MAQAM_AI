@@ -137,6 +137,6 @@ latency), missing artifacts → health OK, generation disabled with blockers, 50
 ## 13. Independent reproduction — provisional 3 (5 open)
 
 Commands for every result, frozen manifests and hashes ([REVIEWER_ARTIFACT_MANIFEST.json](REVIEWER_ARTIFACT_MANIFEST.json),
-`python -m src.verify_setup`), records with seeds and git commit. An internal re-run of the main comparison from a clean output folder is
-reported in [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md). The independent re-run by a reviewer needs the private checkpoints or
+`python -m src.verify_setup`), records with seeds and git commit. An internal re-run of the main comparison from a clean commit (53f5e7e) into a new folder reproduced every
+number exactly (distances, paired differences, teacher-forced bits; identical input hashes), see [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md). The independent re-run by a reviewer needs the private checkpoints or
 retraining (blocked by the dataset licence question), so the 5-point check stays open.
