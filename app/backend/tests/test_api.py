@@ -195,6 +195,20 @@ class RealInferenceTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()['model'], 'ngram')
 
+    def test_pitch_interval_ngram_is_served_deterministic_and_reported_available(self):
+        status = self.client.get('/api/studio/status').json()
+        entry = next(m for m in status['models'] if m['id'] == 'ngram_pitch_interval')
+        self.assertTrue(entry['inference_enabled'], entry)
+        for maqam in ('Rast', 'Bayati'):
+            body = {'midi_base64': encoded(midi_bytes(RAST_PHRASE)), 'maqam': maqam, 'model': 'ngram_pitch_interval',
+                    'length': 16, 'seed': 5}
+            a = self.client.post('/api/continuations', json=body)
+            b = self.client.post('/api/continuations', json=body)
+            self.assertEqual(a.status_code, 200, a.text)
+            self.assertEqual(a.json()['model'], 'ngram_pitch_interval')
+            self.assertEqual(a.json()['candidates'][0]['tokens'], b.json()['candidates'][0]['tokens'])
+            self.assertEqual(len(a.json()['candidates'][0]['tokens']), 16)
+
     def test_tonic_transposition_round_trips_into_the_input_key(self):
         # The same phrase on D, declared as tonic D: model sees it on C, output returns to D.
         response = self.post(midi_bytes([p + 2 for p in RAST_PHRASE]), length=8, tonic_pitch_class=2)

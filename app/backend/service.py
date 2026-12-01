@@ -83,6 +83,12 @@ class InferenceService:
             if spec['kind'] in ('lstm', 'lstm_v3'):
                 files = [('weights', 'LSTM weights', spec['path'])]
                 metadata_path = str(Path(spec['path']).parent / 'report.json')
+            elif spec['kind'] == 'motion_product':
+                folder = Path(spec['path'])
+                files = [(f'{rep}_{m}', f'{rep} n-gram ({m})', str(folder / f'{rep}_{m}_order4.json.gz'))
+                         for rep in ('pitch', 'interval') for m in ('rast', 'bayati')]
+                files += [(f'{rep}_space', f'{rep} space', str(folder / f'{rep}_space.json.gz')) for rep in ('pitch', 'interval')]
+                metadata_path = str(folder / 'metadata.json')
             else:
                 files = [('rast', 'Rast model', 'models/ngram_v1/rast_order4.json.gz'),
                          ('bayati', 'Bayati model', 'models/ngram_v1/bayati_order4.json.gz')]

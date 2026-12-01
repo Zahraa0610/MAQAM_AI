@@ -55,7 +55,7 @@ class InferenceError(ValueError):
 class ModelSpec:
     id: str
     label: str
-    kind: str              # 'lstm' or 'ngram'
+    kind: str              # 'lstm', 'lstm_v3', 'ngram' or 'motion_product'
     path: str = ''         # LSTM checkpoint, relative to the repository root
 
 
@@ -201,7 +201,7 @@ class ContinuationService:
         self.default_model, self.presets, self.default_preset = default_model, presets, default_preset
         H.match_factor(1.0, 1.0, rhythm_strength, rhythm_max_factor)  # validates the settings
         self.rhythm_match, self.rhythm_strength, self.rhythm_max_factor = rhythm_match, rhythm_strength, rhythm_max_factor
-        self._lstm, self._ngram, self._v3 = {}, {}, {}
+        self._lstm, self._ngram, self._v3, self._motion = {}, {}, {}, {}
         # Training pitch-class profile per maqam, from the frozen training performances only.
         performances = [json.loads(line) for line in (out / 'performances.jsonl').read_text(encoding='utf-8').splitlines()]
         self.profiles = M.pitch_class_profiles([p for p in performances if p['split'] == 'train'])
@@ -224,6 +224,10 @@ class ContinuationService:
                     raise RuntimeError('Checkpoint reports test-set use')
                 self._lstm[model_id] = model
             return G.LSTMScorer(self._lstm[model_id], maqam)
+        if spec.kind == 'motion_product':
+            from src import motion_ngram as MN
+            cache = self._motion.setdefault(model_id, {})
+            return MN.product_scorer(self.root / spec.path, self.vocabulary, maqam, cache=cache)
         if maqam not in self._ngram:
             self._ngram[maqam] = N.load(self.root / N.MODEL_DIR / f'{maqam.lower()}_order4.json.gz')
         return G.NGramScorer(self._ngram[maqam])

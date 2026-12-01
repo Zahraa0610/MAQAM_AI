@@ -64,10 +64,14 @@ def build_microtonal_midi(notes, program=24, channels=(0, 1, 2, 3), marker_s=Non
         on = R.seconds_to_ticks(n['onset'])
         off = max(on + 1, R.seconds_to_ticks(n['offset']))
         cents = float(n.get('cents', 0.0)) if use_cents else 0.0
-        # order at equal ticks: note_off (0) < marker (1) < pitchwheel (2) < note_on (3)
+        # order at equal ticks: note_off (0) < bend reset (0.5) < marker (1) < pitchwheel (2) < note_on (3) < ornament (4)
         events += [(on, 2, mido.Message('pitchwheel', channel=ch, pitch=bend_value(cents))),
                    (on, 3, mido.Message('note_on', channel=ch, note=int(n['pitch']), velocity=int(n['velocity']))),
                    (off, 0, mido.Message('note_off', channel=ch, note=int(n['pitch']), velocity=0))]
+        ornament = bend_events(n, on, off, cents)
+        events += [(tick, 4, mido.Message('pitchwheel', channel=ch, pitch=bend_value(value))) for tick, value in ornament]
+        if ornament:   # back to the note's static value at note-off: no carry-over into the release or the next note
+            events.append((off, 0.5, mido.Message('pitchwheel', channel=ch, pitch=bend_value(cents))))
     if marker_s is not None:
         events.append((R.seconds_to_ticks(marker_s), 1, mido.MetaMessage('marker', text='continuation')))
     previous = 0
@@ -78,6 +82,52 @@ def build_microtonal_midi(notes, program=24, channels=(0, 1, 2, 3), marker_s=Non
         track.append(mido.Message('pitchwheel', channel=ch, pitch=0, time=0))
     track.append(mido.MetaMessage('end_of_track', time=0))
     return midi
+
+
+def bend_events(note, on_tick, off_tick, static_cents):
+    """Dynamic bend points of one note as (tick, total cents), strictly inside the note, one per tick.
+
+    note['bend'] = [(seconds from onset, cents relative to the static value)] from src.expression.
+    """
+    points = {}
+    for t, c in note.get('bend') or []:
+        tick = R.seconds_to_ticks(note['onset'] + t)
+        if on_tick < tick < off_tick:
+            points[tick] = static_cents + c
+    return sorted(points.items())
+
+
+def verify_trajectories(source, annotated, tolerance_cents=0.05):
+    """Re-read a tuned/expressive MIDI: keys, onset values and every in-note bend vs the annotation."""
+    midi = mido.MidiFile(file=io.BytesIO(source)) if isinstance(source, (bytes, bytearray)) else mido.MidiFile(source)
+    tick, bend, sounding, decoded = 0, {}, {}, []
+    for msg in mido.merge_tracks(midi.tracks):
+        tick += msg.time
+        if msg.type == 'pitchwheel':
+            bend[msg.channel] = msg.pitch / 8192 * BEND_RANGE_SEMITONES * 100
+            if msg.channel in sounding:
+                decoded[sounding[msg.channel]]['points'].append((tick, bend[msg.channel]))
+        elif msg.type == 'note_on' and msg.velocity > 0:
+            sounding[msg.channel] = len(decoded)
+            decoded.append({'pitch': msg.note, 'onset_cents': bend.get(msg.channel, 0.0), 'points': []})
+        elif msg.type in ('note_off', 'note_on') and msg.channel in sounding:
+            sounding.pop(msg.channel)
+    expected = sorted(annotated, key=lambda n: n['onset'])
+    if len(decoded) != len(expected):
+        raise AssertionError(f'{len(decoded)} notes decoded, {len(expected)} expected')
+    errors, onset_ok = [0.0], True
+    for d, n in zip(decoded, expected):
+        static = float(n.get('cents', 0.0))
+        onset_ok &= abs(d['onset_cents'] - static) <= tolerance_cents
+        on, off = R.seconds_to_ticks(n['onset']), max(R.seconds_to_ticks(n['onset']) + 1, R.seconds_to_ticks(n['offset']))
+        want = bend_events(n, on, off, static)
+        got = [p for p in d['points']]
+        if [t for t, _ in want] != [t for t, _ in got]:
+            raise AssertionError(f'bend timing differs for note at {n["onset"]:.3f}s')
+        errors += [abs(a - b) for (_, a), (_, b) in zip(want, got)]
+    return {'notes': len(decoded), 'keys_identical': all(d['pitch'] == n['pitch'] for d, n in zip(decoded, expected)),
+            'onset_static_ok': bool(onset_ok), 'max_error_cents': max(errors),
+            'ok': bool(onset_ok) and max(errors) <= tolerance_cents}
 
 
 def microtonal_midi_bytes(notes, **options):
