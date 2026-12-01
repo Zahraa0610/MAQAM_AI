@@ -280,3 +280,45 @@ test('textile renders centred, symmetric and inside its viewBox; reduced motion 
   // With reduced motion the reveal mask rests fully open: the textile is complete immediately.
   expect(geometry.edge).toMatch(/matrix\(1, 0, 0, 1, \d{4}/)
 })
+
+test('optional expressive vibrato: off by default, same notes, pitch-bend automation in MIDI, independent of tuning', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/#/studio')
+  await page.locator('#melody-file').setInputFiles({ name: 'rast-phrase.mid', mimeType: 'audio/midi', buffer: rast })
+  await page.getByLabel('Length', { exact: true }).selectOption('32')
+  await page.getByLabel('Threads', { exact: true }).selectOption('1')
+  await page.getByRole('button', { name: 'Generate continuations' }).click()
+  await expect(page.getByRole('button', { name: /Thread 1/ })).toBeVisible({ timeout: 60000 })
+
+  const vibrato = page.getByLabel(/Expressive vibrato/)
+  await expect(vibrato).not.toBeChecked()
+  await expect(page.getByText('Off: no pitch movement within notes')).toBeVisible()
+  const plain = new Midi((await downloadBytes(page, 'Download thread 1 as MIDI')).bytes)
+
+  await vibrato.check()
+  const readout = page.locator('.expression-readout')
+  await expect(readout).toContainText(/\d+ of \d+ continuation notes get vibrato/)
+  await expect(readout).toContainText('Not reviewed by a musician')
+  const ornamented = Number((await readout.textContent()).match(/(\d+) of/)[1])
+  const file = await downloadBytes(page, 'Download thread 1 as MIDI')
+  expect(file.name).toBe('rast-phrase_maqam-ai_1_vibrato.mid')
+  const vib = new Midi(file.bytes)
+  const ons = m => m.tracks.flatMap(t => t.notes.map(n => `${n.time.toFixed(3)}:${n.midi}`)).sort()
+  expect(ons(vib)).toEqual(ons(plain))                            // identical notes and timing
+  const bends = vib.tracks.flatMap(t => t.pitchBends.map(b => b.value * 200))
+  if (ornamented > 0) expect(bends.filter(c => Math.abs(c) > 1).length).toBeGreaterThan(0)
+  expect(bends.every(c => Math.abs(c) <= 200)).toBe(true)
+
+  // Combined with tuning: both suffixes, both kinds of bend.
+  await page.getByLabel(/Maqam tuning/).check()
+  const both = await downloadBytes(page, 'Download thread 1 as MIDI')
+  expect(both.name).toBe('rast-phrase_maqam-ai_1_maqam-tuning_vibrato.mid')
+  expect(ons(new Midi(both.bytes))).toEqual(ons(plain))
+  await expect(page.locator('.preview-label')).toContainText('vibrato (experimental)')
+
+  await vibrato.uncheck()
+  await page.getByLabel(/Maqam tuning/).uncheck()
+  expect(ons(new Midi((await downloadBytes(page, 'Download thread 1 as MIDI')).bytes))).toEqual(ons(plain))
+  expect(errors).toEqual([])
+})

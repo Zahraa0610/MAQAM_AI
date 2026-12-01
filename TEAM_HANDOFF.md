@@ -85,6 +85,16 @@ npm --prefix app/frontend run dev                                               
   - share results as a short report plus, if needed, a ZIP in the `src.team_transfer` layout.
 - **Training and evaluation commands:** master report §G.5.
 
+## 5b. New on `aya/final-submission` (2026-12-01)
+
+- After unzipping the models, rebuild the two small new artifacts (not in the older team ZIP):
+  `python -m src.motion_study select` (pitch × interval n-gram, ~2 min) and `python -m src.pitchbend_study` (vibrato profile).
+- `python -m src.verify_setup` lists anything still missing.
+- One virtual environment is enough: `pip install -r requirements.txt scipy -r app/backend/requirements-dev.txt` in `.venv`.
+- What changed and what is still open: [docs/FINAL_PROJECT_STATUS.md](docs/FINAL_PROJECT_STATUS.md).
+- **Final test run:** add your name to `approved_by` in `configs/final_evaluation/manifest_v1.json` only after reading it
+  ([docs/FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md)); the script refuses to run the test split with fewer than two names.
+
 ## 6. Rules until the final evaluation
 
 - **Never read the test set** until the model and decoding settings are frozen (master report

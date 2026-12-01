@@ -113,6 +113,18 @@ class MaqamTuning(BaseModel):
     combined_midi_base64: str    # prompt then continuation, pitch bends + explicit RPN 0 bend range
 
 
+class Expression(BaseModel):
+    """OPTIONAL experimental vibrato (src/expression.py); continuation only, keys and timing unchanged."""
+    status: str
+    bends: list[list[tuple[float, float]]]   # per continuation note: (seconds from onset, cents)
+    types: list[str]
+    ornamented: int
+    midi_base64: str                 # continuation, 12-TET + vibrato
+    combined_midi_base64: str        # prompt then continuation, 12-TET + vibrato
+    tuned_midi_base64: str           # continuation, maqam tuning + vibrato
+    tuned_combined_midi_base64: str
+
+
 class Timing(BaseModel):
     timing: Literal['original', 'matched']
     duration_s: float
@@ -120,6 +132,7 @@ class Timing(BaseModel):
     midi_base64: str
     combined_midi_base64: str
     maqam_tuning: MaqamTuning
+    expression: Expression | None = None
 
 
 class RhythmInfo(BaseModel):
@@ -141,6 +154,7 @@ class Candidate(BaseModel):
     midi_base64: str
     combined_midi_base64: str
     maqam_tuning: MaqamTuning
+    expression: Expression | None = None
     alternate: Timing
     rhythm: RhythmInfo
     statistics: dict

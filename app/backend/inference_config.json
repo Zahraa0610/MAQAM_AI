@@ -1,5 +1,5 @@
 {
-  "note": "Models and decoding presets served by the studio. Presets come from the validation-only studies in models/generation_study_v1 and _v2 (see docs/archive/phase2_report.md). LSTM v1 stays the default: v2 predicts held-out events better but its generated continuations were not closer to human statistics. The temperature slider overrides only the preset's temperature. Changing this file never changes trained weights.",
+  "note": "Models and decoding presets served by the studio. Presets come from the validation-only studies in models/generation_study_v1 and _v2 (see docs/archive/phase2_report.md). LSTM v1 stays the default: v2 predicts held-out events better but its generated continuations were not closer to human statistics. The temperature slider overrides only the preset's temperature. Changing this file never changes trained weights. The 'pitch \u00d7 interval' n-gram (models/motion_ngram_v1, docs/DIRECTION_NGRAM_STUDY.md) is a selectable baseline: it predicts validation pitches better than LSTM v1 but its free continuations are further from human statistics, so it is not the default.",
   "models": [
     {
       "id": "lstm",
@@ -29,6 +29,12 @@
       "id": "ngram",
       "label": "n-gram",
       "kind": "ngram"
+    },
+    {
+      "id": "ngram_pitch_interval",
+      "label": "n-gram: pitch \u00d7 interval (new baseline)",
+      "kind": "motion_product",
+      "path": "models/motion_ngram_v1/selection/models"
     }
   ],
   "default_model": "lstm",

@@ -195,6 +195,42 @@ class RealInferenceTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()['model'], 'ngram')
 
+    def test_pitch_interval_ngram_is_served_deterministic_and_reported_available(self):
+        status = self.client.get('/api/studio/status').json()
+        entry = next(m for m in status['models'] if m['id'] == 'ngram_pitch_interval')
+        self.assertTrue(entry['inference_enabled'], entry)
+        for maqam in ('Rast', 'Bayati'):
+            body = {'midi_base64': encoded(midi_bytes(RAST_PHRASE)), 'maqam': maqam, 'model': 'ngram_pitch_interval',
+                    'length': 16, 'seed': 5}
+            a = self.client.post('/api/continuations', json=body)
+            b = self.client.post('/api/continuations', json=body)
+            self.assertEqual(a.status_code, 200, a.text)
+            self.assertEqual(a.json()['model'], 'ngram_pitch_interval')
+            self.assertEqual(a.json()['candidates'][0]['tokens'], b.json()['candidates'][0]['tokens'])
+            self.assertEqual(len(a.json()['candidates'][0]['tokens']), 16)
+
+    def test_expressive_vibrato_is_optional_deterministic_and_round_trips(self):
+        from src.microtonal import render as MX
+        long_phrase = midi_bytes(RAST_PHRASE, step=0.6)
+        a = self.post(long_phrase, length=24, seed=11).json()['candidates'][0]
+        b = self.post(long_phrase, length=24, seed=11).json()['candidates'][0]
+        expression = a['expression']
+        if expression is None:
+            self.skipTest('expression profile (models/pitchbend_v1) not present')
+        self.assertEqual(expression, b['expression'])
+        self.assertEqual(len(expression['bends']), len(a['notes']))
+        self.assertEqual(expression['status'], 'experimental')
+        for points in expression['bends']:
+            self.assertTrue(all(0 < t and abs(c) < 200 for t, c in points))
+        notes = [{**n, 'cents': 0.0, 'bend': bend} for n, bend in zip(a['notes'], expression['bends'])]
+        check = MX.verify_trajectories(base64.b64decode(expression['midi_base64']), notes)
+        self.assertTrue(check['ok'] and check['keys_identical'], check)
+        tuned = [{**n, 'cents': c} for n, c in zip(notes, a['maqam_tuning']['cents'])]
+        self.assertTrue(MX.verify_trajectories(base64.b64decode(expression['tuned_midi_base64']), tuned)['ok'])
+        # the default 12-TET file is untouched by the optional layer
+        plain = mido.MidiFile(file=io.BytesIO(base64.b64decode(a['midi_base64'])))
+        self.assertFalse(any(m.type == 'pitchwheel' for m in plain))
+
     def test_tonic_transposition_round_trips_into_the_input_key(self):
         # The same phrase on D, declared as tonic D: model sees it on C, output returns to D.
         response = self.post(midi_bytes([p + 2 for p in RAST_PHRASE]), length=8, tonic_pitch_class=2)

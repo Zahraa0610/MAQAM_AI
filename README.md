@@ -1,94 +1,94 @@
 # MAQAM AI
 
-**An Arabic maqam co-composer.** Upload the start of a melody as MIDI, choose Rast or Bayati,
-and a trained model proposes continuations that you can hear, compare and download as MIDI or
-WAV. Everything runs locally: a React studio in the browser and a FastAPI backend with CPU
-PyTorch.
+**An Arabic maqam co-composer.** A musician who has started a melody in maqam Rast or Bayati and is stuck uploads it as MIDI; MAQAM AI
+proposes 1–4 continuations to hear, compare, edit and download as MIDI or WAV. It suggests; it does not replace the musician.
+Everything runs locally: a React studio in the browser and a FastAPI backend with CPU PyTorch.
 
-Zahraa Jouny and Aya Al Daouk, EECE 490, American University of Beirut.
+Zahraa Jouny and Aya Al Daouk — EECE 490, American University of Beirut.
 
-**→ Full status, architecture, results, limitations and plan:
-[docs/MAQAM_AI_MASTER_REPORT.md](docs/MAQAM_AI_MASTER_REPORT.md)**
+**Reviewers start here → [docs/REVIEWER_GUIDE.md](docs/REVIEWER_GUIDE.md)** (one representative task, expected result, baseline,
+a difficult case, the strongest finding and how to verify it). Grading evidence: [docs/GRADING_RUBRIC_AUDIT.md](docs/GRADING_RUBRIC_AUDIT.md).
 
-## What it does today
+## What it does
 
-- **Input:** one monophonic MIDI melody; Rast or Bayati on any tonic (the models learned Rast
-  on C and Bayati on D).
-- **Models:**
-  - LSTM v1 (default);
-  - LSTM v2;
-  - two LSTM v3 checkpoints (experimental);
-  - an n-gram baseline.
+- **Input:** one monophonic MIDI melody (≥ 8 notes, ≤ 5 MB); Rast or Bayati on any tonic (models learned Rast on C, Bayati on D).
+- **Models in the studio:** LSTM v1 (default) · LSTM v2 · pitch × interval n-gram (new baseline) · original n-gram · two LSTM v3
+  checkpoints (experimental). Trained on the Rast and Bayati performances of the
+  [Taqāsīm MIDI dataset](https://github.com/FadiGhawanmeh/TaqasimDataset) (139 train / 20 validation / 20 test performances).
+- **Output:** 16–64 events per continuation, piano roll, browser synth playback (not an oud), MIDI and WAV export.
+- **Helpers:** tonic suggestion with conflict warnings; pace matching (on by default); every lossy conversion step is listed.
+- **Experimental, off by default:** maqam tuning (provisional half-flat offsets) and expressive vibrato (rates measured in the
+  training recordings); independent toggles with an A/B comparison. Neither has been reviewed by an Arabic-music expert.
 
-  All are trained on the Rast and Bayati performances of the
-  [Taqāsīm MIDI dataset](https://github.com/FadiGhawanmeh/TaqasimDataset).
-- **Output:** 1–4 continuations of 16–64 events, shown on a piano roll and played with a
-  simple browser synth. Downloads contain your melody plus the continuation.
-- **Tonic suggestion:**
-  - the studio suggests the likely tonic from the melody's notes;
-  - it warns when your choice conflicts, or when a fourth/fifth ambiguity remains;
-  - it is a statistical hint, not a reliable detector.
-- **Pace matching** (on by default) makes the continuation follow your melody's tempo.
-- **Maqam tuning** (experimental, off by default):
-  - lowers the half-flat degrees with provisional offsets, in playback, WAV and pitch-bend
-    MIDI;
-  - the offsets have not been reviewed by an Arabic-music expert.
+## Key results (validation; the frozen test set is evaluated once, after team approval)
 
-**Not yet:**
-- no listener ratings;
-- no oud sound;
-- characteristic Bayati notes fade in long continuations;
-- the frozen test set has not been evaluated.
+| Finding | Evidence |
+|---|---|
+| LSTM v1 continuations are much closer to human continuations than the n-gram baseline: distance 0.162 vs 0.478, paired difference −0.316 [−0.383, −0.234] | [FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md) |
+| N = 4 (3 events of context) re-derived with the one-SE rule; direction-only n-grams predict pitch worse, interval n-grams better; a pitch × interval product beats LSTM v1 on pitch prediction but not in free generation | [DIRECTION_NGRAM_STUDY.md](docs/DIRECTION_NGRAM_STUDY.md) |
+| Scarce data: the pitch × interval n-gram trained on 25% of the data matches the original n-gram trained on 100% (2.12 ± 0.04 vs 2.14 pitch bits/note) and beats it from 50% on | [DATA_EFFICIENCY_STUDY.md](docs/DATA_EFFICIENCY_STUDY.md) |
+| Source pitch bends are vibrato/glide ornaments in 23 of 159 files, not microtones; data-derived vibrato layer | [EXPRESSIVE_PITCH_BEND_STUDY.md](docs/EXPRESSIVE_PITCH_BEND_STUDY.md) |
+| Temperature 1.0–1.1 keeps note-to-note jumps within human variation | [figures/temperature_study/REPORT.md](docs/figures/temperature_study/REPORT.md) |
+| No split leakage; models copy less than human continuations do; a wrong maqam label is not detectable (residual risk) | [RESPONSIBLE_ML.md](docs/RESPONSIBLE_ML.md) |
+| 54/54 end-to-end API cases and 12/12 browser tests behave as expected; < 0.5 s per request on CPU | [RELIABILITY_TEST_REPORT.md](docs/RELIABILITY_TEST_REPORT.md) |
 
-See the master report, §E and §F.
+No listener has rated any output yet; all quality statements are symbolic proxies.
 
-## Quick start (Windows PowerShell, from the repository root)
+## Setup (≈ 10 minutes plus downloads)
 
-```powershell
-python -m venv app/backend/.venv
-.\app\backend\.venv\Scripts\python.exe -m pip install -r app/backend/requirements-dev.txt
-npm --prefix app/frontend ci
-.\app\backend\.venv\Scripts\python.exe -m uvicorn app.backend.main:app --host 127.0.0.1 --port 8000 --reload   # terminal 1
-npm --prefix app/frontend run dev                                                                              # terminal 2
+Requirements: Python 3.10+ (3.12/3.13 used), Node 20.19+ or 22.12+, Git; CPU only.
+
+```bash
+git clone https://github.com/Zahraa0610/MAQAM_AI.git && cd MAQAM_AI
+python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt scipy -r app/backend/requirements-dev.txt
+# 1) public raw data (no explicit licence: download it yourself, do not redistribute)
+mkdir -p data/raw/taqasim
+.venv/bin/python -c "import urllib.request, src.taqasim as T; urllib.request.urlretrieve(T.ARCHIVE_URL, 'data/raw/taqasim/taqasim_midi.zip')"
+.venv/bin/python -m src.taqasim_preprocessing      # rebuilds data/processed and verifies the frozen split manifests
+.venv/bin/python -m src.v3.build                   # v3 data (train + validation only)
+# 2) trained checkpoints: private team ZIP (see docs/REVIEWER_GUIDE.md §Access), then
+.venv/bin/python -m src.motion_study select        # rebuilds the direction/interval n-grams (~2 min)
+.venv/bin/python -m src.pitchbend_study            # rebuilds the vibrato profile
+.venv/bin/python -m src.verify_setup               # checks every artifact against docs/REVIEWER_ARTIFACT_MANIFEST.json
+```
+Windows: use `.venv\Scripts\python.exe` and `New-Item -ItemType Directory -Force data/raw/taqasim`.
+
+**Run the studio** (two terminals, from the repository root):
+```bash
+.venv/bin/python -m uvicorn app.backend.main:app --host 127.0.0.1 --port 8000
+npm --prefix app/frontend ci && npm --prefix app/frontend run dev
+```
+Open <http://127.0.0.1:5173/#/studio>. API docs: <http://127.0.0.1:8000/docs>.
+
+**Tests**
+```bash
+.venv/bin/python -m unittest discover -s tests                 # research (2 AMICOR tests need optional Notebook 01 data)
+.venv/bin/python -B -m unittest discover -s app/backend/tests  # API with real checkpoints
+npm --prefix app/frontend test && npm --prefix app/frontend run build
+npm --prefix app/frontend run test:browser                     # both servers running, Chrome installed
+.venv/bin/python -m src.reliability_check                      # 54 end-to-end cases + latency
 ```
 
-Open <http://127.0.0.1:5173/#/studio>.
-
-**Generation needs the trained models.** They are private and not on GitHub:
-- unzip the team model ZIP in the repository root;
-- rebuild the processed data first.
-
-Both steps are in [TEAM_HANDOFF.md](TEAM_HANDOFF.md).
+**Troubleshooting:** studio shows old behaviour → another server holds port 8000; "Generation unavailable" → run
+`python -m src.verify_setup` to see which artifact is missing; Windows path errors → clone to a short path such as `C:\MAQAM_AI`.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `app/` | The website: `frontend/` (React, TypeScript, Vite) and `backend/` (FastAPI). See [app/README.md](app/README.md). |
-| `src/` | Data processing, models, generation, inference, rhythm, microtonal tuning, evaluation (`src/v3/` for the v3 models) |
-| `configs/` | Frozen split and task manifests (`taqasim_v1/`, `maqam_v1/`) and v3 experiment configs |
-| `notebooks/` | 01–02 AMICOR (original dataset), 03–04 Taqāsīm exploration and preprocessing, 05 n-gram, 06 LSTM v1, 07 v3 training on Colab |
-| `tests/` | Research test suite |
-| `prototypes/microtonal/` | Standalone page comparing 12-tone and maqam tuning |
-| `docs/` | [Master report](docs/MAQAM_AI_MASTER_REPORT.md), [v3 pre-registered evaluation rules](docs/v3_experiment.md), [microtonal study](docs/MICROTONAL_SOLUTION_STUDY.md) and [integration report](docs/MICROTONAL_INTEGRATION_REPORT.md), and [earlier reports](docs/archive/README.md) |
+| `app/` | Website: `frontend/` (React, TypeScript, Vite) and `backend/` (FastAPI). [app/README.md](app/README.md) |
+| `src/` | Data processing, models, generation, inference, studies (`motion_*`, `data_efficiency`, `pitchbend_study`, `expression`, audits, `final_evaluation`); `src/v3/` for v3 |
+| `configs/` | Frozen split/task manifests (`taqasim_v1/`), v3 configs, `final_evaluation/manifest_v1.json` |
+| `notebooks/` | 01–02 AMICOR, 03–04 Taqāsīm preprocessing, 05 n-gram, 06 LSTM v1, 07–08 v3 on Colab |
+| `tests/` | Research tests |
+| `docs/` | [Master report](docs/MAQAM_AI_MASTER_REPORT.md), studies, audits, [status](docs/FINAL_PROJECT_STATUS.md), [presentation guide](docs/PRESENTATION_GUIDE.md), [archive](docs/archive/README.md) |
 | `models/`, `data/`, `dist/` | Private and git-ignored: checkpoints, datasets, shareable ZIPs |
-
-## Tests
-
-```powershell
-python -m unittest discover -s tests                                                 # research (in the research venv)
-.\app\backend\.venv\Scripts\python.exe -B -m unittest discover -s app/backend/tests  # API
-npm --prefix app/frontend test; npm --prefix app/frontend run build                  # frontend
-npm --prefix app/frontend run test:browser                                           # browser, with both servers running
-```
 
 ## Data and attribution
 
 - **Taqāsīm MIDI dataset:** F. Al-Ghawanmeh, A. R. Jensenius and K. Smaïli,
-  [*How can machine translation help generate Arab melodic improvisation?*](https://aclanthology.org/2023.eamt-1.38/),
-  EAMT 2023. The repository requests citation and gives no explicit licence; academic-use
-  permission is being confirmed, so the data and the derived checkpoints are not redistributed.
-- **AMICOR** ([repository](https://github.com/FadiGhawanmeh/AMICOR)): the original dataset of
-  Notebooks 01–02, kept for reproducibility.
-- **Fonts:** SIL OFL 1.1, notices in `app/frontend/public/font-licenses/`.
-- **Guitar samples** used for offline listening files: FreePats, CC0.
+  [*How can machine translation help generate Arab melodic improvisation?*](https://aclanthology.org/2023.eamt-1.38/), EAMT 2023.
+  The repository requests citation and gives no explicit licence; academic-use permission has **not yet** been confirmed, so the data
+  and derived checkpoints are not redistributed (request template in [RESPONSIBLE_ML.md](docs/RESPONSIBLE_ML.md)).
+- **AMICOR** ([repository](https://github.com/FadiGhawanmeh/AMICOR)): the original dataset of Notebooks 01–02, kept for reproducibility.
+- **Fonts:** SIL OFL 1.1, notices in `app/frontend/public/font-licenses/`. **Guitar samples** for offline listening files: FreePats, CC0.

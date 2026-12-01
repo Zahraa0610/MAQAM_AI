@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { MaqamTuning, Note } from './api'
+import type { Expression, MaqamTuning, Note } from './api'
 import { scheduleVoice } from './audio'
-import { fullSynthNotes, offsetSummary, previewNotes, synthNotes } from './tuning'
+import { fullSynthNotes, midiChoice, offsetSummary, previewNotes, synthNotes } from './tuning'
 
 const notes: Note[] = [{ onset: 0, offset: 0.4, pitch: 64, velocity: 80 }, { onset: 0.5, offset: 0.9, pitch: 65, velocity: 80 }]
 const tuning: MaqamTuning = { prompt_cents: [-46, 0], cents: [0, -50], prompt_labels: ['segah (III): -46 cents (provisional)', ''],
@@ -54,5 +54,26 @@ describe('browser synth detune', () => {
     const { context, oscillators } = fakeContext()
     scheduleVoice(context, { connect() {} } as unknown as AudioNode, notes[1], 0)
     expect(oscillators.map(o => o.detune.value)).toEqual([0, 0])
+  })
+})
+
+const expression: Expression = { status: 'experimental', bends: [[], [[0.1, 20], [0.2, -20]]], types: ['none', 'vibrato'], ornamented: 1,
+  midi_base64: 'e', combined_midi_base64: 'E', tuned_midi_base64: 't', tuned_combined_midi_base64: 'T' }
+
+describe('experimental vibrato helpers', () => {
+  it('attaches bends only to ornamented continuation notes and never changes keys or timing', () => {
+    const plain = fullSynthNotes(notes, 1, notes, null)
+    const vib = fullSynthNotes(notes, 1, notes, null, expression)
+    expect(vib.map(({ bend, ...rest }) => rest)).toEqual(plain)
+    expect(vib.map(n => n.bend)).toEqual([undefined, undefined, undefined, [[0.1, 20], [0.2, -20]]])
+    const both = fullSynthNotes(notes, 1, notes, tuning, expression)
+    expect(both[3]).toMatchObject({ cents: -50, bend: [[0.1, 20], [0.2, -20]] })
+    expect(() => synthNotes(notes, 0, undefined, [[]])).toThrow()
+  })
+  it('picks the MIDI file for each of the four renderings', () => {
+    expect(midiChoice('P', null, null)).toBe('P')
+    expect(midiChoice('P', tuning, null)).toBe(tuning.combined_midi_base64)
+    expect(midiChoice('P', null, expression)).toBe('E')
+    expect(midiChoice('P', tuning, expression)).toBe('T')
   })
 })

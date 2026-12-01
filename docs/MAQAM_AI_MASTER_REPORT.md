@@ -1,6 +1,7 @@
 # MAQAM AI: master report
 
-*Status on 2026-11-24. Submission deadline 2026-11-30.*
+*Status on 2026-12-01. Presentation 2026-12-04; GitHub URL due that day at midnight.*
+*Current summary: [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md). Reviewer entry point: [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md).*
 *Team: Zahraa Jouny and Aya Al Daouk, EECE 490, American University of Beirut.*
 
 This is the single authoritative description of MAQAM AI: what it does, how it is built,
@@ -42,11 +43,14 @@ continuations. Each continuation can be heard, compared, and downloaded as MIDI 
   and transposed back.
 
 **Current capabilities:**
-- Five selectable models:
+- Six selectable models:
   - LSTM v1, the default;
   - LSTM v2;
   - two LSTM v3 checkpoints, labelled experimental;
-  - an n-gram baseline.
+  - the original n-gram baseline;
+  - the pitch × interval n-gram, a new baseline (2026-12-01, [DIRECTION_NGRAM_STUDY.md](DIRECTION_NGRAM_STUDY.md)).
+- Optional, experimental expressive vibrato derived from the training recordings' pitch bends, independent of the maqam tuning
+  ([EXPRESSIVE_PITCH_BEND_STUDY.md](EXPRESSIVE_PITCH_BEND_STUDY.md)).
 - Pace matching, on by default, so the continuation follows the tempo of the melody.
 - Optional, experimental maqam tuning. When it is on, half-flat degrees are lowered with
   provisional offsets in playback, WAV and pitch-bend MIDI.
@@ -225,6 +229,7 @@ Browser (React + TypeScript, Vite)                     Python (FastAPI, CPU PyTo
 | **n-gram** | Interpolated Kneser–Ney, order 4 (one-standard-error rule), one model per maqam | Notebook 05, `src/ngram.py` | 4.698 bits/event, perplexity 26.0, top-1 22.7% | Yes | `models/ngram_v1/` |
 | **LSTM v1** | 64-d token + 8-d maqam embedding, 1 × 128 LSTM, 175,622 parameters, context ≤ 64 events | Notebook 06, CPU, AdamW, 16 epochs (best 15). One documented recovery after a timeout. | 4.142 bits/event, perplexity 17.65, top-1 23.6% | **Default** | `models/lstm_v1/best.pt` |
 | **LSTM v2** (`lstm_v2_long`) | Same architecture and tokens; longer budget (≤ 40 epochs, patience 4) | `src/lstm_v2_training.py`, CPU, stopped at 30 (best 29) | 4.076 bits/event, perplexity 16.86, top-1 25.5% | Yes | `models/lstm_v2/lstm_v2_long/` |
+| **pitch × interval n-gram** | Product of experts of the order-4 pitch n-gram and an order-4 signed-interval n-gram, both mapped to the 374-event space | `src/motion_study.py` (seconds) | 4.125 bits/event, pitch 1.833 bits/note, top-1 pitch 57.2% | Yes (new baseline) | `models/motion_ngram_v1/selection/models/` |
 | `lstm_v2_h256` | Capacity ablation (hidden 256) | Paused after 2 epochs; resumable | none | No | `models/lstm_v2/lstm_v2_h256/` |
 | **LSTM v3** (8 runs) | Separate pitch and duration tokens (87 tokens), 16 duration bins with legato/detached flag, 3 rest + 3 break lengths, causal tempo conditioning, time-stretch augmentation, maqam × group balanced sampling; 2 × 256 LSTM, 988,039 parameters | Notebook 07 on a Colab T4, early stopping on validation | pitch 1.766–1.809 bits/note vs v1 1.942 (below) | `v3_main`, `v3_stretch_moderate_s42` (experimental) | `models/v3/<run>/best.pt` |
 
@@ -287,6 +292,12 @@ All items below are implemented and covered by automated tests unless stated oth
 | Microtonal playback | Opt-in studio toggle, banner, adjusted-note drawing, A/B button; tuned WAV measured 43–49 ¢ low on E and under 0.5 ¢ change on C | e2e test, `tuning.test.ts` |
 | Pitch-bend MIDI export | Explicit ±2-semitone bend range per channel, bends decoded within 0.004 ¢, notes identical to 12-tone | backend tests, e2e test |
 | Blind listening packages | Three packages, all with private answer keys and rating sheets; **no ratings returned yet** | see below |
+| Direction / interval n-grams (2026-12-01) | Direction, signed-interval and product n-grams; order selection N = 1–6 (paired one-SE rule re-derives N = 4); generation comparison; product served in the studio | [DIRECTION_NGRAM_STUDY.md](DIRECTION_NGRAM_STUDY.md), `tests/test_motion_ngram.py` |
+| Data-efficiency study (2026-12-01) | Nested leakage-group subsets 25–100%, n-grams × 5 draws, LSTM × 2 runs | [DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md) |
+| Pitch-bend study and vibrato layer (2026-12-01) | Source bends are ornaments in 23/159 files; training-only vibrato profile; MIDI bend trajectories with read-back check; studio toggle and A/B; blinded four-condition package | [EXPRESSIVE_PITCH_BEND_STUDY.md](EXPRESSIVE_PITCH_BEND_STUDY.md), backend + browser tests |
+| Temperature study (2026-11-29) | Jump histograms over 11 temperatures; acceptable band 1.0–1.1 | [figures/temperature_study/REPORT.md](figures/temperature_study/REPORT.md) |
+| Audits (2026-12-01) | Data validity/leakage, memorization, maqam-label risk, 54-case end-to-end reliability with latency | [RESPONSIBLE_ML.md](RESPONSIBLE_ML.md), [RELIABILITY_TEST_REPORT.md](RELIABILITY_TEST_REPORT.md) |
+| Final evaluation pipeline (2026-12-01) | Frozen manifest, test-split guard, provenance hashes; validated on validation; **test run awaits approval** | [FINAL_EVALUATION.md](FINAL_EVALUATION.md), `tests/test_final_evaluation.py` |
 | Team handover | Model ZIP with SHA-256 manifest and a verifier; the setup was rehearsed in an empty folder on 2026-11-23 | `src/team_transfer.py`, `tests/test_team_transfer.py` |
 
 **Listening packages:**
@@ -408,10 +419,10 @@ One list, in priority order for the deadline. Status: **Completed**, **In progre
 | 2 | Musician feedback turned into concrete changes | **Not started** | Ask for comments on maqam character, endings, rhythm and tuning alongside the ratings; change only what the feedback supports. |
 | 3 | Validate microtonal tuning by ear | **Not started**, A/B set ready | `models/microtonal_prototype/studio_ab/`. Questions for the expert: offsets for Rast E/B and Bayati E; Bayati B; the three tonic-conflict files. |
 | 4 | Final model and decoding selection | **Blocked** on 1 | Apply `src.v3.listening_analysis` rules. Default stays LSTM v1 until ratings plus team approval. |
-| 5 | Final test-set evaluation (once) | **Not started**, blocked on 4 | No script exists yet. Must reuse the validation metrics on the 100 frozen test tasks, run once, after settings are frozen. |
-| 6 | Demo and submission preparation | **Not started** | Demo script with fixed example melodies, slides or poster, final checklist, and confirming the dataset licence for academic use. |
+| 5 | Final test-set evaluation (once) | **Ready, awaiting team approval** | `src/final_evaluation.py` + `configs/final_evaluation/manifest_v1.json`; dry run on validation done ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)). Both members must add their names to `approved_by`, then run once with `--confirm <manifest sha256>`. |
+| 6 | Demo and submission preparation | **In progress** | Demo procedure, Q&A and backup plan in [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md); reviewer guide and rubric audit done; licence permission still to request (template in [RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)). |
 | 7 | Improve musical coherence (drift) | **Completed, negative** | Scheduled-sampling fine-tuning vs a matched teacher-forcing control, two seeds (2026-11-26): pitch prediction improved (−0.022 bits/note) but Bayati colour still fades in free generation; C − B +0.7 pp [−1.2, +2.3] (s42), +1.6 pp (s43); one Rast register non-regression failed. Pre-registered verdict: not supported. Details: [v3_scheduled_sampling.md](v3_scheduled_sampling.md) §11. The data-side fix (`v3_modulation`) also failed. |
-| 8 | Rhythm and ornament improvements | **In progress** | Done: pace matching, v3 duration bins, articulation, tempo conditioning. Missing: ornaments, dynamics, phrasing; only verified by statistics. |
+| 8 | Rhythm and ornament improvements | **In progress** | Done: pace matching, v3 duration bins, articulation, tempo conditioning, data-derived vibrato (opt-in). Missing: glides (no consistent pattern in the data), dynamics, phrasing; verified by statistics only. |
 | 9 | Licensed oud instrument | **Blocked** | No legitimate samples found. Path: record ~15–20 single oud notes across the range ourselves, then build a sampled instrument (about half a day). |
 | 10 | `lstm_v2_h256` capacity ablation | **Not started** (paused at 2 epochs) | Low priority; resumable. |
 
@@ -487,6 +498,13 @@ npm --prefix app/frontend run dev                                               
 | v3 fine-tuning (scheduled sampling vs control) | `python -m src.v3.finetune --config configs/taqasim_v3/finetune/<run>.json`, or Notebook 08 on Colab; then `python -m src.v3.finetune_evaluate` and `python -m src.v3.finetune_listening` ([v3_scheduled_sampling.md](v3_scheduled_sampling.md) §8) |
 | Compare runs | `python -m src.v3.compare --runs v3_main v3_main_s43 … --out models/v3/comparison_round2`, then `python -m src.v3.round2_checks` |
 | Decoding / pace studies | `python -m src.generation_study`, `python -m src.rhythm_study` |
+| Temperature study | `python -m src.temperature_study` |
+| Direction / interval n-grams | `python -m src.motion_study select`, then `product`, then `generate --output models/motion_ngram_v1/generation_with_products` |
+| Data efficiency | `python -m src.data_efficiency subsets`, `ngrams`, `train-lstm --fraction F --rep R` (8 runs), `lstm-score`, `report` |
+| Pitch bends / vibrato | `python -m src.pitchbend_study`; listening package `python -m src.expression_listening` |
+| Audits | `python -m src.validity_audit`, `python -m src.memorization_audit`, `python -m src.maqam_check_audit`, `python -m src.reliability_check` |
+| Final evaluation | `python -m src.final_evaluation --split validation` (dry run); test only after approval ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)) |
+| Reviewer setup check | `python -m src.verify_setup` |
 | Listening packages | `python -m src.v3.round2_listening --runs …`, then `python -m src.v3.share_listening --package … --output dist/…zip` |
 | Analyse ratings | `python -m src.v3.listening_analysis --key <package>/PRIVATE_answer_key.json --ratings a.csv b.csv c.csv --candidate <run> --baseline lstm_v1` |
 | Tuning A/B set | `.\app\backend\.venv\Scripts\python.exe -m src.microtonal.studio_ab` (needs the guitar bank) |
@@ -514,22 +532,13 @@ npm --prefix app/frontend run test:browser                                      
 
 ---
 
-## H. Plan to 30 November
-
-The goal is a stable, demonstrable co-composer with honest claims, not new research.
+## H. Plan to 4 December
 
 | Day | Work | Done when |
 |---|---|---|
-| **Tue 24** | Repository cleanup (done). Send the round-2 listening ZIP and the tuning A/B set to ≥ 3 listeners, including the Arabic-music expert. Ask for written comments as well as ratings. | Packages sent; deadline for replies Thu evening |
-| **Wed 25** | Freeze the demo: choose 3–4 example melodies (Rast and Bayati, slow and fast) from validation or our own; check every studio model on them; write the final-test script (validation metrics on the 100 frozen test tasks), tested on validation only. Optional: start recording oud notes if a player is available. | Demo melodies fixed; test script reviewed, not yet run on test |
-| **Thu 26** | Collect ratings and run `listening_analysis`. Decide default model and whether tuning stays opt-in, by the pre-registered rules. If ratings are missing, keep LSTM v1 and say so. | Written decision with the numbers |
-| **Fri 27** | Run the final test evaluation **once** with the frozen settings. Act on any concrete, low-risk feedback, such as a preset or label change; no retraining. | Test results saved; no further setting changes |
-| **Sat 28** | Demo rehearsal end to end on a clean start; record a backup demo video; slides or poster with the honest limitations from §E. | Rehearsed twice, video saved |
-| **Sun 29** | Update this report with the ratings, the decision and the test results; final full test run; check that no private files are tracked. | All suites pass; report final |
-| **Mon 30** | Submit. | — |
+| **Tue 1** | Direction/interval n-grams, data-efficiency study, vibrato layer, audits, final-evaluation pipeline, reviewer docs (done) | committed on `aya/final-submission` |
+| **Wed 2** | Team review of the new branch and the frozen manifest; send the listening packages (round 2 + expression A/B) to ≥ 3 listeners incl. an Arabic-music expert; one musician interview (rubric criterion 1); request dataset permission | PR reviewed; packages sent |
+| **Thu 3** | If both approve: run the final test evaluation **once** and report it unchanged; record the demo video; rehearse twice | results in `models/final_evaluation_v1/test/` |
+| **Fri 4** | Presentation 9:00–15:00; submit the GitHub URL by midnight | — |
 
-**Not attempted before the deadline:**
-- scheduled-sampling retraining (unless a Colab session is free and the diagnosis is done);
-- new representations;
-- a sampled oud without our own recordings;
-- making tuning the default without listener approval.
+**Not attempted:** oud sound; new LSTM training beyond the data-efficiency runs; making tuning or vibrato the default without listeners.

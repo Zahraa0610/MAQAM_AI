@@ -1,0 +1,1 @@
+Difficult case: upload bayati_example.mid but choose maqam Rast. The studio still generates and only shows a tonic warning; it cannot tell that the maqam label is wrong (see docs/RESPONSIBLE_ML.md section C).

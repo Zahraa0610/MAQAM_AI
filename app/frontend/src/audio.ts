@@ -2,7 +2,8 @@
 // Default: 12-tone equal temperament (the keys stored in the data). With the optional experimental
 // maqam tuning, a note may carry `cents`, applied through the oscillators' detune parameter.
 
-export interface SynthNote { pitch: number; onset: number; offset: number; velocity: number; cents?: number }
+// Optional `bend`: [seconds from onset, cents relative to `cents`] (experimental vibrato), automated on detune.
+export interface SynthNote { pitch: number; onset: number; offset: number; velocity: number; cents?: number; bend?: [number, number][] }
 
 export const SAMPLE_RATE = 44100
 const RELEASE_S = 0.12
@@ -26,6 +27,12 @@ export function scheduleVoice(context: BaseAudioContext, destination: AudioNode,
     oscillator.type = type
     oscillator.frequency.value = frequency(note.pitch) * ratio
     oscillator.detune.value = note.cents ?? 0   // 0 = 12-TET; both partials move together
+    if (note.bend?.length) {
+      const base = note.cents ?? 0
+      oscillator.detune.setValueAtTime(base, t0)
+      for (const [t, c] of note.bend) if (t0 + t < t1) oscillator.detune.linearRampToValueAtTime(base + c, t0 + t)
+      oscillator.detune.linearRampToValueAtTime(base, t1)   // back to the static pitch: no carry-over into the release
+    }
     partial.gain.value = mix
     oscillator.connect(partial).connect(gain)
     oscillator.start(t0)
