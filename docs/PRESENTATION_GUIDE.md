@@ -13,7 +13,7 @@
 | 5:45 | Constraint: scarce data | Learning curves: pitch × interval on 25% of the data matches the original n-gram on 100% (2.12 vs 2.14 pitch bits/note); rare notes suffer most (see data-efficiency figure). |
 | 6:45 | Professor's question 2: pitch bends | Source bends exist in 23/159 files (one group, mostly violin) and are vibrato, not microtones (99.6% of half-flat notes start at 0 ¢). Data-derived vibrato layer, off by default, separate from tuning. |
 | 7:30 | Demo | (§3) |
-| 9:00 | Responsible ML + limits | Copies less than human continuations do; wrong maqam label undetectable (audit); no listener ratings yet; licence unresolved. |
+| 9:00 | Responsible ML + limits | Copies less than human continuations do; wrong maqam label undetectable (audit); Prof. Bakarji confirmed the output, bigger data would help (matches our learning curves); no blinded ratings yet; licence unresolved. |
 | 9:40 | Recommendation | Idea generator for Rast/Bayati sketches, 16–32 events, LSTM v1, T = 1; edit and judge by ear; not a reference for intonation. |
 
 Each team member: explain your own contribution, defend **one technical choice with evidence**, and say **what would change your
@@ -50,7 +50,8 @@ pipeline). Agree on the split before Friday.
   slides). They add together; ours keep them separate and both are opt-in.
 - **How do we know the model preserves the maqam?** Pitch-class distance to the maqam's training profile, rare-note share (LSTM v1 4.1%
   vs human 7.7%) and Bayati colour (6% vs 13.8% — a known failure). Ratings by an expert are still missing.
-- **Evidence of usefulness?** Honest answer: only symbolic proxies so far; listening packages are ready but no ratings returned; this is
+- **Evidence of usefulness?** Prof. Bakarji reviewed and confirmed the output, noting that a bigger dataset would help — consistent with our
+  learning curves (no plateau at 100%). Beyond that, symbolic proxies only; blinded listening packages are ready but no ratings returned; this is
   our main open item.
 - **How does limited data affect performance?** See the learning curves: n-gram pitch prediction worsens by 0.51 bits/note from 100% to
   25% of the data (2.14 → 2.65); rare notes worst (4.2 → 5.6 bits); interval sharing cuts the loss to 0.23–0.29 bits.

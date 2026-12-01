@@ -49,7 +49,8 @@ choose Rast or Bayati, and generate continuations with the trained models.
   ornaments are not reproduced.
 - Uploads with more than 30% simultaneous notes, fewer than 8 notes or more than 20%
   out-of-range pitches are rejected with a clear message.
-- No generated continuation has been rated by listeners or Arabic-music experts yet.
+- Generated output was reviewed and confirmed informally by Prof. Joseph Bakarji (docs/EXPERT_FEEDBACK.md); no blinded listener or
+  Arabic-music-specialist ratings yet.
 
 API errors use `{"detail": {"code", "message"}}`: 422 for rejected files/settings
 (codes such as `not_midi`, `not_monophonic`, `too_few_notes`, `pitch_range`,

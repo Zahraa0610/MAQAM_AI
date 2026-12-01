@@ -32,7 +32,8 @@ a difficult case, the strongest finding and how to verify it). Grading evidence:
 | No split leakage; models copy less than human continuations do; a wrong maqam label is not detectable (residual risk) | [RESPONSIBLE_ML.md](docs/RESPONSIBLE_ML.md) |
 | 54/54 end-to-end API cases and 12/12 browser tests behave as expected; < 0.5 s per request on CPU | [RELIABILITY_TEST_REPORT.md](docs/RELIABILITY_TEST_REPORT.md) |
 
-No listener has rated any output yet; all quality statements are symbolic proxies.
+Prof. Joseph Bakarji (instructor, AI and music) reviewed and confirmed the output and noted that a bigger dataset would allow improvements
+([EXPERT_FEEDBACK.md](docs/EXPERT_FEEDBACK.md)). No blinded listening study has been completed yet, so the quality statements above are symbolic proxies.
 
 ## Setup (≈ 10 minutes plus downloads)
 

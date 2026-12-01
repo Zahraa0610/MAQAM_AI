@@ -61,7 +61,8 @@ continuations. Each continuation can be heard, compared, and downloaded as MIDI 
 - Every lossy step in reading the upload is reported to the user.
 
 **Main limitations** (detail in §E):
-- No listener or expert has rated any output yet.
+- Prof. Joseph Bakarji (instructor, AI and music) reviewed and confirmed the output informally and noted that a bigger dataset would
+  allow improvements ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)); no blinded listening ratings yet.
 - Characteristic Bayati notes fade over longer continuations.
 - Fast ornaments and expressive timing are not modelled.
 - Tuning offsets are provisional.
@@ -326,7 +327,7 @@ once the sheets are returned:
 
 ## E. Musical quality and limitations
 
-**No listener has rated any output yet.** Everything below comes from symbolic statistics, and
+**No blinded listening ratings yet** (one informal instructor review: [EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)). Everything below comes from symbolic statistics, and
 none of it shows musical quality by itself.
 
 ### Melodic coherence and autoregressive drift

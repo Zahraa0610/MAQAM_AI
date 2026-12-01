@@ -57,6 +57,9 @@ The retrained 100% LSTM (1.929 pitch bits/note) reproduces LSTM v1 (1.942) withi
    runs vary by seed (±0.09 bits at 25%), so Bayati colour and rare degrees are the first casualties of scarce data; adding data
    from more performers (especially the under-represented "Johnny" group) is the most valuable next step.
 
+**External confirmation:** Prof. Joseph Bakarji, reviewing the outputs, commented that improvements could be made with a bigger
+dataset ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)); the curves above quantify that expectation.
+
 ## Caveats
 
 - Every LSTM run reached the 16-epoch cap while still improving (the same budget as LSTM v1); smaller subsets also get fewer gradient
