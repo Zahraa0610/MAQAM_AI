@@ -1,28 +1,75 @@
 {
   "version": "final_evaluation_v1",
-  "status": "DRAFT - awaiting team approval; the test split must not be run until 'approved_by' lists both team members",
-  "approved_by": [],
-  "approved_on": null,
+  "status": "APPROVED by both team members on 2026-12-01; the test split may be evaluated once with --confirm <manifest sha256>",
+  "approved_by": [
+    "Aya Al Daouk",
+    "Zahraa Jouny"
+  ],
+  "approved_on": "2026-12-01",
   "selection_basis": "Validation only. No musician ratings were returned, so the documented fallback applies: LSTM v1 stays the default model (master report section F, item 4). The pitch x interval n-gram is the strongest new baseline (docs/DIRECTION_NGRAM_STUDY.md).",
   "benchmark": {
     "tasks": "configs/taqasim_v1/continuation_tasks.json (100 frozen test tasks, 32-event prompts)",
     "length_events": 32,
-    "seeds": [42, 43, 44]
+    "seeds": [
+      42,
+      43,
+      44
+    ]
   },
-  "decoding": {"temperature": 1.0, "top_p": 1.0, "repetition_penalty": 1.0, "register_margin": 12, "stop_at_eos": false},
+  "decoding": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "repetition_penalty": 1.0,
+    "register_margin": 12,
+    "stop_at_eos": false
+  },
   "candidates": {
-    "lstm_v1": {"kind": "lstm", "path": "models/lstm_v1/best.pt", "role": "default model (primary)"},
-    "pitch_ngram": {"kind": "ngram", "path": "models/ngram_v1", "order": 4, "role": "baseline (primary comparator)"},
-    "pitch_x_interval_ngram": {"kind": "motion_product", "path": "models/motion_ngram_v1/selection/models", "orders": {"pitch": 4, "interval": 4}, "role": "new baseline (secondary)"},
-    "lstm_v2": {"kind": "lstm", "path": "models/lstm_v2/lstm_v2_long/best.pt", "role": "secondary"}
+    "lstm_v1": {
+      "kind": "lstm",
+      "path": "models/lstm_v1/best.pt",
+      "role": "default model (primary)"
+    },
+    "pitch_ngram": {
+      "kind": "ngram",
+      "path": "models/ngram_v1",
+      "order": 4,
+      "role": "baseline (primary comparator)"
+    },
+    "pitch_x_interval_ngram": {
+      "kind": "motion_product",
+      "path": "models/motion_ngram_v1/selection/models",
+      "orders": {
+        "pitch": 4,
+        "interval": 4
+      },
+      "role": "new baseline (secondary)"
+    },
+    "lstm_v2": {
+      "kind": "lstm",
+      "path": "models/lstm_v2/lstm_v2_long/best.pt",
+      "role": "secondary"
+    }
   },
   "metrics": {
-    "teacher_forced": ["bits_per_event", "pitch_bits_per_note", "pitch_top1", "direction_top1"],
-    "generation": ["standardized distance to human continuations over the 14 ranked statistics of src.motion_study.RANKED",
-                   "jump-histogram TVD vs human", "rare pitch-class fraction", "Bayati colour share", "longest copied training pitch run"]
+    "teacher_forced": [
+      "bits_per_event",
+      "pitch_bits_per_note",
+      "pitch_top1",
+      "direction_top1"
+    ],
+    "generation": [
+      "standardized distance to human continuations over the 14 ranked statistics of src.motion_study.RANKED",
+      "jump-histogram TVD vs human",
+      "rare pitch-class fraction",
+      "Bayati colour share",
+      "longest copied training pitch run"
+    ]
   },
   "primary_comparison": "lstm_v1 vs pitch_ngram: standardized distance to human (32 events), paired performance bootstrap 95% CI (1000 draws, seed 42). LSTM v1 is supported as the better default if the CI of (lstm_v1 - pitch_ngram) lies below 0.",
-  "secondary_comparisons": ["lstm_v1 vs pitch_x_interval_ngram (distance to human; pitch bits/note)", "lstm_v2 vs lstm_v1 (distance to human)"],
+  "secondary_comparisons": [
+    "lstm_v1 vs pitch_x_interval_ngram (distance to human; pitch bits/note)",
+    "lstm_v2 vs lstm_v1 (distance to human)"
+  ],
   "decision_thresholds": "No new thresholds: the conclusion is stated with its CI; an interval spanning 0 is reported as inconclusive.",
   "not_frozen_here": "Expressive vibrato and maqam tuning are playback layers and do not change the evaluated notes."
 }
