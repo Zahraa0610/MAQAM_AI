@@ -1,13 +1,14 @@
 # Expert feedback on generated outputs
 
-## Prof. Joseph Bakarji (course instructor; integration of AI with music), recorded 2026-12-01
+## Prof. Joseph Bakarji (course instructor; integration of AI with music), review on 2026-11-26
 
 - **What happened:** Prof. Bakarji reviewed MAQAM AI's generated output and **confirmed the output** (as reported by the team).
 - **Comment:** improvements could be made if the **dataset were bigger**.
 - **Earlier feedback from him** that shaped this round: pitch bends make melodies sound more Arabic
   ([EXPRESSIVE_PITCH_BEND_STUDY.md](EXPRESSIVE_PITCH_BEND_STUDY.md)); try n-grams on melodic direction and justify N
   ([DIRECTION_NGRAM_STUDY.md](DIRECTION_NGRAM_STUDY.md)); quantify jumps per temperature ([temperature study](figures/temperature_study/REPORT.md)).
-- *To add by the team:* the date of the review, which model/examples were shown, and any further remarks.
+- **Date of the review:** 26 November 2026 (recorded in this file on 1 December 2026).
+- *To add by the team:* which model/examples were shown, and any further remarks.
 
 ## How this evidence is used
 
