@@ -86,7 +86,9 @@ conservative: full points only where the specific check has been verified. The i
 - **Distinctions:** predictive performance (bits/note), musical-quality proxies (distance, colour, copying) and **actual usefulness to
   users (not measured)** are reported separately.
 - **Confirmatory test run (once, after approval):** LSTM v1 − n-gram −0.260 [−0.340, −0.161] on 100 test tasks; same ranking as validation.
-- **Missing for 5:** an observed user-level acceptance condition and listener ratings (packages ready).
+- **Expert review:** Prof. Joseph Bakarji reviewed and confirmed the output; he noted a bigger dataset would allow improvements
+  ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)). Informal and unblinded, so it complements but does not replace the listening study.
+- **Missing for 5:** an observed user-level acceptance condition and blinded listener ratings (packages ready).
 
 ## 7. Failure analysis — provisional 5
 

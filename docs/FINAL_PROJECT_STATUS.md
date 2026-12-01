@@ -33,6 +33,7 @@ Oud sound was out of scope and not touched.
 - **Pitch bends:** ornaments, not microtones; data-derived vibrato matches held-out ornament rates better than none or indiscriminate
   vibrato (rate error 0.057 vs 0.077 vs 0.354).
 - **Temperature:** 1.0–1.1 within human jump variation; low T loops.
+- **Expert review:** Prof. Joseph Bakarji confirmed the output; bigger data would help ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)).
 - **Risks:** no leakage; models copy less than human continuations; a wrong maqam label is practically never flagged (residual risk).
 
 ## 3. Verification run on 2026-12-01

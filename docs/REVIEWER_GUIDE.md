@@ -61,6 +61,7 @@ The dataset has no explicit licence, so processed data and derived checkpoints a
 
 ## 6. Known limitations
 
-No listener or Arabic-music expert has rated any output; 12-tone keys only (half-flats lost at transcription; tuning and vibrato are
+Outputs were reviewed and confirmed informally by Prof. Joseph Bakarji ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)), but no blinded listening study or
+Arabic-music specialist has rated them; 12-tone keys only (half-flats lost at transcription; tuning and vibrato are
 experimental); Bayati colour fades in free generation; Rast and Bayati only; monophonic MIDI; simple synth, not an oud; dataset licence
 unresolved; the final test evaluation awaits team approval ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)).
