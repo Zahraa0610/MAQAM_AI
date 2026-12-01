@@ -29,6 +29,7 @@ from src import taqasim_preprocessing as P
 from src import tuning
 from src.microtonal import maqam_tuning as MT
 from src.microtonal import render as MX
+from src import expression as X
 from src.v3 import serve as V3
 from src.duration_decoder import DurationDecoder
 from src.lstm_model import load_checkpoint
@@ -119,6 +120,28 @@ def _maqam_tuning(joined, prompt_count, prompt_end, maqam, tonic_midi, profile=M
                                                                              marker_s=prompt_end)).decode('ascii')}
 
 
+def _expression(joined, prompt_count, prompt_end, maqam, tonic_midi, profile, tuning_profile=MT.PROVISIONAL_DIARMAQAR):
+    """OPTIONAL experimental vibrato on the continuation (src/expression.py). Keys and timing never change;
+    the prompt is played as uploaded. Returns MIDI with ornaments alone and with ornaments + static tuning."""
+    if profile is None:
+        return None
+    static = [n['cents'] for n in MT.annotate(joined.notes, maqam, tonic_midi, tuning_profile)]
+    continuation = list(joined.notes[prompt_count:])
+    ornaments = X.plan(continuation, profile, seed=X.seed_for(continuation), static_cents=static[prompt_count:])
+    bends = [[] for _ in range(prompt_count)] + [o['bend'] for o in ornaments]
+    def files(cents):
+        full = [{**n, 'cents': c, 'bend': b} for n, c, b in zip(joined.notes, cents, bends)]
+        local = [{**n, 'onset': n['onset'] - prompt_end, 'offset': n['offset'] - prompt_end} for n in full[prompt_count:]]
+        enc = lambda notes, **o: base64.b64encode(MX.microtonal_midi_bytes(notes, program=PROGRAM, **o)).decode('ascii')
+        return enc(local), enc(full, marker_s=prompt_end)
+    plain = files([0.0] * len(joined.notes))
+    tuned = files(static)
+    return {'status': 'experimental', 'bends': [o['bend'] for o in ornaments], 'types': [o['type'] for o in ornaments],
+            'ornamented': sum(bool(o['bend']) for o in ornaments),
+            'midi_base64': plain[0], 'combined_midi_base64': plain[1],
+            'tuned_midi_base64': tuned[0], 'tuned_combined_midi_base64': tuned[1]}
+
+
 def tonic_status(grade, profile_shift):
     """What the studio tells the user about one candidate tonic, from its Notebook 04 evidence grade.
 
@@ -205,6 +228,8 @@ class ContinuationService:
         # Training pitch-class profile per maqam, from the frozen training performances only.
         performances = [json.loads(line) for line in (out / 'performances.jsonl').read_text(encoding='utf-8').splitlines()]
         self.profiles = M.pitch_class_profiles([p for p in performances if p['split'] == 'train'])
+        # Optional experimental vibrato profile (training-only statistics); absent -> feature off.
+        self.expression_profile = X.load_profile(self.root / X.PROFILE_PATH)
 
     # ------------------------------------------------------------ models
 
@@ -362,7 +387,9 @@ class ContinuationService:
         joined = R.join_timelines(prompt_timeline, continuation)
         return {'duration_s': timeline.duration_s, 'notes': notes, 'silences': list(timeline.silences),
                 'midi_base64': _midi_b64(continuation), 'combined_midi_base64': _midi_b64(joined, marker_s=prompt_end),
-                'maqam_tuning': _maqam_tuning(joined, len(prompt_timeline.notes), prompt_end, maqam, tonic_midi)}
+                'maqam_tuning': _maqam_tuning(joined, len(prompt_timeline.notes), prompt_end, maqam, tonic_midi),
+                'expression': _expression(joined, len(prompt_timeline.notes), prompt_end, maqam, tonic_midi,
+                                          self.expression_profile)}
 
     def continue_midi(self, data, maqam, model_id=None, preset=None, temperature=None, length=32,
                       candidates=1, seed=0, tonic_pitch_class=None, rhythm_match=None):

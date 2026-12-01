@@ -52,6 +52,19 @@ export interface MaqamTuning {
   combined_midi_base64: string
 }
 
+/** Optional experimental vibrato (training-derived, continuation only); keys and timing never change. */
+export interface Expression {
+  status: string
+  /** Per continuation note: [seconds from onset, cents relative to the note's static tuning]. */
+  bends: [number, number][][]
+  types: string[]
+  ornamented: number
+  midi_base64: string
+  combined_midi_base64: string
+  tuned_midi_base64: string
+  tuned_combined_midi_base64: string
+}
+
 export interface Timing {
   timing: TimingMode
   duration_s: number
@@ -60,6 +73,8 @@ export interface Timing {
   combined_midi_base64: string
   /** Missing when the studio service predates the experimental tuning. */
   maqam_tuning?: MaqamTuning
+  /** Missing (or null) when the service predates the expression layer or its profile is absent. */
+  expression?: Expression | null
 }
 
 export interface MaqamTuningProfile {
