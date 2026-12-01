@@ -1,0 +1,195 @@
+{
+  "note": "Expected local artifacts for reproducing MAQAM AI. Private files are never committed; see docs/REVIEWER_GUIDE.md for lawful access.",
+  "artifacts": [
+    {
+      "path": "data/raw/taqasim/taqasim_midi.zip",
+      "sha256": "1fbe826a5e3c01407b997645e7901adae4c753e444a922815fa9f50598d989c6",
+      "bytes": 2877980,
+      "obtain": "public download (README step 2): urllib from src.taqasim.ARCHIVE_URL",
+      "licence": "no explicit licence (public GitHub repo)",
+      "needed_for": [
+        "preprocessing",
+        "pitch-bend study"
+      ]
+    },
+    {
+      "path": "data/processed/taqasim_v1/performances.jsonl",
+      "sha256": "158fa7f8351f36a05fc0d5fb137a88778545d010cc6ca7027c7974ce114a8989",
+      "bytes": 10790091,
+      "obtain": "python -m src.taqasim_preprocessing (verifies frozen manifests)",
+      "licence": "derived from the dataset; not redistributed",
+      "needed_for": [
+        "everything"
+      ]
+    },
+    {
+      "path": "data/processed/taqasim_v1/vocabulary.json",
+      "sha256": "7889ad55460d06ba0f29e0c472a840fee272a57343511eba04e00070b9e633b3",
+      "bytes": 9523,
+      "obtain": "python -m src.taqasim_preprocessing",
+      "licence": "derived",
+      "needed_for": [
+        "everything"
+      ]
+    },
+    {
+      "path": "data/processed/taqasim_v1/artifact_manifest.json",
+      "sha256": "f6c6db2d99e61560a21a7bc6600aec9b53554b325b7c38b1f1f03edea875b08b",
+      "bytes": 1113,
+      "obtain": "python -m src.taqasim_preprocessing",
+      "licence": "derived",
+      "needed_for": [
+        "everything"
+      ]
+    },
+    {
+      "path": "data/processed/taqasim_v1/train_examples.jsonl",
+      "sha256": "5110a55da663dc03ee4d87cf94d4d47849af958f7a154b2286ff5d18a6011098",
+      "bytes": 16811731,
+      "obtain": "python -m src.taqasim_preprocessing",
+      "licence": "derived",
+      "needed_for": [
+        "LSTM training / scoring"
+      ]
+    },
+    {
+      "path": "data/processed/taqasim_v1/validation_examples.jsonl",
+      "sha256": "1cd3d7f070be81b51dad2112c19aeb7518d98a49f81cd831f4de56efb195cf37",
+      "bytes": 2258598,
+      "obtain": "python -m src.taqasim_preprocessing",
+      "licence": "derived",
+      "needed_for": [
+        "LSTM scoring"
+      ]
+    },
+    {
+      "path": "models/lstm_v1/best.pt",
+      "sha256": "15d8a767215602a6272fec1e2b8ae09b7ddc43669b7d19d9a9cb4d7329f89163",
+      "bytes": 709091,
+      "obtain": "private team ZIP (src.team_transfer) or Notebook 06 retraining (~35 min CPU)",
+      "licence": "derived checkpoint; private",
+      "needed_for": [
+        "website default",
+        "final evaluation",
+        "studies"
+      ]
+    },
+    {
+      "path": "models/lstm_v2/lstm_v2_long/best.pt",
+      "sha256": "abd34f4d15455cde6f8e6c5fdf3c5ebce55e3b0aa8f417f466f7cd2ad19eb7f8",
+      "bytes": 708899,
+      "obtain": "private team ZIP or python -m src.lstm_v2_training lstm_v2_long",
+      "licence": "derived checkpoint; private",
+      "needed_for": [
+        "website",
+        "final evaluation"
+      ]
+    },
+    {
+      "path": "models/ngram_v1/rast_order4.json.gz",
+      "sha256": "28dc672050ea7247caf07fd06ccbad14de4878c583571518ef073dedd0153b62",
+      "bytes": 211159,
+      "obtain": "private team ZIP or Notebook 05 (seconds)",
+      "licence": "derived",
+      "needed_for": [
+        "website",
+        "final evaluation"
+      ]
+    },
+    {
+      "path": "models/ngram_v1/bayati_order4.json.gz",
+      "sha256": "7a13b0a36760dcce0dd2dc1bfe5ec146689119b6685bfbd412b2609151bd78bb",
+      "bytes": 219927,
+      "obtain": "private team ZIP or Notebook 05",
+      "licence": "derived",
+      "needed_for": [
+        "website",
+        "final evaluation"
+      ]
+    },
+    {
+      "path": "models/ngram_v1/metadata.json",
+      "sha256": "8bc9d97cf0489b214bad6c39ca88fbe0107eff6400704932f3b2b3b421252602",
+      "bytes": 4373,
+      "obtain": "private team ZIP or Notebook 05",
+      "licence": "derived",
+      "needed_for": [
+        "website status"
+      ]
+    },
+    {
+      "path": "models/playback_duration_v1/decoder_profile.json",
+      "sha256": "b47021e8804d7e92d326d80ffa4194dd3537ac109a0c71cc8df209b995ef5e3c",
+      "bytes": 4491,
+      "obtain": "private team ZIP",
+      "licence": "derived (training medians)",
+      "needed_for": [
+        "website",
+        "pitch-bend study"
+      ]
+    },
+    {
+      "path": "models/motion_ngram_v1/selection/models/metadata.json",
+      "sha256": "26d5a3bd01714e86968f8a2aa06daaa4aebe10e5a99a548d04648ce76961d018",
+      "bytes": 332,
+      "obtain": "python -m src.motion_study select (about 2 min CPU)",
+      "licence": "derived",
+      "needed_for": [
+        "website (pitch x interval n-gram)",
+        "final evaluation"
+      ]
+    },
+    {
+      "path": "models/motion_ngram_v1/selection/models/pitch_space.json.gz",
+      "sha256": "196a295d210c952df110065ac2413356ba57509de9a79c67f15d235240825fe8",
+      "bytes": 3657,
+      "obtain": "python -m src.motion_study select",
+      "licence": "derived",
+      "needed_for": [
+        "website",
+        "final evaluation"
+      ]
+    },
+    {
+      "path": "models/motion_ngram_v1/selection/models/interval_space.json.gz",
+      "sha256": "c6701a6cdd206bb5120a6b3637f73e84185234c5b26876c8ae3fa24a397a92ea",
+      "bytes": 3764,
+      "obtain": "python -m src.motion_study select",
+      "licence": "derived",
+      "needed_for": [
+        "website",
+        "final evaluation"
+      ]
+    },
+    {
+      "path": "models/pitchbend_v1/expression_profile.json",
+      "sha256": "47904c6cdfbf2c9264f1548db7ebe8b85b1b93905ba22c1b64dbb69e2603202e",
+      "bytes": 2314,
+      "obtain": "python -m src.pitchbend_study (needs the raw ZIP)",
+      "licence": "derived (training statistics)",
+      "needed_for": [
+        "website vibrato toggle"
+      ]
+    },
+    {
+      "path": "models/v3/v3_main/best.pt",
+      "sha256": "d002aa8e0a94493a42903c53f432eaeefa63f5f6a39c42b11279db3974577b17",
+      "bytes": 3957571,
+      "obtain": "private team ZIP (Colab-trained)",
+      "licence": "derived checkpoint; private",
+      "needed_for": [
+        "website (experimental v3)"
+      ]
+    },
+    {
+      "path": "data/processed/taqasim_v3/v3_vocabulary.json",
+      "sha256": "25337377dd5b897d02b4b3ad25429917b90236332a14be0ab98f16351e0594a3",
+      "bytes": 3493,
+      "obtain": "python -m src.v3.build",
+      "licence": "derived",
+      "needed_for": [
+        "website (experimental v3)"
+      ]
+    }
+  ]
+}
