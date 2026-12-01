@@ -10,7 +10,7 @@
 | 2:45 | Baseline | Kneser–Ney n-gram, N = 4 = 3 events of context, chosen by the one-SE rule (orders 4–6 within 0.003 bits). |
 | 3:30 | Professor's question 1: direction n-grams | Direction alone: worse pitch prediction (+0.15 nats/note). Intervals: better prediction but the melody leaves the maqam (27% rare notes). Pitch × interval: best n-gram, beats LSTM v1 at *predicting* pitch (1.83 vs 1.94 bits/note), yet LSTM v1 still *generates* closer to humans (0.16 vs 0.35). |
 | 5:00 | Model and sampling | LSTM v1 (175k parameters, 64-event memory); temperature 1.0–1.1 keeps jumps within human variation; low temperature loops (9.6 vs 2.9). |
-| 5:45 | Constraint: scarce data | Learning curves: pitch × interval on 25% of the data beats the original n-gram on 100%; rare notes suffer most (see data-efficiency figure). |
+| 5:45 | Constraint: scarce data | Learning curves: pitch × interval on 25% of the data matches the original n-gram on 100% (2.12 vs 2.14 pitch bits/note); rare notes suffer most (see data-efficiency figure). |
 | 6:45 | Professor's question 2: pitch bends | Source bends exist in 23/159 files (one group, mostly violin) and are vibrato, not microtones (99.6% of half-flat notes start at 0 ¢). Data-derived vibrato layer, off by default, separate from tuning. |
 | 7:30 | Demo | (§3) |
 | 9:00 | Responsible ML + limits | Copies less than human continuations do; wrong maqam label undetectable (audit); no listener ratings yet; licence unresolved. |
@@ -37,7 +37,7 @@ pipeline). Agree on the split before Friday.
   the second factor counted from training transitions and smoothed toward the maqam's interval-size distribution (β = 4); SAME repeats
   the pitch; impossible moves are removed and the rest renormalised.
 - **Why might relative representations generalise better?** The same motif at different pitches becomes one pattern, so fewer examples
-  are needed — confirmed for prediction (25% data beats 100%), but without an absolute anchor generation drifts out of the maqam.
+  are needed — confirmed for prediction (interval sharing on 25% of the data ≈ pitch n-gram on 100%), but without an absolute anchor generation drifts out of the maqam.
 - **Why did scheduled sampling fail?** It improved teacher-forced pitch prediction slightly (−0.022 bits/note) but Bayati colour still
   faded in free generation; two seeds and a matched control; one Rast non-regression check failed → pre-registered verdict "not supported".
 - **Better perplexity ≠ better music?** Perplexity is measured one step ahead from real music; generation runs on the model's own
@@ -52,8 +52,8 @@ pipeline). Agree on the split before Friday.
   vs human 7.7%) and Bayati colour (6% vs 13.8% — a known failure). Ratings by an expert are still missing.
 - **Evidence of usefulness?** Honest answer: only symbolic proxies so far; listening packages are ready but no ratings returned; this is
   our main open item.
-- **How does limited data affect performance?** See the learning curves: n-gram pitch prediction worsens by 0.39 bits/note from 100% to
-  25% of the data; rare notes worst; interval sharing halves the damage.
+- **How does limited data affect performance?** See the learning curves: n-gram pitch prediction worsens by 0.51 bits/note from 100% to
+  25% of the data (2.14 → 2.65); rare notes worst (4.2 → 5.6 bits); interval sharing cuts the loss to 0.23–0.29 bits.
 - **When should someone not use it?** Maqams other than Rast/Bayati, polyphonic input, as a reference for intonation or authentic
   practice, continuations much longer than 32 events without editing, or when the maqam label is uncertain.
 - **What would change our conclusion?** Listener ratings preferring the n-gram or v3 over v1; a test-set result reversing the validation

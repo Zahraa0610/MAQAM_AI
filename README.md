@@ -26,7 +26,7 @@ a difficult case, the strongest finding and how to verify it). Grading evidence:
 |---|---|
 | LSTM v1 continuations are much closer to human continuations than the n-gram baseline: distance 0.162 vs 0.478, paired difference −0.316 [−0.383, −0.234] | [FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md) |
 | N = 4 (3 events of context) re-derived with the one-SE rule; direction-only n-grams predict pitch worse, interval n-grams better; a pitch × interval product beats LSTM v1 on pitch prediction but not in free generation | [DIRECTION_NGRAM_STUDY.md](docs/DIRECTION_NGRAM_STUDY.md) |
-| Scarce data: the pitch × interval n-gram on 25% of the data beats the original n-gram on 100% | [DATA_EFFICIENCY_STUDY.md](docs/DATA_EFFICIENCY_STUDY.md) |
+| Scarce data: the pitch × interval n-gram trained on 25% of the data matches the original n-gram trained on 100% (2.12 ± 0.04 vs 2.14 pitch bits/note) and beats it from 50% on | [DATA_EFFICIENCY_STUDY.md](docs/DATA_EFFICIENCY_STUDY.md) |
 | Source pitch bends are vibrato/glide ornaments in 23 of 159 files, not microtones; data-derived vibrato layer | [EXPRESSIVE_PITCH_BEND_STUDY.md](docs/EXPRESSIVE_PITCH_BEND_STUDY.md) |
 | Temperature 1.0–1.1 keeps note-to-note jumps within human variation | [figures/temperature_study/REPORT.md](docs/figures/temperature_study/REPORT.md) |
 | No split leakage; models copy less than human continuations do; a wrong maqam label is not detectable (residual risk) | [RESPONSIBLE_ML.md](docs/RESPONSIBLE_ML.md) |

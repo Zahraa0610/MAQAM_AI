@@ -101,8 +101,8 @@ conservative: full points only where the specific check has been verified. The i
 ## 8. Approved constraint (limited maqam-labelled data) — provisional 5
 
 - **Evidence:** nested, leakage-group-aware subsets (25/50/75/100%), n-grams × 5 draws and LSTM × 2 runs, validation fixed
-  ([DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md)). Pitch n-gram degrades most (2.53 → 2.14 pitch bits/note from 25% to 100%);
-  pitch × interval on 25% (2.07) beats the pitch n-gram on 100%; rare-note prediction is where scarcity hurts most. Operating limits
+  ([DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md)). Pitch n-gram degrades most (2.65 ± 0.08 → 2.14 pitch bits/note from 25% to 100%);
+  pitch × interval on 25% (2.12 ± 0.04) matches the pitch n-gram on 100%; rare-note prediction is where scarcity hurts most. Operating limits
   stated in the study. *(LSTM curve: see the study; filled from the completed runs.)*
 
 ## 9. Responsible ML — provisional 5

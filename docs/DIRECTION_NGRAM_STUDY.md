@@ -126,8 +126,9 @@ performance.*
 ## 5. Limited data (approved constraint)
 
 Interval information is the most data-efficient (full curves in [DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md)): pitch × interval
-trained on **25%** of the training performances (2.07 pitch bits/note) beats the original pitch n-gram trained on **100%** (2.14);
-on rare notes the interval model is 1.5–2.3 bits better than the pitch model at every data size.
+trained on **25%** of the training performances (2.12 ± 0.04 pitch bits/note over 5 subset draws) matches the original pitch n-gram trained
+on **100%** (2.14) and is clearly better from 50% on (1.98); on rare notes the interval model is 1.6–2.8 bits better than the pitch model at
+every data size.
 
 ## 6. Decision
 
