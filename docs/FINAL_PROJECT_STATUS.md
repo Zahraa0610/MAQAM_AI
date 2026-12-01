@@ -1,7 +1,6 @@
 # Final project status (2026-12-01)
 
-Branch `aya/final-submission` (not merged or pushed yet). Everything below was run on validation data; the frozen test set has not
-been used. Details: [master report](MAQAM_AI_MASTER_REPORT.md).
+Merged into `main` (PR #5). Everything below was run on validation data, except the single confirmatory test evaluation (§2). Details: [master report](MAQAM_AI_MASTER_REPORT.md).
 
 ## 1. Implemented in this round
 
@@ -27,6 +26,7 @@ Oud sound was out of scope and not touched.
 - **N = 4** re-derived (paired one-SE rule); direction-only n-grams predict pitch worse (+0.152 nats/note), interval n-grams better but
   drift out of the maqam in generation (27% rare pitch classes); the pitch × interval product predicts pitch better than LSTM v1
   (−0.076 nats/note) but generates further from human continuations (0.349 vs 0.162).
+- **Test set (run once after approval):** LSTM v1 − n-gram −0.260 [−0.340, −0.161]; same model ranking as validation ([FINAL_EVALUATION.md §5](FINAL_EVALUATION.md)).
 - **LSTM v1 stays the default:** closest to human continuations, −0.316 [−0.383, −0.234] vs the n-gram baseline; LSTM v2 no better
   (−0.001 [−0.031, +0.041]).
 - **Scarce data:** see [DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md).
@@ -63,9 +63,9 @@ final evaluation; the data-efficiency LSTM runs all reached the 16-epoch cap (sa
 
 ## 5. Remaining actions for the team (external)
 
-- [ ] Review and merge `aya/final-submission` through a pull request (team rule); push only with both members' agreement.
-- [ ] Read `configs/final_evaluation/manifest_v1.json`; if you agree, both add your names to `approved_by`, commit, run the test
-      evaluation **once** ([FINAL_EVALUATION.md §4](FINAL_EVALUATION.md)) and report the result unchanged.
+- [x] Review and merge `aya/final-submission` (PR #5).
+- [x] Manifest approved by both; test evaluation run once and reported ([FINAL_EVALUATION.md §5](FINAL_EVALUATION.md)).
+- [ ] Merge `aya/approve-final-evaluation` (manifest approval + test results).
 - [ ] Send `dist/MAQAM_AI_listening_test_round2.zip` and `dist/MAQAM_AI_expression_listening/` to ≥ 3 listeners incl. an Arabic-music
       expert; analyse with `src.v3.listening_analysis` (and a Friedman/Wilcoxon test for the expression ratings).
 - [ ] Interview or observe one composer/student with the guide in [GRADING_RUBRIC_AUDIT.md §1](GRADING_RUBRIC_AUDIT.md).

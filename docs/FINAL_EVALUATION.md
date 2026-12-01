@@ -1,7 +1,7 @@
 # Final evaluation protocol and results
 
-**Status (2026-12-01): pipeline complete and verified on validation. The confirmatory TEST run has NOT been executed — it waits for
-both team members to approve the frozen manifest.** No musician ratings were returned, so the documented fallback applies: LSTM v1
+**Status (2026-12-01): manifest approved by Aya Al Daouk and Zahraa Jouny; the confirmatory TEST run was executed once (§5) and its
+results are reported unchanged. No setting was changed after it.** No musician ratings were returned, so the documented fallback applies: LSTM v1
 stays the default model.
 
 **Code:** [src/final_evaluation.py](../src/final_evaluation.py), guard tests in [tests/test_final_evaluation.py](../tests/test_final_evaluation.py).
@@ -56,6 +56,28 @@ A first dry run exposed a bug (LSTM logits were treated as log-probabilities); i
 3. `python -m src.final_evaluation --split test --confirm <that hash>` → `models/final_evaluation_v1/test/`.
 4. Report the result whatever it is; do not change settings afterwards. A later independent re-run may only reproduce this comparison.
 
-## 5. Results on the test split
+## 5. Results on the test split (run once, 2026-12-01)
 
-*Not yet run (blocked on team approval).*
+`python -m src.final_evaluation --split test --confirm a1e451450a62f8dc952009064c44b9b5938f5cdc3298993325cf808e4081a6ae`
+→ `models/final_evaluation_v1/test/` (private). 100 tasks from 20 test performances, seeds 42/43/44, 32 events. Git 222fbee; checkpoint
+SHA-256 identical to the validation runs (the frozen models were evaluated).
+
+| Model | bits/event | pitch bits/note | pitch top-1 | distance to human (95% CI) | jump TVD | rare PC | Bayati colour |
+|---|---|---|---|---|---|---|---|
+| LSTM v1 (default) | 4.146 | 2.006 | 53.3% | **0.146 [0.105, 0.287]** | 0.094 | 4.0% | 5.2% |
+| LSTM v2 | 4.086 | 1.942 | 55.0% | 0.149 [0.101, 0.293] | 0.087 | 4.5% | 5.6% |
+| pitch × interval n-gram | 4.186 | 1.955 | 56.7% | 0.301 [0.238, 0.425] | 0.089 | 7.7% | 9.1% |
+| pitch n-gram (baseline) | 4.712 | 2.245 | 51.8% | 0.406 [0.353, 0.524] | 0.067 | 4.8% | 6.4% |
+| human | – | – | – | 0 | 0 | 4.9% | 6.2% |
+
+**Pre-specified comparisons (paired performance bootstrap, 95% CI):**
+- **Primary — LSTM v1 − pitch n-gram: −0.260 [−0.340, −0.161] → LSTM v1 closer to human (CI below 0: supported).**
+- LSTM v1 − pitch × interval: −0.155 [−0.219, −0.059] → LSTM v1 closer to human.
+- LSTM v2 − LSTM v1: +0.003 [−0.038, +0.041] → inconclusive (no reason to change the default).
+
+**Reading:** the validation conclusions replicate on unseen performances: the ranking of all four models is the same, and the
+"better prediction ≠ better generation" pattern holds (pitch × interval predicts pitch better than LSTM v1, 1.955 vs 2.006 bits/note,
+but generates further from human continuations). Test performances are slightly harder to predict (LSTM v1 pitch 2.006 vs 1.942 on
+validation). The human test continuations contain less Bayati colour (6.2%) than the validation ones (13.8%), so on this split the
+LSTMs' colour share is close to human; the colour-fading finding rests on the validation and v3 analyses. These are symbolic proxies,
+not listening results.

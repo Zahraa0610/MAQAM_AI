@@ -85,7 +85,8 @@ conservative: full points only where the specific check has been verified. The i
   0.162 vs 0.478, difference −0.316 [−0.383, −0.234]; Bayati colour 6.0% vs human 13.8%; copying below human level.
 - **Distinctions:** predictive performance (bits/note), musical-quality proxies (distance, colour, copying) and **actual usefulness to
   users (not measured)** are reported separately.
-- **Missing for 5:** the confirmatory test run (pipeline ready, blocked on team approval) and listener ratings (packages ready).
+- **Confirmatory test run (once, after approval):** LSTM v1 − n-gram −0.260 [−0.340, −0.161] on 100 test tasks; same ranking as validation.
+- **Missing for 5:** an observed user-level acceptance condition and listener ratings (packages ready).
 
 ## 7. Failure analysis — provisional 5
 
