@@ -78,7 +78,7 @@ export function WovenArtwork() {
   </div>
 }
 
-export function Icon({ name, size = 20 }: { name: 'upload' | 'play' | 'download' | 'close' | 'music' | 'check' | 'sound'; size?: number }) {
+export function Icon({ name, size = 20 }: { name: 'upload' | 'play' | 'pause' | 'download' | 'close' | 'music' | 'check' | 'sound'; size?: number }) {
   const paths = {
     upload: <><path d="M12 16V3m-5 5 5-5 5 5" /><path d="M4 15v6h16v-6" /></>,
     play: <path d="m8 4 12 8-12 8Z" />,
@@ -86,6 +86,7 @@ export function Icon({ name, size = 20 }: { name: 'upload' | 'play' | 'download'
     close: <path d="m6 6 12 12M6 18 18 6" />,
     music: <><path d="M9 17V5l11-2v12M9 8l11-2" /><ellipse cx="6" cy="18" rx="3" ry="2" /><ellipse cx="17" cy="16" rx="3" ry="2" /></>,
     check: <path d="m5 12 4 4L19 6" />,
+    pause: <path d="M8 5v14M16 5v14" />,
     sound: <><path d="M11 4 5 9H2v6h3l6 5ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /></>,
   }
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
@@ -97,7 +98,7 @@ export interface RollContinuation { notes: PreviewNote[]; start: number; duratio
 
 const centsText = (cents?: number) => (cents ? ` ${cents < 0 ? '−' : '+'}${Math.abs(cents)} cents (experimental tuning)` : '')
 
-export function PianoRoll({ melody, continuation = null, tuned = false }: { melody: MelodyPreview | null; continuation?: RollContinuation | null; tuned?: boolean }) {
+export function PianoRoll({ melody, continuation = null, tuned = false, playhead = null, onSeek }: { melody: MelodyPreview | null; continuation?: RollContinuation | null; tuned?: boolean; playhead?: number | null; onSeek?: (seconds: number) => void }) {
   const notes = melody?.notes ?? []
   const added = continuation?.notes ?? []
   const low = Math.min(60, ...notes.map(n => n.midi), ...added.map(n => n.midi)) - 2
@@ -118,7 +119,12 @@ export function PianoRoll({ melody, continuation = null, tuned = false }: { melo
   const rowHeight = 222 / rows
   return <div className={`piano-roll ${melody ? 'has-melody' : ''}`}>
     <div className="roll-scroll" ref={scroller} tabIndex={0} role="region" aria-label="Piano roll, scroll horizontally on small screens">
-      <svg viewBox="0 0 960 280" role="img" aria-label={melody ? `Original melody: ${notes.length} notes over ${melody.duration.toFixed(1)} seconds. ${continuation ? `Continuation: ${added.length} generated notes over ${continuation.duration.toFixed(1)} seconds.` : 'No generated notes.'}` : 'Empty piano roll. Select a MIDI file to preview its notes.'}>
+      <svg viewBox="0 0 960 280" role="img" className={onSeek ? 'seekable' : undefined}
+        onClick={onSeek ? event => {
+          const box = event.currentTarget.getBoundingClientRect()
+          const x = (event.clientX - box.left) / box.width * 960
+          if (x >= 52 && x <= 916) onSeek((x - 52) / 864 * total)
+        } : undefined} aria-label={melody ? `Original melody: ${notes.length} notes over ${melody.duration.toFixed(1)} seconds. ${continuation ? `Continuation: ${added.length} generated notes over ${continuation.duration.toFixed(1)} seconds.` : 'No generated notes.'}` : 'Empty piano roll. Select a MIDI file to preview its notes.'}>
         <rect x="52" y="32" width="864" height="222" fill="var(--paper)" />
         {Array.from({ length: rows }, (_, i) => {
           const pitch = high - i
@@ -153,6 +159,10 @@ export function PianoRoll({ melody, continuation = null, tuned = false }: { melo
               width={width} height={height} fill={fill} stroke={adjusted ? 'var(--redwood)' : undefined} strokeWidth={adjusted ? 1.2 : undefined}><title>{title}</title></rect>
           </g>
         })}
+        {playhead !== null && playhead !== undefined && <g className="playhead" pointerEvents="none">
+          <path d={`M${52 + Math.min(playhead, total) / total * 864} 28V258`} stroke="var(--ink, #2b2118)" strokeWidth="1.6" />
+          <circle cx={52 + Math.min(playhead, total) / total * 864} cy="28" r="3.5" fill="var(--ink, #2b2118)" />
+        </g>}
       </svg>
     </div>
     {!melody && <div className="roll-empty"><Icon name="music" size={27} /><p>Your melody begins here.</p><span>Select a MIDI file to see the notes.</span></div>}
