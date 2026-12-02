@@ -166,7 +166,8 @@ class RealInferenceTests(unittest.TestCase):
         return self.client.post('/api/continuations', json={'midi_base64': encoded(data), 'maqam': 'Rast', **settings})
 
     def test_real_continuation_returns_notes_tokens_and_playable_midi(self):
-        response = self.post(midi_bytes(RAST_PHRASE), length=16, candidates=2, seed=7)
+        # v1 tokens (hidden fallback model); the v3 default is checked in test_default_v3_tokens_and_midi.
+        response = self.post(midi_bytes(RAST_PHRASE), model='lstm', length=16, candidates=2, seed=7)
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(len(body['candidates']), 2)
@@ -182,6 +183,18 @@ class RealInferenceTests(unittest.TestCase):
                              len(candidate['notes']) + len(body['prompt']['notes']))
         self.assertTrue(any('12-tone' in w for w in body['warnings']))
         self.assertEqual(body['prompt']['facts']['kept_notes'], len(RAST_PHRASE))
+
+    def test_default_v3_tokens_and_midi(self):
+        response = self.post(midi_bytes(RAST_PHRASE), length=16, candidates=2, seed=7)
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body['model'], 'v3_stretch_moderate_s42')
+        for candidate in body['candidates']:
+            events = [t for t in candidate['tokens'] if t.startswith(('D:', 'R:', 'B:'))]
+            self.assertEqual(len(events), 16)
+            self.assertEqual(sum(t.startswith('P:') for t in candidate['tokens']), sum(t.startswith('D:') for t in events))
+            midi = mido.MidiFile(file=io.BytesIO(base64.b64decode(candidate['midi_base64'])))
+            self.assertEqual(sum(m.type == 'note_on' and m.velocity > 0 for m in midi), len(candidate['notes']))
 
     def test_same_seed_is_deterministic_and_different_seeds_vary(self):
         a = self.post(midi_bytes(RAST_PHRASE), length=24, seed=3).json()['candidates'][0]['tokens']
@@ -403,8 +416,31 @@ class RealInferenceTests(unittest.TestCase):
 
     def test_options_describe_models_and_presets(self):
         options = self.client.get('/api/studio/options').json()
-        self.assertIn('lstm', [m['id'] for m in options['models']])
+        visible = [m['id'] for m in options['models']]
+        self.assertEqual(visible, ['v3_stretch_moderate_s42', 'ngram_pitch_interval'])   # final demonstration menu
+        self.assertEqual(options['default_model'], 'v3_stretch_moderate_s42')
+        self.assertTrue(all(m.get('description') for m in options['models']))
         self.assertIn(options['default_preset'], options['presets'])
+        status_ids = [m['id'] for m in self.client.get('/api/studio/status').json()['models']]
+        self.assertEqual(status_ids, visible)
+
+    def test_hidden_v1_fallback_is_still_served(self):
+        response = self.post(midi_bytes(RAST_PHRASE), model='lstm', length=8)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()['model'], 'lstm')
+
+    def test_default_v3_generates_for_both_maqams(self):
+        for maqam in ('Rast', 'Bayati'):
+            body = {'midi_base64': encoded(midi_bytes(RAST_PHRASE)), 'maqam': maqam, 'length': 32, 'candidates': 3, 'seed': 9}
+            r = self.client.post('/api/continuations', json=body)
+            self.assertEqual(r.status_code, 200, r.text)
+            data = r.json()
+            self.assertEqual(data['model'], 'v3_stretch_moderate_s42')
+            self.assertEqual(len(data['candidates']), 3)
+            for c in data['candidates']:
+                notes = sorted(c['notes'], key=lambda n: n['onset'])
+                self.assertTrue(all(n['offset'] > n['onset'] for n in notes))
+                self.assertTrue(all(b['onset'] >= a['offset'] - 1e-9 for a, b in zip(notes, notes[1:])))
 
 
 if __name__ == '__main__':

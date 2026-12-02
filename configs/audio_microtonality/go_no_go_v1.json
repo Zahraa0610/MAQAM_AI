@@ -1,0 +1,21 @@
+{
+  "version": "go_no_go_v1",
+  "written": "2026-12-02",
+  "written_before": "any degree-position (half-flat) measurement or validation result of the audio study was computed. Already known when written: (1) the Taqasim MIDI dataset ships no audio; (2) the only author audio is one perception stimulus (FullStimulus.mp3 + MIDI) whose audio aligns to its MIDI; (3) histogram-only tonic estimation reaches at most 63% within 25 cents on annotated Cairo tonics.",
+  "gates": {
+    "G1_audio_source": "Original acoustic recordings (not audio rendered from 12-TET MIDI, not a sampler playing 12-TET keys). Evidence: per-pitch-class stable cents must not all sit within +-10 cents of one global reference, and within-pitch-class spread across repetitions must exceed 3 cents (a sampler replays identical tuning).",
+    "G2_tracking_coverage": "For note-level work: >= 60% of aligned notes longer than 0.15 s yield a stable pitch (>= 3 frames with confidence >= 0.5 after 20% trimming). For degree-level work: >= 30 s of voiced frames per recording.",
+    "G3_alignment": "Audio/MIDI pitch-class agreement after alignment >= 75% and >= 3x chance (random circular shift).",
+    "G4_tonic_reference": "Tonic source within +-25 cents of a human annotation for >= 85% of annotated recordings; otherwise that source is excluded from primary analysis.",
+    "G5_measurement_reliability": "Half-flat degree peak not on the search-window edge and carrying >= 2% of the recording's histogram mass; >= 70% of recordings pass for that maqam/degree.",
+    "G6_sample_size": "Primary statistics need >= 8 independent performance groups per maqam (Suite tracks merged into one group) and >= 4 distinct artists per maqam.",
+    "G7_meaningful_microtonality": "Group-level bootstrap 95% CI of the half-flat offset excludes 0 cents AND its magnitude exceeds 15 cents; control degrees (II/IV/V for Rast, III/IV/V for Bayati) must have |median| <= 15 cents, otherwise the reference is suspect.",
+    "G8_neural_training": "Training a learned tuning model on Taqasim symbolic notes (options D and E) requires G1-G3 on recordings that ARE Taqasim train/validation performances, with >= 20 matched performances spanning both groups (Rami, Johnny) and >= 3 instruments. A cross-corpus context model may be fitted only on recordings that pass G1, G4, G5, G6, and is reported as a different-corpus result."
+  },
+  "decisions": {
+    "if G8 fails": "Do not train options D/E for Taqasim. Do not fabricate labels from the rule layer. Document the blocker and the request to the author.",
+    "statistical baseline C": "Allowed on any corpus passing G1, G4, G5, G6; evaluated with leave-one-artist-out (performance-group) cross-validation against A (0 cents) and B (rule offsets); C is recommended over B only if its MAE is lower and the paired bootstrap CI of (MAE_C - MAE_B) lies below 0.",
+    "simplicity": "If two methods are not separated by the paired CI, recommend the simpler one (A < B < C < D < E in complexity)."
+  },
+  "bootstrap": {"unit": "performance group", "draws": 2000, "seed": 42, "level": 0.95}
+}

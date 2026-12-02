@@ -26,7 +26,7 @@ export interface StudioStatus {
 }
 
 export interface StudioOptions {
-  models: { id: string; label: string; kind: 'lstm' | 'lstm_v3' | 'ngram' }[]
+  models: { id: string; label: string; kind: 'lstm' | 'lstm_v3' | 'ngram' | 'motion_product'; description?: string; rhythm_match_default?: boolean }[]
   default_model: string
   presets: Record<string, { temperature: number; top_p: number; repetition_penalty: number; register_margin: number | null }>
   default_preset: string

@@ -412,8 +412,12 @@ class ContinuationService:
         prompt_ids = converted['token_ids'][-64:]
         prompt_tokens = converted['tokens'][-64:]
         warnings = list(converted['warnings'])
-        warnings.append('Durations come from 8 duration classes decoded with training medians; expressive timing, '
-                        'dynamics and exact long-note lengths are not reproduced. Velocity is fixed at 80.')
+        if self.specs[model_id].kind == 'lstm_v3':
+            warnings.append('Note lengths come from 16 learned duration classes (with legato/detached articulation) decoded '
+                            'with training medians; dynamics are not reproduced. Velocity is fixed at 80.')
+        else:
+            warnings.append('Durations come from 8 duration classes decoded with training medians; expressive timing, '
+                            'dynamics and exact long-note lengths are not reproduced. Velocity is fixed at 80.')
         _, tuning_warnings = tuning.apply(converted['notes'], maqam, converted['tonic_midi'])
         warnings += tuning_warnings
         prompt_end = max(n['offset'] for n in converted['notes'])
