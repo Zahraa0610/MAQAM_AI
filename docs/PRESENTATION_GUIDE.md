@@ -13,7 +13,7 @@
 | 5:45 | Constraint: scarce data | Learning curves: pitch × interval on 25% of the data matches the original n-gram on 100% (2.12 vs 2.14 pitch bits/note); rare notes suffer most (see data-efficiency figure). |
 | 6:45 | Professor's question 2: pitch bends | Source bends exist in 23/159 files (one group, mostly violin) and are vibrato, not microtones (99.6% of half-flat notes start at 0 ¢). Data-derived vibrato layer, off by default, separate from tuning. |
 | 7:30 | Demo | (§3) |
-| 9:00 | Responsible ML + limits | Copies less than human continuations do; wrong maqam label undetectable (audit); Prof. Bakarji confirmed the output, bigger data would help (matches our learning curves); no blinded ratings yet; licence unresolved. |
+| 9:00 | Responsible ML + limits | Copies less than human continuations do; wrong maqam label undetectable (audit); Prof. Bakarji confirmed the output, bigger data would help (matches our learning curves); no blinded ratings yet; dataset use recommended and approved by its author (Dr. Al-Ghawanmeh), data and checkpoints kept private. |
 | 9:40 | Recommendation | Idea generator for Rast/Bayati sketches, 16–32 events, LSTM v1, T = 1; edit and judge by ear; not a reference for intonation. |
 
 Each team member: explain your own contribution, defend **one technical choice with evidence**, and say **what would change your

@@ -13,6 +13,20 @@
   1 December 2026, after this review.)
 - **Further remarks:** none recorded beyond the dataset-size comment.
 
+## Dr. Fadi Al-Ghawanmeh (author of the Taqāsīm and AMICOR datasets), email to Zahraa Jouny, 28 October 2026
+
+Recorded on 2 December 2026 from the email itself.
+- **Dataset choice:** AMICOR was built for automated *tarjama* of mawwāl (an instrumental recapitulation of a vocal phrase); its oud
+  phrases "will not necessarily lead anywhere from a structural perspective". The Taqāsīm dataset (MIDI, eight maqāmāt, instrumental
+  improvisations performed on different instruments imitated on a keyboard) is "more suitable for your generation task".
+  **This is why the project moved from AMICOR to Taqāsīm, and it is the author's approval of our use of the dataset.**
+- **Microtones:** implicit in the maqām organisation; AMICOR has no accidentals and the Taqāsīm MIDI has no microtonal pitch bends
+  (consistent with [MICROTONAL_SOLUTION_STUDY.md](MICROTONAL_SOLUTION_STUDY.md)).
+- **Evaluation advice:** a simple n-gram comparison may not be the best evaluation; BLEU and music-informed statistical distributions
+  are a good start, plus subjective evaluation (examples in his dissertation; Lerch et al., 2025, on evaluating generative music AI).
+  Our evaluation follows the second and third points (distribution statistics against human continuations, listening tests).
+- **Request:** share our results with him, and pass his greetings to our instructors.
+
 ## How this evidence is used
 
 - It is an **informal, unblinded expert review by the course instructor**, not the pre-registered blind listening study

@@ -100,8 +100,8 @@ npm --prefix app/frontend run dev                                               
 - **Never read the test set** until the model and decoding settings are frozen (master report
   §H). Never regenerate `configs/taqasim_v1/`.
 - **Never overwrite a checkpoint.** `src.v3.import_runs` refuses to.
-- **Never commit `models/`, `data/` or `dist/`.** The dataset has no explicit licence, and the
-  checkpoints are derived from it.
+- **Never commit `models/`, `data/` or `dist/`.** The author approved our use of the dataset, but it
+  has no explicit licence and redistribution was not discussed; the checkpoints are derived from it.
 - **Keep listening tests blind.** Only `dist/MAQAM_AI_listening_test*.zip` goes to listeners;
   answer keys stay private.
 - **Defaults stay as they are** until listening ratings and team agreement support a change:

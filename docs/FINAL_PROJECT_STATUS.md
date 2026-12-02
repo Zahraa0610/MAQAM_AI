@@ -73,7 +73,7 @@ final evaluation; the data-efficiency LSTM runs all reached the 16-epoch cap (sa
 - [ ] Send `dist/MAQAM_AI_listening_test_round2.zip` and `dist/MAQAM_AI_expression_listening/` to ≥ 3 listeners incl. an Arabic-music
       expert; analyse with `src.v3.listening_analysis` (and a Friedman/Wilcoxon test for the expression ratings).
 - [ ] Interview or observe one composer/student with the guide in [GRADING_RUBRIC_AUDIT.md §1](GRADING_RUBRIC_AUDIT.md).
-- [ ] Send the dataset-permission request ([RESPONSIBLE_ML.md §B](RESPONSIBLE_ML.md)); arrange private checkpoint access for the instructor.
+- [x] Dataset use approved: the author recommended the Taqāsīm dataset for this project (email, 28 Oct 2026; [RESPONSIBLE_ML.md §B](RESPONSIBLE_ML.md)). Still to do: arrange private checkpoint access for the instructor.
 - [ ] Rebuild the two new artifacts on Zahraa's machine (`src.motion_study select`, `src.pitchbend_study`) or add them to the team ZIP.
 - [ ] Split presentation parts, record the backup demo video, rehearse twice ([PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md)).
 - [ ] Submit the GitHub URL by midnight on 4 December.

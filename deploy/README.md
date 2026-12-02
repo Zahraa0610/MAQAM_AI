@@ -43,5 +43,6 @@ python -m src.deploy_bundle        # -> dist/maqam_deploy_artifacts.zip (~12 MB)
 - **Updating the models:** rebuild the bundle, upload it again to the private repository (same file name), update `ARTIFACTS_SHA256`,
   then **Manual Deploy → Restart** on Render. Code changes on `main` redeploy automatically.
 - **If the token expires,** generation stops with "Generation unavailable" (the site still loads); create a new token and update the variable.
-- **Licence:** the dataset has no explicit licence and permission has not been confirmed yet. The footer labels the site as an academic
-  demo with the dataset credit. Take the service down if the dataset author asks (Render → Settings → Suspend).
+- **Licence:** the dataset author approved our use of the data for this project (email, 28 October 2026), but the dataset has no
+  explicit licence and redistribution was not discussed, so models and data stay in the private artifact repository. The footer labels
+  the site as an academic demo with the dataset credit. Take the service down if the dataset author asks (Render → Settings → Suspend).

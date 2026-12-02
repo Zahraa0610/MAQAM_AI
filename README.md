@@ -93,7 +93,8 @@ npm --prefix app/frontend run test:browser                     # both servers ru
 
 - **Taqāsīm MIDI dataset:** F. Al-Ghawanmeh, A. R. Jensenius and K. Smaïli,
   [*How can machine translation help generate Arab melodic improvisation?*](https://aclanthology.org/2023.eamt-1.38/), EAMT 2023.
-  The repository requests citation and gives no explicit licence; academic-use permission has **not yet** been confirmed, so the data
-  and derived checkpoints are not redistributed (request template in [RESPONSIBLE_ML.md](docs/RESPONSIBLE_ML.md)).
+  **Use in this project was recommended by the dataset author**, Dr. Fadi Al-Ghawanmeh (email to Zahraa Jouny, 28 October 2026),
+  who advised using it instead of AMICOR for generation. The repository requests citation and has no explicit licence, and the
+  email does not cover redistribution, so the MIDI files and derived checkpoints are not published (see [RESPONSIBLE_ML.md](docs/RESPONSIBLE_ML.md)).
 - **AMICOR** ([repository](https://github.com/FadiGhawanmeh/AMICOR)): the original dataset of Notebooks 01–02, kept for reproducibility.
 - **Fonts:** SIL OFL 1.1, notices in `app/frontend/public/font-licenses/`. **Guitar samples** for offline listening files: FreePats, CC0.

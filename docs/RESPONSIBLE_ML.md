@@ -5,7 +5,7 @@
 | Topic | Who could be harmed | Strongest evidence | Status |
 |---|---|---|---|
 | A. Cultural representation and authenticity | Arabic-music students and composers who trust the output; the tradition itself (flattened into 12-TET) | Bayati colour fades (13.8% human → 4–6% LSTM); half-flats lost at transcription; violin-only ornament data | measured; partly mitigated (opt-in tuning, labels) |
-| B. Copyright, licensing, memorization | the dataset's performers and curator; users who publish output | no explicit dataset licence; copying audit | memorization low (measured); licence **unresolved** |
+| B. Copyright, licensing, memorization | the dataset's performers and curator; users who publish output | no explicit dataset licence; copying audit | memorization low (measured); use **approved by the dataset author** (28 Oct 2026); redistribution not covered, so data and checkpoints stay private |
 | C. Human control and misleading output (**most consequential, audited**) | users who pick the wrong maqam/tonic or take a continuation as authoritative | wrong-maqam labels are almost never flagged | residual risk; mitigation tested and **rejected** |
 
 ## A. Cultural representation and musical authenticity
@@ -27,9 +27,12 @@
 
 ## B. Copyright, licensing and memorization
 
-- **Licence:** the Taqāsīm repository (FadiGhawanmeh/TaqasimDataset, commit 95877b9) has **no explicit licence**. Public availability
-  is not permission to redistribute. Therefore `data/`, `models/` (derived checkpoints) and `dist/` are git-ignored, and checkpoints are
-  shared only privately inside the team. **No permission has been obtained yet**; a request template is below.
+- **Permission:** the dataset author, Dr. Fadi Al-Ghawanmeh, recommended the Taqāsīm dataset for our generation task, instead of
+  AMICOR, and asked us to share our results (email to Zahraa Jouny, 28 October 2026). **Our use of the data in this project is therefore
+  approved by the author.**
+- **Licence:** the repository (FadiGhawanmeh/TaqasimDataset, commit 95877b9) still has **no explicit licence**, and the email does not
+  address redistribution. Therefore `data/`, `models/` (derived checkpoints) and `dist/` stay git-ignored, and checkpoints are shared
+  only privately with the team and the instructor. We cite the dataset in every report.
 - **Memorization audit** ([src/memorization_audit.py](../src/memorization_audit.py), `models/memorization_audit_v1/`): for every
   validation continuation, the longest run of consecutive pitches that also occurs in a training performance of the same maqam, compared
   with the **human reference continuations** (what ordinary shared vocabulary looks like in this repertoire).
@@ -48,7 +51,7 @@
 - **Data leakage audit** ([src/validity_audit.py](../src/validity_audit.py)): no duplicate files, no leakage group spans splits; held-out
   performances share no longer passages with training (max 28 intervals) than unrelated training performances share with each other (30).
 
-**Permission request template (to the dataset author):**
+**Optional follow-up (only if we want to publish checkpoints or audio; use is already approved).** Original request template:
 > Dear Dr. Al-Ghawanmeh, we are students in EECE 490 (Introduction to Machine Learning) at the American University of Beirut. We use the
 > Taqāsīm MIDI dataset (commit 95877b9, cited as Al-Ghawanmeh, Jensenius and Smaïli, EAMT 2023) to train small melody-continuation
 > models for a course project. The repository has no explicit licence. May we (1) use the data for this non-commercial academic project,

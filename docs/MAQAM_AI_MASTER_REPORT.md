@@ -191,8 +191,11 @@ Browser (React + TypeScript, Vite)                     Python (FastAPI, CPU PyTo
 - **Source:** [FadiGhawanmeh/TaqasimDataset](https://github.com/FadiGhawanmeh/TaqasimDataset),
   pinned to commit `95877b9`; archive SHA-256 `1fbe826a…d989c6`.
 - **Citation:** Al-Ghawanmeh, Jensenius and Smaïli, EAMT 2023.
-- **Licence:** the repository has no explicit licence. Academic-use permission is **still to
-  be confirmed**, so the data and the checkpoints derived from it stay private.
+- **Permission:** the dataset author, Dr. Fadi Al-Ghawanmeh, recommended this dataset for our
+  generation task and asked us to share our results (email to Zahraa Jouny, 28 October 2026), so
+  **use in this project is approved by the author**. The repository has no explicit licence and the
+  email does not cover redistribution, so the MIDI files and derived checkpoints stay private.
+  *(Updated 2026-12-02; earlier versions of this report said permission was still to be confirmed.)*
 - **Why this dataset:** it replaced the original AMICOR text corpus as the primary data, on
   Dr. Fadi Al-Ghawanmeh's advice. AMICOR work (Notebooks 01–02, frozen `maqam_v1`) is
   preserved but no longer used by the models.
@@ -423,7 +426,7 @@ One list, in priority order for the deadline. Status: **Completed**, **In progre
 | 3 | Validate microtonal tuning by ear | **Not started**, A/B set ready | `models/microtonal_prototype/studio_ab/`. Questions for the expert: offsets for Rast E/B and Bayati E; Bayati B; the three tonic-conflict files. |
 | 4 | Final model and decoding selection | **Blocked** on 1 | Apply `src.v3.listening_analysis` rules. Default stays LSTM v1 until ratings plus team approval. |
 | 5 | Final test-set evaluation (once) | **Completed 2026-12-01** (LSTM v1 − n-gram −0.260 [−0.340, −0.161]) | `src/final_evaluation.py` + `configs/final_evaluation/manifest_v1.json`; dry run on validation done ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)). Both members must add their names to `approved_by`, then run once with `--confirm <manifest sha256>`. |
-| 6 | Demo and submission preparation | **In progress** | Demo procedure, Q&A and backup plan in [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md); reviewer guide and rubric audit done; licence permission still to request (template in [RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)). |
+| 6 | Demo and submission preparation | **In progress** | Demo procedure, Q&A and backup plan in [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md); reviewer guide and rubric audit done; dataset use approved by the author (email, 28 Oct 2026; see [RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)). |
 | 7 | Improve musical coherence (drift) | **Completed, negative** | Scheduled-sampling fine-tuning vs a matched teacher-forcing control, two seeds (2026-11-26): pitch prediction improved (−0.022 bits/note) but Bayati colour still fades in free generation; C − B +0.7 pp [−1.2, +2.3] (s42), +1.6 pp (s43); one Rast register non-regression failed. Pre-registered verdict: not supported. Details: [v3_scheduled_sampling.md](v3_scheduled_sampling.md) §11. The data-side fix (`v3_modulation`) also failed. |
 | 8 | Rhythm and ornament improvements | **In progress** | Done: pace matching, v3 duration bins, articulation, tempo conditioning, data-derived vibrato (opt-in). Missing: glides (no consistent pattern in the data), dynamics, phrasing; verified by statistics only. |
 | 9 | Licensed oud instrument | **Blocked** | No legitimate samples found. Path: record ~15–20 single oud notes across the range ourselves, then build a sampled instrument (about half a day). |
@@ -526,7 +529,7 @@ npm --prefix app/frontend run test:browser                                      
   manifest differs.
 
 ### 7. Intentionally excluded from GitHub (`.gitignore`)
-- `data/`: the dataset has no explicit licence.
+- `data/`: the dataset has no explicit licence; the author approved our use, not redistribution.
 - `models/`: checkpoints, studies, listening answer keys and the microtonal prototype outputs
   (`models/microtonal_prototype/`, untracked on 2026-11-24).
 - `dist/`: shareable ZIPs and the team model ZIP.

@@ -90,6 +90,12 @@ the Colab notebook, about 1 minute on a T4). The comparison uses the 120 s excer
   and expression (CC11) controller data recorded alongside the audio, which is typical of a controller performance,
   not a transcription. The dataset's MIDI contains `Kontakt 5` track names. The authors state that their earlier corpus
   used "MIDI keyboard instrumentalists" emulating Arab instruments. **A hypothesis, not a finding.**
+- **Author statement (email to Zahraa Jouny, 28 October 2026, recorded 2026-12-02):** the Taqāsīm dataset consists of
+  improvisations "performed on different instruments (imitated on a keyboard)", microtonal notes are only implicit in the
+  maqām organisation, and the MIDI files contain no microtonal pitch bends. For the **dataset**, this settles the question:
+  the performances were played on keyboards emulating the instruments, so no original acoustic recordings of the 718
+  performances should be expected, and any microtones in a rendering would come from the keyboard's tuning presets. The email
+  does not describe the separate perception stimulus, so the stimulus finding (§3) stays as measured.
 - Coverage stays below gate G2 with every tracker, so this recording could not supply reliable note-level labels even
   if it were a dataset performance.
 
@@ -145,8 +151,8 @@ tonic was rejected as circular.
 > our pitch analysis finds the MP3's E and B notes about 45–60 cents lower than the MIDI indicates, so the half-flats
 > were played but not written into the MIDI. Could you tell us:
 >
-> 1. **How were the 717 taqāsīm recorded?** Acoustic instruments transcribed to MIDI, or MIDI keyboards/controllers playing
->    sampled instruments (we see "Kontakt 5" track names)?
+> 1. *(Answered in his email of 28 Oct 2026: the dataset was performed on keyboards imitating the instruments; drop this
+>    question or only ask which sample libraries were used, e.g. "Kontakt 5".)*
 > 2. **If keyboards or samplers were used:** which scale-tuning presets (cents per pitch class) were active for each
 >    maqam and instrument (oud, qanun, violin, nay, accordion), for the Rami and Johnny sessions? A short table would let
 >    us apply exactly the intended tuning.

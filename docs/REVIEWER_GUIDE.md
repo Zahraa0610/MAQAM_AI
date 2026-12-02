@@ -50,7 +50,8 @@ pitch n-gram selected N = 4 at 4.6985 bits/event, interval N = 4 at 4.3758, dire
 
 ## 5. Access to private artifacts
 
-The dataset has no explicit licence, so processed data and derived checkpoints are **not** on GitHub. Lawful routes:
+The dataset author approved our use of the Taqāsīm dataset for this project (email, 28 October 2026), but the repository has no
+explicit licence and redistribution was not discussed, so processed data and derived checkpoints are **not** on GitHub. Lawful routes:
 - **Raw data:** download it yourself from the public repository (README step 1); preprocessing rebuilds `data/processed` and fails if
   the frozen split manifests differ.
 - **Checkpoints:** the team shares `MAQAM_AI_models_for_Aya.zip` privately with the instructor on request; verify it with
@@ -63,5 +64,5 @@ The dataset has no explicit licence, so processed data and derived checkpoints a
 
 Outputs were reviewed and confirmed informally by Prof. Joseph Bakarji ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)), but no blinded listening study or
 Arabic-music specialist has rated them; 12-tone keys only (half-flats lost at transcription; tuning and vibrato are
-experimental); Bayati colour fades in free generation; Rast and Bayati only; monophonic MIDI; simple synth, not an oud; dataset licence
-unresolved; the final test evaluation awaits team approval ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)).
+experimental); Bayati colour fades in free generation; Rast and Bayati only; monophonic MIDI; simple synth, not an oud; data and
+checkpoints are private (use approved by the author, redistribution not covered); the final test evaluation awaits team approval ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)).
