@@ -410,3 +410,6 @@ input[type="range"] { accent-color: var(--copper); width: 100%; height: 20px; ma
 .transport-time { font-variant-numeric: tabular-nums; font-size: 11px; min-width: 76px; text-align: right; }
 .transport-status { flex-basis: 100%; font-size: 10px; }
 .piano-roll svg.seekable { cursor: pointer; }
+
+.footer-note { flex-basis: 100%; font-size: 11px; opacity: .75; max-width: 760px; line-height: 1.5; }
+.footer-inner { flex-wrap: wrap; }

@@ -24,7 +24,7 @@ function Header({ studio }: { studio: boolean }) {
 }
 
 function Footer() {
-  return <footer className="footer"><div className="page-width footer-inner"><Wordmark /><p>Rooted in tradition. Open to possibility.</p></div><TextileStrip dark /></footer>
+  return <footer className="footer"><div className="page-width footer-inner"><Wordmark /><p>Rooted in tradition. Open to possibility.</p><p className="footer-note">Academic demo · EECE 490, American University of Beirut · Zahraa Jouny &amp; Aya Al Daouk. Models trained on the Taqāsīm MIDI dataset (Al-Ghawanmeh, Jensenius &amp; Smaïli, EAMT 2023). Generated melodies are suggestions, not authoritative examples of a maqam. Uploaded files are processed in memory and not stored.</p></div><TextileStrip dark /></footer>
 }
 
 function Landing() {

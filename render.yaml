@@ -1,0 +1,16 @@
+# Render Blueprint for the hosted studio (New + → Blueprint → this repository).
+services:
+  - type: web
+    name: maqam-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ARTIFACTS_REPO        # owner/name of the PRIVATE repository holding maqam_deploy_artifacts.zip
+        sync: false
+      - key: ARTIFACTS_TOKEN       # fine-grained GitHub token, read-only "Contents" access to that repository only
+        sync: false
+      - key: ARTIFACTS_SHA256      # optional: contents of dist/maqam_deploy_artifacts.zip.sha256
+        sync: false
