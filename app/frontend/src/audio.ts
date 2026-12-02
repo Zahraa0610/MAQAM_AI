@@ -102,3 +102,65 @@ export function bufferToBase64(buffer: ArrayBuffer) {
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
   return btoa(binary)
 }
+
+/** Notes as heard from `offset` seconds on: finished notes dropped, sounding notes trimmed (their vibrato too), times shifted. */
+export function clipFrom(notes: SynthNote[], offset: number): SynthNote[] {
+  if (offset <= 0) return notes
+  return notes.filter(n => n.offset > offset).map(n => {
+    if (n.onset >= offset) return { ...n, onset: n.onset - offset, offset: n.offset - offset }
+    const cut = offset - n.onset
+    const bend = n.bend?.filter(([t]) => t > cut).map(([t, c]) => [t - cut, c] as [number, number])
+    return { ...n, onset: 0, offset: n.offset - offset, ...(bend ? { bend } : {}) }
+  })
+}
+
+/** A seekable transport over one note list: play / pause / seek, with the current position in seconds. */
+export interface Player {
+  readonly duration: number
+  play: () => void
+  pause: () => void
+  seek: (seconds: number) => void
+  position: () => number
+  playing: () => boolean
+  destroy: () => void
+}
+
+export function createPlayer(notes: SynthNote[], onEnd: () => void = () => undefined): Player {
+  const duration = notes.reduce((end, n) => Math.max(end, n.offset), 0)
+  let context: AudioContext | null = null
+  let startedAt = 0
+  let from = 0
+  let timer: number | undefined
+  const clamp = (t: number) => Math.min(duration, Math.max(0, t))
+  const position = () => (context ? clamp(from + context.currentTime - startedAt) : from)
+  function halt() {
+    window.clearTimeout(timer)
+    if (context) { from = position(); void context.close(); context = null }
+  }
+  function play() {
+    if (context) return
+    if (from >= duration - 0.01) from = 0               // at the end: start again from the beginning
+    const ctx = new AudioContext()
+    const master = ctx.createGain()
+    master.gain.value = 0.9
+    master.connect(ctx.destination)
+    startedAt = ctx.currentTime + 0.05
+    clipFrom(notes, from).forEach(note => scheduleVoice(ctx, master, note, startedAt))
+    context = ctx
+    timer = window.setTimeout(() => { halt(); from = duration; onEnd() }, (duration - from + 0.05) * 1000 + RELEASE_S * 1000)
+  }
+  return {
+    duration,
+    play,
+    pause: halt,
+    seek(seconds: number) {
+      const wasPlaying = Boolean(context)
+      halt()
+      from = clamp(seconds)
+      if (wasPlaying) play()
+    },
+    position,
+    playing: () => Boolean(context),
+    destroy: halt,
+  }
+}

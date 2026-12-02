@@ -322,3 +322,46 @@ test('optional expressive vibrato: off by default, same notes, pitch-bend automa
   expect(ons(new Midi((await downloadBytes(page, 'Download thread 1 as MIDI')).bytes))).toEqual(ons(plain))
   expect(errors).toEqual([])
 })
+
+test('seekable player: play, pause, scrub, jump to the continuation, back and forward', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/#/studio')
+  await page.locator('#melody-file').setInputFiles({ name: 'rast-phrase.mid', mimeType: 'audio/midi', buffer: rast })
+  await page.getByLabel('Length', { exact: true }).selectOption('16')
+  await page.getByLabel('Threads', { exact: true }).selectOption('1')
+  await page.getByRole('button', { name: 'Generate continuations' }).click()
+  await expect(page.getByRole('button', { name: /Thread 1/ })).toBeVisible({ timeout: 60000 })
+
+  const slider = page.getByRole('slider', { name: 'Playback position' })
+  await expect(slider).toHaveValue('0')
+  await expect(page.locator('.transport-status')).toContainText('continuation starts at 0:10.0')   // 20 notes × 0.5 s
+  await expect(page.locator('.continuation-marker')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Play melody and continuation' }).click()
+  await expect(page.getByRole('button', { name: 'Pause playback' })).toBeVisible()
+  await page.waitForTimeout(700)
+  await page.getByRole('button', { name: 'Pause playback' }).click()
+  const paused = Number(await slider.inputValue())
+  expect(paused).toBeGreaterThan(0.2)
+  await expect(page.locator('.transport-status')).toContainText('Paused at')
+  await page.waitForTimeout(400)
+  expect(Number(await slider.inputValue())).toBe(paused)                 // stays put while paused
+
+  await page.getByRole('button', { name: 'Jump to the start of the continuation' }).click()
+  await expect(slider).toHaveValue('10')
+  await expect(page.locator('.transport-status')).toContainText('in the continuation')
+  await page.getByRole('button', { name: 'Back 2 seconds' }).click()
+  await expect(slider).toHaveValue('8')
+  await page.getByRole('button', { name: 'Forward 2 seconds' }).click()
+  await page.getByRole('button', { name: 'Forward 2 seconds' }).click()
+  await expect(slider).toHaveValue('12')
+  await slider.fill('4')
+  await expect(slider).toHaveValue('4')
+  await expect(page.locator('.playhead')).toBeAttached()
+
+  // Changing the thread settings resets the player to the beginning.
+  await page.getByLabel(/Maqam tuning/).check()
+  await expect(slider).toHaveValue('0')
+  expect(errors).toEqual([])
+})

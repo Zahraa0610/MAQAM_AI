@@ -393,3 +393,20 @@ input[type="range"] { accent-color: var(--copper); width: 100%; height: 20px; ma
 .tonic-notice { color: var(--charcoal); padding: 10px; margin-top: 10px; border-left: 2px solid var(--sand); background: #f1e8da; font-size: 12px; line-height: 1.65; }
 .tonic-warning strong, .tonic-notice strong, .tonic-supported strong { font-weight: 600; }
 .tonic-use { display: block; margin-top: 8px; background: none; cursor: pointer; font-family: inherit; }
+
+/* Seekable player: scrubber with the prompt/continuation split and a marker where the generated part begins. */
+.playback-bar { flex-wrap: wrap; }
+.transport { display: flex; align-items: center; gap: 8px; flex: 1 1 340px; min-width: 260px; }
+.scrubber { position: relative; flex: 1; display: flex; align-items: center; }
+.scrubber input[type=range] { width: 100%; height: 6px; appearance: none; -webkit-appearance: none; border-radius: 3px; cursor: pointer;
+  background: linear-gradient(to right, var(--blue) 0 min(var(--progress), var(--split)), color-mix(in srgb, var(--blue) 25%, transparent) 0 var(--split),
+    var(--copper) var(--split) max(var(--progress), var(--split)), color-mix(in srgb, var(--copper) 25%, transparent) 0 100%); }
+.scrubber input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--linen); border: 2px solid var(--copper); }
+.scrubber input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--linen); border: 2px solid var(--copper); }
+.scrubber input[type=range]:focus-visible { outline: 2px solid var(--copper); outline-offset: 4px; }
+.continuation-marker { position: absolute; top: -7px; width: 2px; height: 20px; margin-left: -1px; background: var(--copper); pointer-events: none; }
+.skip-button { border: 1px solid #b9ad9e; border-radius: 12px; padding: 2px 8px; font-size: 10px; color: var(--muted); background: transparent; white-space: nowrap; }
+.skip-button:hover { border-color: var(--copper); color: var(--copper); }
+.transport-time { font-variant-numeric: tabular-nums; font-size: 11px; min-width: 76px; text-align: right; }
+.transport-status { flex-basis: 100%; font-size: 10px; }
+.piano-roll svg.seekable { cursor: pointer; }

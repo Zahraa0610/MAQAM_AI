@@ -45,3 +45,23 @@ describe('experimental vibrato on the synth', () => {
     expect(detune.length).toBeGreaterThan(0)
   })
 })
+
+describe('seekable player', () => {
+  it('clips notes at the seek point: drops finished notes, trims sounding ones and their vibrato', async () => {
+    const { clipFrom } = await import('./audio')
+    const notes = [
+      { pitch: 60, onset: 0, offset: 1, velocity: 80 },
+      { pitch: 62, onset: 1, offset: 2, velocity: 80, bend: [[0.2, 10], [0.6, -10]] as [number, number][] },
+      { pitch: 64, onset: 2, offset: 3, velocity: 80 },
+    ]
+    expect(clipFrom(notes, 0)).toEqual(notes)
+    const at = clipFrom(notes, 1.5)
+    expect(at.map(n => n.pitch)).toEqual([62, 64])
+    expect(at[0]).toMatchObject({ onset: 0, offset: 0.5 })
+    expect(at[0].bend?.length).toBe(1)
+    expect(at[0].bend?.[0][0]).toBeCloseTo(0.1)
+    expect(at[0].bend?.[0][1]).toBe(-10)
+    expect(at[1]).toMatchObject({ onset: 0.5, offset: 1.5 })
+    expect(clipFrom(notes, 3)).toEqual([])
+  })
+})

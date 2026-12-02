@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api, ApiError, type Candidate, type ContinuationResult, type StudioOptions, type StudioStatus, type Timing, type TonicAnalysis } from './api'
-import { base64ToBlob, download, play, renderWav, type Playback } from './audio'
+import { base64ToBlob, createPlayer, download, play, renderWav, type Playback, type Player } from './audio'
 import { Icon, Motif, PianoRoll, TextileStrip, WovenArtwork } from './components'
 import { readMidiFile, type MelodyPreview } from './midi'
 import { tonicGuidance } from './tonic'
@@ -118,6 +118,10 @@ function Studio() {
   const [tonicAnalysis, setTonicAnalysis] = useState<TonicAnalysis | null>(null)
   const tonicTouched = useRef(false)
   const playback = useRef<Playback | null>(null)
+  // Seekable player for "your phrase + this continuation": play/pause, scrub, jump back/forward.
+  const player = useRef<Player | null>(null)
+  const [position, setPosition] = useState(0)
+  const [transportOn, setTransportOn] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const revision = useRef(0)
   const request = useRef<AbortController | null>(null)
@@ -143,7 +147,7 @@ function Studio() {
     return () => controller.abort()
   }, [melody, maqam, canGenerate])
 
-  function stopPlayback() { playback.current?.stop(); playback.current = null; setPlaying(null); setAbPhase(null) }
+  function stopPlayback() { playback.current?.stop(); playback.current = null; setPlaying(null); setAbPhase(null); player.current?.pause(); setTransportOn(false) }
 
   function resetResult() { request.current?.abort(); stopPlayback(); setResult(null); setSelected(0); setGenerationError('') }
 
@@ -205,6 +209,44 @@ function Studio() {
   const shownExpression = candidate ? expressionFor(candidate) : null
   const rollMelody: MelodyPreview | null = result && melody ? { ...melody, notes: previewNotes(result.prompt.notes, shownTuning?.prompt_cents, shownTuning?.prompt_labels), duration: result.prompt.duration_s } : melody
   const continuation = result && candidate ? { notes: previewNotes(view(candidate).notes, shownTuning?.cents, shownTuning?.labels), start: result.prompt.duration_s, duration: view(candidate).duration_s } : null
+
+  // The transport plays exactly what is selected (thread, pace, tuning, vibrato); any change resets it to the start.
+  const transportKey = result && candidate ? `${result.candidates.indexOf(candidate)}|${selected}|${paceMatch}|${tuningOn}|${expressionOn}|${result.prompt.duration_s}|${view(candidate).duration_s}` : ''
+  useEffect(() => {
+    player.current?.destroy(); player.current = null
+    setPosition(0); setTransportOn(false)
+  }, [transportKey, result])
+  useEffect(() => () => player.current?.destroy(), [])
+  useEffect(() => {
+    if (!transportOn) return
+    let frame = 0
+    const tick = () => { if (player.current) setPosition(player.current.position()); frame = requestAnimationFrame(tick) }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [transportOn])
+  const fullDuration = result && candidate ? result.prompt.duration_s + view(candidate).duration_s : 0
+  const continuationStart = result ? result.prompt.duration_s : 0
+  function ensurePlayer() {
+    if (!player.current && candidate) {
+      player.current = createPlayer(fullNotes(candidate), () => { setTransportOn(false); setPosition(fullDuration) })
+    }
+    return player.current
+  }
+  function togglePlay() {
+    const p = ensurePlayer()
+    if (!p) return
+    if (p.playing()) { p.pause(); setPosition(p.position()); setTransportOn(false); return }
+    playback.current?.stop(); playback.current = null; setPlaying(null); setAbPhase(null)
+    if (position >= fullDuration - 0.01) { p.seek(0); setPosition(0) }
+    p.play(); setTransportOn(true)
+  }
+  function seekTo(seconds: number) {
+    const p = ensurePlayer()
+    if (!p) return
+    const t = Math.min(fullDuration, Math.max(0, seconds))
+    p.seek(t); setPosition(t)
+  }
+  const clock = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
 
   function listen(key: string, notes: Parameters<typeof play>[0]) {
     if (playing === key) { stopPlayback(); return }
@@ -277,7 +319,19 @@ function Studio() {
         {generationError && <p className="field-error" role="alert">{generationError}</p>}
       </aside>
       <div className="studio-output">
-        <section className="melody-panel" aria-labelledby="melody-title"><div className="panel-heading"><div><p className="eyebrow">The shape of your melody</p><h2 id="melody-title">{result ? `Thread ${selected + 1} of ${result.candidates.length}` : 'A place to begin'}</h2></div><div className="roll-legend"><span><i className="original-key" />Original</span><span><i className="generated-key" />Continuation</span>{tuningOn && result && <span><i className="tuned-key" />Adjusted pitch</span>}</div></div><PianoRoll melody={rollMelody} continuation={continuation} tuned={tuningOn && Boolean(result)} /><div className="playback-bar"><button type="button" className="play-button" disabled={!candidate} aria-label={playing === 'full' ? 'Stop playback' : 'Play melody and continuation'} onClick={() => candidate && listen('full', fullNotes(candidate))}><Icon name={playing === 'full' ? 'close' : 'play'} size={16} /></button><span>{candidate ? (playing === 'full' ? 'Playing your phrase, then the continuation' : playing === 'ab' ? (abPhase === 'maqam' ? `Comparison: now with ${expressionOn ? (tuningOn ? 'maqam tuning + vibrato' : 'vibrato') : 'maqam tuning'} (experimental)` : 'Comparison: 12-tone first') : 'Play your phrase and this continuation') : 'Playback starts after generation'}</span><span className="preview-label">{result ? `${modelLabel(result.model)} · ${result.maqam}${tuningOn ? ' · maqam tuning (experimental)' : ' · 12-tone'}${expressionOn ? ' · vibrato (experimental)' : ''}` : melody ? 'Local note preview' : 'Waiting for your melody'}</span></div>{result && candidate && <div className="pace-bar"><label className="pace-toggle"><input type="checkbox" checked={paceMatch} onChange={event => choosePace(event.target.checked)} /><span>Match my melody’s pace</span></label><span className="pace-readout">Your melody {promptRate.toFixed(1)} notes/s · this thread {rate(view(candidate)).toFixed(1)} notes/s{paceMatch && candidate.rhythm.applied ? ` · timing ×${candidate.rhythm.factor.toFixed(2)}${candidate.rhythm.clamped ? ' (limit)' : ''}` : ' · model’s own timing'}</span></div>}{result && candidate && <div className="pace-bar tuning-bar"><label className="pace-toggle"><input type="checkbox" checked={tuningOn} disabled={!tuningAvailable} onChange={event => chooseTuning(event.target.checked)} /><span>Maqam tuning <em className="experimental-tag">experimental</em></span></label><span className="tuning-readout">{!tuningAvailable ? 'Unavailable: restart the studio service to load maqam tuning' : shownTuning ? `${shownTuning.retuned} adjusted pitches${shownTuning.guarded ? ` · ${shownTuning.guarded} kept at 12-tone (possible modulation)` : ''} · provisional offsets` : 'Off: standard 12-tone playback and export'}</span><button type="button" className="compare-button" disabled={!tuningAvailable} onClick={() => listenAB(candidate)} aria-label={playing === 'ab' ? 'Stop comparison' : 'Compare 12-tone and maqam tuning'}><Icon name={playing === 'ab' ? 'close' : 'play'} size={13} /> {playing === 'ab' ? 'Stop' : expressionOn ? (tuningOn ? 'Compare 12-tone → tuning + vibrato' : 'Compare 12-tone → vibrato') : 'Compare 12-tone → maqam'}</button></div>}{result && candidate && <div className="pace-bar tuning-bar expression-bar"><label className="pace-toggle"><input type="checkbox" checked={expressionOn} disabled={!expressionAvailable} onChange={event => chooseExpressive(event.target.checked)} /><span>Expressive vibrato <em className="experimental-tag">experimental</em></span></label><span className="expression-readout">{!expressionAvailable ? 'Unavailable: the expression profile is not installed on the studio service' : shownExpression ? `${shownExpression.ornamented} of ${view(candidate).notes.length} continuation notes get vibrato, at rates measured in the training recordings that contain pitch bends. Not reviewed by a musician.` : 'Off: no pitch movement within notes'}</span></div>}</section>
+        <section className="melody-panel" aria-labelledby="melody-title"><div className="panel-heading"><div><p className="eyebrow">The shape of your melody</p><h2 id="melody-title">{result ? `Thread ${selected + 1} of ${result.candidates.length}` : 'A place to begin'}</h2></div><div className="roll-legend"><span><i className="original-key" />Original</span><span><i className="generated-key" />Continuation</span>{tuningOn && result && <span><i className="tuned-key" />Adjusted pitch</span>}</div></div><PianoRoll melody={rollMelody} continuation={continuation} tuned={tuningOn && Boolean(result)} playhead={candidate && (transportOn || position > 0) ? position : null} onSeek={candidate ? seekTo : undefined} /><div className="playback-bar"><button type="button" className="play-button" disabled={!candidate} aria-label={transportOn ? 'Pause playback' : 'Play melody and continuation'} onClick={togglePlay}><Icon name={transportOn ? 'pause' : 'play'} size={16} /></button>{candidate && <div className="transport">
+            <button type="button" className="skip-button" aria-label="Back 2 seconds" onClick={() => seekTo(position - 2)}>−2s</button>
+            <div className="scrubber">
+              <input type="range" aria-label="Playback position" min={0} max={fullDuration} step={0.05} value={Math.min(position, fullDuration)}
+                aria-valuetext={`${clock(position)} of ${clock(fullDuration)}, ${position < continuationStart ? 'your phrase' : 'continuation'}`}
+                onChange={event => seekTo(Number(event.target.value))}
+                style={{ '--progress': `${fullDuration ? Math.min(position, fullDuration) / fullDuration * 100 : 0}%`, '--split': `${fullDuration ? continuationStart / fullDuration * 100 : 0}%` } as React.CSSProperties} />
+              <span className="continuation-marker" style={{ left: `${fullDuration ? continuationStart / fullDuration * 100 : 0}%` }} title={`Continuation starts at ${clock(continuationStart)}`} />
+            </div>
+            <button type="button" className="skip-button" aria-label="Forward 2 seconds" onClick={() => seekTo(position + 2)}>+2s</button>
+            <button type="button" className="skip-button" aria-label="Jump to the start of the continuation" onClick={() => seekTo(continuationStart)}>⇥ continuation</button>
+            <span className="transport-time">{clock(position)} / {clock(fullDuration)}</span>
+          </div>}<span className="transport-status">{candidate ? (transportOn ? (position < continuationStart ? `Your phrase · continuation starts at ${clock(continuationStart)}` : 'Continuation (generated)') : playing === 'ab' ? (abPhase === 'maqam' ? `Comparison: now with ${expressionOn ? (tuningOn ? 'maqam tuning + vibrato' : 'vibrato') : 'maqam tuning'} (experimental)` : 'Comparison: 12-tone first') : position > 0 ? `Paused at ${clock(position)}${position >= continuationStart ? ' · in the continuation' : ` · continuation starts at ${clock(continuationStart)}`}` : `Play your phrase and this continuation · continuation starts at ${clock(continuationStart)}`) : 'Playback starts after generation'}</span><span className="preview-label">{result ? `${modelLabel(result.model)} · ${result.maqam}${tuningOn ? ' · maqam tuning (experimental)' : ' · 12-tone'}${expressionOn ? ' · vibrato (experimental)' : ''}` : melody ? 'Local note preview' : 'Waiting for your melody'}</span></div>{result && candidate && <div className="pace-bar"><label className="pace-toggle"><input type="checkbox" checked={paceMatch} onChange={event => choosePace(event.target.checked)} /><span>Match my melody’s pace</span></label><span className="pace-readout">Your melody {promptRate.toFixed(1)} notes/s · this thread {rate(view(candidate)).toFixed(1)} notes/s{paceMatch && candidate.rhythm.applied ? ` · timing ×${candidate.rhythm.factor.toFixed(2)}${candidate.rhythm.clamped ? ' (limit)' : ''}` : ' · model’s own timing'}</span></div>}{result && candidate && <div className="pace-bar tuning-bar"><label className="pace-toggle"><input type="checkbox" checked={tuningOn} disabled={!tuningAvailable} onChange={event => chooseTuning(event.target.checked)} /><span>Maqam tuning <em className="experimental-tag">experimental</em></span></label><span className="tuning-readout">{!tuningAvailable ? 'Unavailable: restart the studio service to load maqam tuning' : shownTuning ? `${shownTuning.retuned} adjusted pitches${shownTuning.guarded ? ` · ${shownTuning.guarded} kept at 12-tone (possible modulation)` : ''} · provisional offsets` : 'Off: standard 12-tone playback and export'}</span><button type="button" className="compare-button" disabled={!tuningAvailable} onClick={() => listenAB(candidate)} aria-label={playing === 'ab' ? 'Stop comparison' : 'Compare 12-tone and maqam tuning'}><Icon name={playing === 'ab' ? 'close' : 'play'} size={13} /> {playing === 'ab' ? 'Stop' : expressionOn ? (tuningOn ? 'Compare 12-tone → tuning + vibrato' : 'Compare 12-tone → vibrato') : 'Compare 12-tone → maqam'}</button></div>}{result && candidate && <div className="pace-bar tuning-bar expression-bar"><label className="pace-toggle"><input type="checkbox" checked={expressionOn} disabled={!expressionAvailable} onChange={event => chooseExpressive(event.target.checked)} /><span>Expressive vibrato <em className="experimental-tag">experimental</em></span></label><span className="expression-readout">{!expressionAvailable ? 'Unavailable: the expression profile is not installed on the studio service' : shownExpression ? `${shownExpression.ornamented} of ${view(candidate).notes.length} continuation notes get vibrato, at rates measured in the training recordings that contain pitch bends. Not reviewed by a musician.` : 'Off: no pitch movement within notes'}</span></div>}</section>
         <section className="suggestions" aria-labelledby="suggestions-title"><div className="panel-heading"><h2 id="suggestions-title">Threads to follow</h2><span className="secondary-label">Your continuations</span></div>
           {!result ? <div className="suggestion-empty"><div className="thread-mark"><Motif /></div><div><h3>The next phrase is still unwritten.</h3><p>Choose a melody and generate. Your continuations will live here: listen, compare, and keep the one that feels like you.</p></div></div>
             : <ol className="thread-list">{result.candidates.map(c => <li key={c.index} className={c.index === selected ? 'chosen' : ''}>
