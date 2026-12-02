@@ -1,0 +1,10 @@
+models/
+data/
+dist/
+.venv/
+**/node_modules/
+app/frontend/dist/
+app/frontend/test-results/
+**/__pycache__/
+.git/
+notebooks/
