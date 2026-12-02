@@ -1,0 +1,8 @@
+[
+ {"name": "lstm_v1", "kind": "v1"},
+ {"name": "v3_sm42", "kind": "v3", "checkpoint": "v3_stretch_moderate_s42"},
+ {"name": "v3_main", "kind": "v3", "checkpoint": "v3_main"},
+ {"name": "hybrid_v1pitch_v3rhythm", "kind": "guided", "checkpoint": "v3_stretch_moderate_s42", "aux": "lstm_v1", "mode": "poe", "w": 1.0},
+ {"name": "guided_v1_mix0.25", "kind": "guided", "checkpoint": "v3_stretch_moderate_s42", "aux": "lstm_v1", "mode": "mix", "w": 0.25},
+ {"name": "guided_ngram_poe0.25", "kind": "guided", "checkpoint": "v3_stretch_moderate_s42", "aux": "ngram_pi", "mode": "poe", "w": 0.25}
+]

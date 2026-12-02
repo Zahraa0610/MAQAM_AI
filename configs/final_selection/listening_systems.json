@@ -1,0 +1,14 @@
+{
+  "note": "Bakarji listening package (2026-12-03). Each system uses its studio settings: T = 1.0, register guard +/-12; v3 tempo lock with its own timing; n-gram with bounded pace matching (its studio default).",
+  "systems": [
+    {"name": "human", "kind": "human", "label": "Human continuation (reference)"},
+    {"name": "v3_sm42", "kind": "v3", "checkpoint": "v3_stretch_moderate_s42", "label": "MAQAM AI - LSTM (v3_stretch_moderate_s42)", "pace_match": false},
+    {"name": "ngram_pi", "kind": "ngram_pi", "label": "N-gram - pitch x interval baseline", "pace_match": true}
+  ],
+  "recommended": {"name": "v3_sm42", "kind": "v3", "checkpoint": "v3_stretch_moderate_s42", "label": "MAQAM AI - LSTM (v3_stretch_moderate_s42)", "pace_match": false},
+  "isolation": [
+    {"name": "lstm_v1", "kind": "v1", "file_label": "lstm_v1", "pace_match": true},
+    {"name": "hybrid", "kind": "guided", "checkpoint": "v3_stretch_moderate_s42", "aux": "lstm_v1", "mode": "poe", "w": 1.0, "file_label": "v1_pitch_v3_rhythm", "pace_match": false},
+    {"name": "v3_sm42", "kind": "v3", "checkpoint": "v3_stretch_moderate_s42", "file_label": "v3", "pace_match": false}
+  ]
+}

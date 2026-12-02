@@ -4,6 +4,8 @@
 *Current summary: [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md). Reviewer entry point: [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md).*
 *Team: Zahraa Jouny and Aya Al Daouk, EECE 490, American University of Beirut.*
 
+> **Update 2026-12-02: final product decision.** The studio now shows two models: **MAQAM AI — LSTM** (LSTM v3 `v3_stretch_moderate_s42`, default) and **N-gram — Statistical baseline** (pitch × interval). LSTM v1, v2, `v3_main` and the pitch n-gram are hidden but still served by id; v1 is the internal fallback. v3 was **not** a candidate in the frozen final test benchmark, which remains a valid comparison of LSTM v1, v2 and the n-grams only. Evidence (validation only), limitations and the Bakarji listening package: [FINAL_MODEL_SELECTION_STUDY.md](FINAL_MODEL_SELECTION_STUDY.md). Sections below are kept as written on 2026-12-01.
+
 This is the single authoritative description of MAQAM AI: what it does, how it is built,
 what has been verified, what is still missing and how to reproduce it. It replaces the earlier
 phase reports, which are kept unchanged in [archive/](archive/README.md). Every number here

@@ -9,18 +9,23 @@ import binascii
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import threading
 
 from .schemas import ArtifactStatus, Capabilities, ModelStatus, StudioStatus
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CONFIG_PATH = Path(__file__).resolve().parent / 'inference_config.json'
+# MAQAM_INFERENCE_CONFIG selects another config file (e.g. inference_config.demo_v3.json) without editing the
+# production default; unset = the unchanged inference_config.json.
+# A relative value is resolved against this folder (app/backend/).
+CONFIG_PATH = Path(__file__).resolve().parent / (os.environ.get('MAQAM_INFERENCE_CONFIG') or 'inference_config.json')
 LIMITATIONS = [
     'Playback defaults to 12-tone MIDI keys. Optional experimental maqam tuning uses provisional offsets that '
     'have not been reviewed by an Arabic music expert.',
-    'Durations are decoded from 8 duration classes; expressive timing and dynamics are not reproduced.',
-    'Generated continuations have not been rated by Arabic music experts.',
+    'Note lengths come from learned duration classes (16 with articulation for the LSTM, 8 for the n-gram); '
+    'dynamics are not reproduced (velocity is fixed).',
+    'Generated continuations have not yet been rated in a formal blind study by Arabic music experts.',
 ]
 
 
@@ -79,7 +84,7 @@ class InferenceService:
         decoder = self._artifact('duration_decoder', 'Duration decoder profile',
                                  'models/playback_duration_v1/decoder_profile.json')
         models = []
-        for spec in self.config['models']:
+        for spec in self.visible_specs():
             if spec['kind'] in ('lstm', 'lstm_v3'):
                 files = [('weights', 'LSTM weights', spec['path'])]
                 metadata_path = str(Path(spec['path']).parent / 'report.json')
@@ -142,8 +147,18 @@ class InferenceService:
                                      rhythm_strength=rhythm.get('strength', 1.0),
                                      rhythm_max_factor=rhythm.get('max_factor', 2.5))
 
+    def visible_specs(self) -> list:
+        """Models shown in the studio. Hidden models stay loadable by id (internal fallback, research)."""
+        return [m for m in self.config['models'] if not m.get('hidden')]
+
     def options(self) -> dict:
-        return self.engine().describe()
+        described = self.engine().describe()
+        extra = {m['id']: m for m in self.visible_specs()}
+        described['models'] = [{**m, **({'description': extra[m['id']]['description']} if 'description' in extra[m['id']] else {}),
+                                **({'rhythm_match_default': extra[m['id']]['rhythm_match_default']}
+                                   if 'rhythm_match_default' in extra[m['id']] else {})}
+                               for m in described['models'] if m['id'] in extra]
+        return described
 
     @staticmethod
     def _decode(request) -> bytes:

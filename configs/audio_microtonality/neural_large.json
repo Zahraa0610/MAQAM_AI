@@ -1,0 +1,12 @@
+{
+  "name": "neural_large",
+  "comment": "Larger configuration: only after the pilot shows a validation gain over level C/D. Never selected on held-out artists.",
+  "seed": 42,
+  "emb": 32, "hidden": 96, "layers": 2, "dropout": 0.3,
+  "lr": 0.002, "weight_decay": 0.0001,
+  "batch": 32, "chunk": 96,
+  "max_epochs": 80, "patience": 10,
+  "huber_delta": 20.0,
+  "loss_weights": {"pitch": 1.0, "dur": 0.5, "cents": 1.0},
+  "cents_weight_grid": [0.5, 1.0, 4.0]
+}

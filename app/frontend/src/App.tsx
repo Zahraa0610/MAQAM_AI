@@ -46,7 +46,7 @@ function Landing() {
         <article><Motif /><h3>Set a direction</h3><p>Choose Rast or Bayati, a model and how adventurous the continuation may be.</p></article>
         <article><Icon name="sound" size={28} /><h3>Follow what resonates</h3><p>Listen to a few continuations side by side, then keep the one you like as MIDI or WAV.</p></article>
       </div>
-      <div className="approach-note"><span className="phase-label">A research prototype</span><p>Continuations come from models trained on Taqāsīm recordings. Playback is a simple 12-tone synth by default, so half-flat maqam notes sound as their nearest written key. An experimental maqam tuning can be switched on in the Studio.</p></div>
+      <div className="approach-note"><span className="phase-label">How it works</span><p>A neural model trained on Taqāsīm performances continues your phrase note by note, with its own phrasing, note lengths and articulation, and follows your tempo. Playback uses a simple 12-tone synth by default; an experimental maqam tuning and vibrato can be switched on in the Studio.</p></div>
     </div></section>
     <section className="closing page-width"><Motif /><p>A familiar language.<br /><em>An unwritten next phrase.</em></p></section>
   </main>
@@ -81,6 +81,10 @@ const TONIC_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A
 const DEFAULT_TONIC: Record<Maqam, number> = { Rast: 0, Bayati: 2 }
 
 
+function paceDefault(options: StudioOptions, id: string) {
+  return options.models.find(m => m.id === id)?.rhythm_match_default ?? options.rhythm_match?.default ?? true
+}
+
 function useStudioOptions(enabled: boolean) {
   const [options, setOptions] = useState<StudioOptions | null>(null)
   useEffect(() => {
@@ -95,7 +99,7 @@ function useStudioOptions(enabled: boolean) {
 function Studio() {
   const [maqam, setMaqam] = useState<Maqam>('Rast')
   const [tonic, setTonic] = useState<number>(DEFAULT_TONIC.Rast)
-  const [model, setModel] = useState('lstm')
+  const [model, setModel] = useState('')
   const [temperature, setTemperature] = useState(1)
   const [length, setLength] = useState(32)
   const [count, setCount] = useState(3)
@@ -130,7 +134,7 @@ function Studio() {
     if (!options) return
     setModel(options.default_model)
     setTemperature(options.presets[options.default_preset]?.temperature ?? 1)
-    setPaceMatch(options.rhythm_match?.default ?? true)
+    setPaceMatch(paceDefault(options, options.default_model))
   }, [options])
   useEffect(() => {
     setTonicAnalysis(null)
@@ -167,6 +171,9 @@ function Studio() {
     revision.current++; resetResult(); setMelody(null); setFileError(''); setReading(false)
     if (fileInput.current) { fileInput.current.value = ''; fileInput.current.focus() }
   }
+
+  // Each model has its own pace default: the LSTM follows your tempo itself; the n-gram is pace-matched afterwards.
+  function chooseModel(value: string) { stopPlayback(); setModel(value); if (options) setPaceMatch(paceDefault(options, value)) }
 
   function chooseMaqam(value: Maqam) { tonicTouched.current = false; setMaqam(value); setTonic(DEFAULT_TONIC[value]) }
   function chooseTonic(value: number) { tonicTouched.current = true; setTonic(value) }
@@ -217,7 +224,7 @@ function Studio() {
   // Same notes, timing and synth voice in both versions; the tuned one only adds per-note cents.
   const fullNotes = (c: Candidate, tuned = tuningOn, ornamented = expressionOn) =>
     fullSynthNotes(result!.prompt.notes, result!.prompt.duration_s, view(c).notes, tuningFor(c, tuned), expressionFor(c, ornamented))
-  const fileSuffix = `${paceMatch ? '' : '_model-pace'}${tuningOn ? '_maqam-tuning' : ''}${expressionOn ? '_vibrato' : ''}`
+  const fileSuffix = `${paceMatch ? '_paced' : ''}${tuningOn ? '_maqam-tuning' : ''}${expressionOn ? '_vibrato' : ''}`
   function choosePace(value: boolean) { stopPlayback(); setPaceMatch(value) }
   function chooseTuning(value: boolean) { stopPlayback(); setMaqamTuning(value) }
   function chooseExpressive(value: boolean) { stopPlayback(); setExpressive(value) }
@@ -243,13 +250,14 @@ function Studio() {
   const selectedArtifact = service.status?.models.find(item => item.id === model)
   const guidance = melody && tonicAnalysis?.maqam === maqam ? tonicGuidance(tonicAnalysis, tonic, TONIC_NAMES) : null
   const modelLabel = (id: string) => options?.models.find(m => m.id === id)?.label ?? id
-  const modelChoices = options?.models ?? [{ id: 'lstm', label: 'LSTM', kind: 'lstm' as const }, { id: 'ngram', label: 'n-gram', kind: 'ngram' as const }]
+  const modelChoices = options?.models ?? []
+  const chosenModel = modelChoices.find(m => m.id === model)
 
   return <main id="main-content" tabIndex={-1} className="studio page-width">
     <div className="studio-heading"><div><p className="eyebrow"><Motif /> The composition studio</p><h1>A phrase. <em>A possibility.</em></h1><p>Start with what you have. Make space for what comes next.</p></div>{/* U+200D keeps the lāms joined but stops Amiri's automatic shadda ligature on الل. */}<span className="studio-arabic" lang="ar" dir="rtl">{'نكمل ال‍لحن'}</span></div>
     {tuningOn
       ? <div className="studio-banner tuning-on" role="status"><span className="phase-label">Experimental tuning on</span><p>Half-flat maqam degrees are lowered with provisional offsets{offsets ? ` (${offsets})` : ''}. They come from historical tuning theory and have not been reviewed by an Arabic music expert. Notes and timing are unchanged.</p></div>
-      : <div className="studio-banner"><span className="phase-label">A research prototype</span><p>Continuations come from the trained models. Playback is a simple 12-tone synth; half-flat maqam notes are not tuned unless you switch on the experimental maqam tuning.</p></div>}
+      : <div className="studio-banner"><span className="phase-label">Student research project</span><p>Continuations are generated on this computer by models trained on Taqāsīm performances. Playback uses a simple 12-tone synth; switch on the experimental maqam tuning to hear half-flat notes.</p></div>}
     <div className="studio-workspace">
       <aside className="studio-input" aria-label="Composition settings">
         <div className="panel-heading"><h2>Your starting point</h2><Motif /></div>
@@ -266,7 +274,7 @@ function Studio() {
         <div className="control-group"><label htmlFor="tonic">Tonic of your melody</label><div className="select-wrap"><select id="tonic" value={tonic} aria-describedby="tonic-guidance" onChange={event => chooseTonic(Number(event.target.value))}>{TONIC_NAMES.map((name, i) => <option key={name} value={i}>{name}{i === DEFAULT_TONIC[maqam] ? ' (as in the training data)' : ''}</option>)}</select></div><p className="field-note">The models learned {maqam} on {maqam === 'Rast' ? 'C' : 'D'}. Other tonics are transposed in and back out.</p><div id="tonic-guidance" aria-live="polite">{guidance && (guidance.level === 'conflict'
           ? <div className="field-error tonic-warning" role="alert"><strong>{guidance.title}.</strong> {guidance.message}{guidance.suggestion !== null && <button type="button" className="text-link tonic-use" onClick={() => chooseTonic(guidance.suggestion!)}>Use {TONIC_NAMES[guidance.suggestion]}</button>}</div>
           : <p className={guidance.level === 'uncertain' ? 'tonic-notice' : 'field-note tonic-supported'}><strong>{guidance.title}.</strong> {guidance.message}</p>)}</div></div>
-        <div className="control-group"><label htmlFor="model">Composition model</label><div className="select-wrap"><select id="model" value={model} onChange={event => setModel(event.target.value)}>{modelChoices.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select></div><p className="field-note">{modelChoices.find(m => m.id === model)?.kind === 'ngram' ? 'A direction shaped by local note patterns.' : 'A longer view of your melodic phrase.'}</p></div>
+        <div className="control-group"><label htmlFor="model">Composition model</label><div className="select-wrap"><select id="model" value={model} disabled={!modelChoices.length} onChange={event => chooseModel(event.target.value)}>{modelChoices.length ? modelChoices.map(m => <option key={m.id} value={m.id}>{m.label}</option>) : <option value="">{service.loading ? 'Loading models…' : 'Models unavailable'}</option>}</select></div><p className="field-note">{chosenModel?.description ?? (chosenModel ? (chosenModel.kind === 'ngram' || chosenModel.kind === 'motion_product' ? 'A statistical baseline shaped by local note patterns.' : 'A neural model with a longer view of your melodic phrase.') : 'The models load when the studio service is running.')}</p></div>
         <div className="control-group"><label className="temperature-label" htmlFor="temperature">Temperature <output htmlFor="temperature">{temperature.toFixed(1)}</output></label><input id="temperature" type="range" min="0.5" max="1.3" step="0.1" value={temperature} onChange={event => setTemperature(Number(event.target.value))} aria-valuetext={`${temperature.toFixed(1)}, higher values allow more variation`} /><div className="range-labels"><span>More familiar</span><span>More exploratory</span></div></div>
         <div className="control-pair">
           <div className="control-group"><label htmlFor="length">Length</label><div className="select-wrap"><select id="length" value={length} onChange={event => setLength(Number(event.target.value))}>{[16, 32, 48, 64].map(n => <option key={n} value={n}>{n} events</option>)}</select></div></div>
@@ -287,7 +295,7 @@ function Studio() {
                 <button type="button" onClick={() => download(base64ToBlob(midiFor(c)), `${baseName}_maqam-ai_${c.index + 1}${fileSuffix}.mid`)} aria-label={`Download thread ${c.index + 1} as MIDI`}><Icon name="download" size={14} /> MIDI</button>
                 <button type="button" onClick={() => void exportWav(c)} aria-label={`Download thread ${c.index + 1} as WAV`}><Icon name="download" size={14} /> WAV</button>
               </div></li>)}</ol>}
-          <div className="export-bar"><span>{result ? `MIDI and WAV include your phrase, then the continuation. WAV uses the simple browser synth.${tuningOn ? ' Experimental maqam tuning is included (MIDI: pitch bends, bend range ±2 semitones).' : ' Standard 12-tone tuning.'}{expressionOn ? ' Experimental vibrato is included (MIDI pitch-bend automation).' : ''}` : 'No continuations generated'}</span></div>
+          <div className="export-bar"><span>{result ? `MIDI and WAV include your phrase, then the continuation. WAV uses the simple browser synth.${tuningOn ? ' Experimental maqam tuning is included (MIDI: pitch bends, bend range ±2 semitones).' : ' Standard 12-tone tuning.'}${expressionOn ? ' Experimental vibrato is included (MIDI pitch-bend automation).' : ''}` : 'No continuations generated'}</span></div>
           {result && result.warnings.length > 0 && <details className="result-notes"><summary>What changed when your MIDI was read ({result.warnings.length})</summary><ul>{result.warnings.map(w => <li key={w}>{w}</li>)}</ul></details>}
         </section>
         <details className="readiness"><summary>Studio readiness <span>{service.loading ? 'Checking local service…' : service.error ? 'Service offline' : canGenerate ? 'Generation available' : 'Generation unavailable'}</span></summary><div aria-live="polite"><p>{service.loading ? 'Checking the API and saved artifact availability.' : service.error ? 'The local API is not reachable. MIDI selection and note preview still work. Start the backend and try again.' : selectedArtifact?.inference_enabled ? `${selectedArtifact.label} artifacts and vocabulary metadata are available, and the model runs on this computer.` : 'Some selected-model artifacts are missing, unreadable, or have mismatched vocabulary metadata.'}</p>{service.status && <><ul>{selectedArtifact?.artifacts.map(artifact => <li key={artifact.key}><span>{artifact.label}</span><span>{!artifact.readable ? 'Unavailable' : artifact.integrity === 'mismatch' ? 'Metadata mismatch' : artifact.integrity === 'unavailable' ? 'Could not verify' : artifact.integrity === 'verified' ? 'Metadata checked' : 'File present'}</span></li>)}</ul><p className="field-note">Dataset: Taqāsīm · {service.status.vocabulary_size ?? 'Unavailable'} vocabulary tokens.</p>{service.status.blockers.length > 0 && <ul className="limitations">{service.status.blockers.map(b => <li key={b}>{b}</li>)}</ul>}</>}<button type="button" className="text-link" disabled={service.loading} onClick={service.retry}>Check connection again</button></div></details>

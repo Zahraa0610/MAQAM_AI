@@ -1,5 +1,8 @@
 # Final project status (2026-12-01)
 
+> **Update 2026-12-02: final product decision.** The studio now shows two models: **MAQAM AI — LSTM** (LSTM v3 `v3_stretch_moderate_s42`, default) and **N-gram — Statistical baseline** (pitch × interval). LSTM v1, v2, `v3_main` and the pitch n-gram are hidden but still served by id; v1 is the internal fallback. v3 was **not** a candidate in the frozen final test benchmark, which remains a valid comparison of LSTM v1, v2 and the n-grams only. Evidence (validation only), limitations and the Bakarji listening package: [FINAL_MODEL_SELECTION_STUDY.md](FINAL_MODEL_SELECTION_STUDY.md). The text below is kept as written on 2026-12-01.
+
+
 Merged into `main` (PR #5). Everything below was run on validation data, except the single confirmatory test evaluation (§2). Details: [master report](MAQAM_AI_MASTER_REPORT.md).
 
 ## 1. Implemented in this round

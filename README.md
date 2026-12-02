@@ -12,11 +12,13 @@ a difficult case, the strongest finding and how to verify it). Grading evidence:
 ## What it does
 
 - **Input:** one monophonic MIDI melody (≥ 8 notes, ≤ 5 MB); Rast or Bayati on any tonic (models learned Rast on C, Bayati on D).
-- **Models in the studio:** LSTM v1 (default) · LSTM v2 · pitch × interval n-gram (new baseline) · original n-gram · two LSTM v3
-  checkpoints (experimental). Trained on the Rast and Bayati performances of the
+- **Models in the studio (final, 2026-12-02):** **MAQAM AI — LSTM** (LSTM v3 `v3_stretch_moderate_s42`, default) and
+  **N-gram — Statistical baseline** (pitch × interval). LSTM v1 (internal fallback), LSTM v2, `v3_main` and the pitch n-gram
+  are kept and served by id but hidden; see [docs/FINAL_MODEL_SELECTION_STUDY.md](docs/FINAL_MODEL_SELECTION_STUDY.md)
+  (v3 was not part of the frozen test benchmark). Trained on the Rast and Bayati performances of the
   [Taqāsīm MIDI dataset](https://github.com/FadiGhawanmeh/TaqasimDataset) (139 train / 20 validation / 20 test performances).
 - **Output:** 16–64 events per continuation, piano roll, browser synth playback (not an oud), MIDI and WAV export.
-- **Helpers:** tonic suggestion with conflict warnings; pace matching (on by default); every lossy conversion step is listed.
+- **Helpers:** tonic suggestion with conflict warnings; pace matching (off by default for the LSTM, which follows tempo itself; on for the n-gram); every lossy conversion step is listed.
 - **Experimental, off by default:** maqam tuning (provisional half-flat offsets) and expressive vibrato (rates measured in the
   training recordings); independent toggles with an A/B comparison. Neither has been reviewed by an Arabic-music expert.
 
@@ -60,6 +62,8 @@ Windows: use `.venv\Scripts\python.exe` and `New-Item -ItemType Directory -Force
 npm --prefix app/frontend ci && npm --prefix app/frontend run dev
 ```
 Open <http://127.0.0.1:5173/#/studio>. API docs: <http://127.0.0.1:8000/docs>.
+Fallback to the previous configuration (LSTM v1 default, all models visible): start the backend with
+`MAQAM_INFERENCE_CONFIG=inference_config.research_all_models.json` (PowerShell: `$env:MAQAM_INFERENCE_CONFIG='inference_config.research_all_models.json'`).
 
 **Tests**
 ```bash

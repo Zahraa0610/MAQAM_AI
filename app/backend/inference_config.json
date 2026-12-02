@@ -1,43 +1,51 @@
 {
-  "note": "Models and decoding presets served by the studio. Presets come from the validation-only studies in models/generation_study_v1 and _v2 (see docs/archive/phase2_report.md). LSTM v1 stays the default: v2 predicts held-out events better but its generated continuations were not closer to human statistics. The temperature slider overrides only the preset's temperature. Changing this file never changes trained weights. The 'pitch \u00d7 interval' n-gram (models/motion_ngram_v1, docs/DIRECTION_NGRAM_STUDY.md) is a selectable baseline: it predicts validation pitches better than LSTM v1 but its free continuations are further from human statistics, so it is not the default.",
+  "note": "Final demonstration configuration (2026-12-02). The studio shows two models: the selected LSTM v3 checkpoint (v3_stretch_moderate_s42; default) and the pitch x interval n-gram baseline. Models marked hidden are still loaded on request by id (API) and serve as internal fallbacks, but are not shown in the studio. No checkpoint, result or study was removed. Evidence and limitations: docs/FINAL_MODEL_SELECTION_STUDY.md. The previous configuration (LSTM v1 default, six visible models) is kept as inference_config.research_all_models.json; start the backend with MAQAM_INFERENCE_CONFIG=inference_config.research_all_models.json to use it. v3 was NOT part of the frozen final test benchmark (docs/FINAL_EVALUATION.md).",
   "models": [
     {
-      "id": "lstm",
-      "label": "LSTM v1",
-      "kind": "lstm",
-      "path": "models/lstm_v1/best.pt"
-    },
-    {
-      "id": "lstm_v2",
-      "label": "LSTM v2 (longer training)",
-      "kind": "lstm",
-      "path": "models/lstm_v2/lstm_v2_long/best.pt"
-    },
-    {
-      "id": "v3_main",
-      "label": "LSTM v3 (experimental)",
-      "kind": "lstm_v3",
-      "path": "models/v3/v3_main/best.pt"
-    },
-    {
       "id": "v3_stretch_moderate_s42",
-      "label": "LSTM v3 stretch (experimental)",
+      "label": "MAQAM AI — LSTM",
+      "description": "Our neural model. It learned phrasing, note lengths, rests and legato or detached articulation from the Taqāsīm performances, and follows the pace of your melody.",
       "kind": "lstm_v3",
-      "path": "models/v3/v3_stretch_moderate_s42/best.pt"
-    },
-    {
-      "id": "ngram",
-      "label": "n-gram",
-      "kind": "ngram"
+      "path": "models/v3/v3_stretch_moderate_s42/best.pt",
+      "rhythm_match_default": false
     },
     {
       "id": "ngram_pitch_interval",
-      "label": "n-gram: pitch \u00d7 interval (new baseline)",
+      "label": "N-gram — Statistical baseline",
+      "description": "A statistical baseline that counts short patterns of pitches and melodic intervals. Useful for comparison; its rhythm is simpler.",
       "kind": "motion_product",
-      "path": "models/motion_ngram_v1/selection/models"
+      "path": "models/motion_ngram_v1/selection/models",
+      "rhythm_match_default": true
+    },
+    {
+      "id": "lstm",
+      "label": "LSTM v1 (internal fallback)",
+      "kind": "lstm",
+      "path": "models/lstm_v1/best.pt",
+      "hidden": true
+    },
+    {
+      "id": "lstm_v2",
+      "label": "LSTM v2 (research)",
+      "kind": "lstm",
+      "path": "models/lstm_v2/lstm_v2_long/best.pt",
+      "hidden": true
+    },
+    {
+      "id": "v3_main",
+      "label": "LSTM v3 main (research)",
+      "kind": "lstm_v3",
+      "path": "models/v3/v3_main/best.pt",
+      "hidden": true
+    },
+    {
+      "id": "ngram",
+      "label": "pitch n-gram (research baseline)",
+      "kind": "ngram",
+      "hidden": true
     }
   ],
-  "default_model": "lstm",
+  "default_model": "v3_stretch_moderate_s42",
   "presets": {
     "balanced": {
       "temperature": 1.0,
@@ -52,6 +60,6 @@
     "default": true,
     "strength": 1.0,
     "max_factor": 2.5,
-    "note": "Bounded pace matching (src/rhythm.py), chosen on validation in models/rhythm_study_v1. Scales decoded note/rest durations toward the prompt pace; pitches and event order are unchanged."
+    "note": "Bounded pace matching (src/rhythm.py), chosen on validation in models/rhythm_study_v1 for the v1-style models. A model's rhythm_match_default overrides the global default in the studio (v3 follows tempo itself; see docs/FINAL_MODEL_SELECTION_STUDY.md)."
   }
 }

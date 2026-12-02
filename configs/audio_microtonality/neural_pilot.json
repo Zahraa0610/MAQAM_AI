@@ -1,0 +1,12 @@
+{
+  "name": "neural_pilot",
+  "comment": "Lightweight configuration: run first. Cross-corpus (Cairo 1932) evaluation of the level-E cents head.",
+  "seed": 42,
+  "emb": 16, "hidden": 32, "layers": 1, "dropout": 0.2,
+  "lr": 0.003, "weight_decay": 0.0001,
+  "batch": 32, "chunk": 64,
+  "max_epochs": 40, "patience": 6,
+  "huber_delta": 20.0,
+  "loss_weights": {"pitch": 1.0, "dur": 0.5, "cents": 1.0},
+  "cents_weight_grid": [1.0, 4.0]
+}
