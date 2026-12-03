@@ -64,7 +64,8 @@ continuations. Each continuation can be heard, compared, and downloaded as MIDI 
 
 **Main limitations** (detail in §E):
 - Prof. Joseph Bakarji (instructor, AI and music) reviewed and confirmed the output informally and noted that a bigger dataset would
-  allow improvements ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)); no blinded listening ratings yet.
+  allow improvements ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)). Preliminary musician survey (n = 2, 2026-12-03): 2/2 usable with minor editing, maqam
+  authenticity 4.92/5, rhythm 4.00/5 ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)); no blinded study with ≥ 3 raters yet.
 - Characteristic Bayati notes fade over longer continuations.
 - Fast ornaments and expressive timing are not modelled.
 - Tuning offsets are provisional.
@@ -297,7 +298,7 @@ All items below are implemented and covered by automated tests unless stated oth
 | Tuning experiments | Study of where the half-flats went (lost at transcription; key choice already encodes Rast's ascending/descending B); provisional offsets with context guard | [MICROTONAL_SOLUTION_STUDY.md](MICROTONAL_SOLUTION_STUDY.md), `tests/test_microtonal.py` |
 | Microtonal playback | Opt-in studio toggle, banner, adjusted-note drawing, A/B button; tuned WAV measured 43–49 ¢ low on E and under 0.5 ¢ change on C | e2e test, `tuning.test.ts` |
 | Pitch-bend MIDI export | Explicit ±2-semitone bend range per channel, bends decoded within 0.004 ¢, notes identical to 12-tone | backend tests, e2e test |
-| Blind listening packages | Three packages, all with private answer keys and rating sheets; **no ratings returned yet** | see below |
+| Blind listening packages | Three packages, all with private answer keys and rating sheets; **no package ratings returned yet**; separate Google Forms survey (n = 2): [MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md) | see below |
 | Direction / interval n-grams (2026-12-01) | Direction, signed-interval and product n-grams; order selection N = 1–6 (paired one-SE rule re-derives N = 4); generation comparison; product served in the studio | [DIRECTION_NGRAM_STUDY.md](DIRECTION_NGRAM_STUDY.md), `tests/test_motion_ngram.py` |
 | Data-efficiency study (2026-12-01) | Nested leakage-group subsets 25–100%, n-grams × 5 draws, LSTM × 2 runs | [DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md) |
 | Pitch-bend study and vibrato layer (2026-12-01) | Source bends are ornaments in 23/159 files; training-only vibrato profile; MIDI bend trajectories with read-back check; studio toggle and A/B; blinded four-condition package | [EXPRESSIVE_PITCH_BEND_STUDY.md](EXPRESSIVE_PITCH_BEND_STUDY.md), backend + browser tests |
@@ -332,7 +333,8 @@ once the sheets are returned:
 
 ## E. Musical quality and limitations
 
-**No blinded listening ratings yet** (one informal instructor review: [EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)). Everything below comes from symbolic statistics, and
+**No blinded listening study with ≥ 3 raters yet** (one informal instructor review: [EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md); a
+two-musician survey: [MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md), which rated rhythm lowest and named sudden jumps). Everything below comes from symbolic statistics, and
 none of it shows musical quality by itself.
 
 ### Melodic coherence and autoregressive drift

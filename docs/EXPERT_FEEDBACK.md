@@ -30,8 +30,11 @@ Recorded on 2 December 2026 from the email itself.
 ## How this evidence is used
 
 - It is an **informal, unblinded expert review by the course instructor**, not the pre-registered blind listening study
-  (≥ 3 raters including an Arabic-music expert, paired Wilcoxon). Model selection rules are therefore unchanged: LSTM v1 stays the default
-  by the documented fallback and by the validation and test results ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)).
+  (≥ 3 raters including an Arabic-music expert, paired Wilcoxon). It did not decide the default model: the studio default is LSTM v3, chosen on validation evidence
+  ([FINAL_MODEL_SELECTION_STUDY.md](FINAL_MODEL_SELECTION_STUDY.md)); LSTM v1 is the fallback evaluated on the frozen test
+  ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)). The review predates the pitch × interval n-gram and the vibrato layer.
+- **Separate musician survey (2026-12-03, n = 2):** [MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md). Prof. Bakarji is not counted
+  among those respondents.
 - It does not review the provisional maqam tuning offsets or the vibrato settings by an Arabic-music specialist; those stay experimental.
 - **The dataset comment agrees with our measurements:** the data-efficiency study shows every model improving steadily up to 100% of the
   139 training performances, with no plateau, and rare notes (where Bayati's colour lives) suffering most from scarcity

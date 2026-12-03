@@ -1,0 +1,25 @@
+maqam,prompt,sample,criterion,rating_1_count,rating_2_count,rating_3_count,rating_4_count,rating_5_count,n_ratings,mean_rating
+Rast,1,A,Melodic coherence,0,0,0,2,0,2,4.0
+Rast,1,A,Maqam authenticity,0,0,0,0,2,2,5.0
+Rast,1,A,Continuity with the input melody,0,0,0,2,0,2,4.0
+Rast,1,A,Rhythmic naturalness,0,0,1,1,0,2,3.5
+Rast,1,B,Melodic coherence,0,0,0,2,0,2,4.0
+Rast,1,B,Maqam authenticity,0,0,0,0,2,2,5.0
+Rast,1,B,Continuity with the input melody,0,0,0,1,1,2,4.5
+Rast,1,B,Rhythmic naturalness,0,0,1,0,1,2,4.0
+Rast,1,C,Melodic coherence,0,0,0,2,0,2,4.0
+Rast,1,C,Maqam authenticity,0,0,0,0,2,2,5.0
+Rast,1,C,Continuity with the input melody,0,0,0,1,1,2,4.5
+Rast,1,C,Rhythmic naturalness,0,0,0,2,0,2,4.0
+Bayati,1,A,Melodic coherence,0,0,0,2,0,2,4.0
+Bayati,1,A,Maqam authenticity,0,0,0,1,1,2,4.5
+Bayati,1,A,Continuity with the input melody,0,0,1,1,0,2,3.5
+Bayati,1,A,Rhythmic naturalness,0,0,1,1,0,2,3.5
+Bayati,1,B,Melodic coherence,0,0,0,1,1,2,4.5
+Bayati,1,B,Maqam authenticity,0,0,0,0,2,2,5.0
+Bayati,1,B,Continuity with the input melody,0,0,0,1,1,2,4.5
+Bayati,1,B,Rhythmic naturalness,0,0,0,2,0,2,4.0
+Bayati,1,C,Melodic coherence,0,0,0,1,1,2,4.5
+Bayati,1,C,Maqam authenticity,0,0,0,0,2,2,5.0
+Bayati,1,C,Continuity with the input melody,0,0,0,2,0,2,4.0
+Bayati,1,C,Rhythmic naturalness,0,0,0,0,2,2,5.0

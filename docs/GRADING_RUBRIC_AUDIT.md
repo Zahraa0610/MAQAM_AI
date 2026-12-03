@@ -1,6 +1,6 @@
 # Grading rubric audit (EECE 490/690 application rubric)
 
-*Self-assessment, updated 2026-12-02 after the final product decision, against the 13 application criteria (0 / 1 / 3 / 5).*
+*Self-assessment, updated 2026-12-03 (preliminary musician survey added; scores unchanged), against the 13 application criteria (0 / 1 / 3 / 5).*
 
 **How the scores were set:**
 - Scores are deliberately conservative: 5 only where the specific check for full credit has been verified.
@@ -16,12 +16,12 @@
 
 | # | Criterion | Provisional | Main evidence | Change since 2026-12-01 |
 |---|---|---|---|---|
-| 1 | User and problem | **1** | named user and task; no recorded real-musician workflow | none (still no user evidence) |
+| 1 | User and problem | **1** | named user and task; two musicians' survey responses; no traced real-musician workflow | survey added; score unchanged (no workflow traced) |
 | 2 | Definition of success | **3** | metrics tied to the musician's outcome; decision rules fixed before results; no observed acceptance condition | final-selection rules pre-registered |
 | 3 | Current alternative | **3** | n-gram vs LSTM v1 on identical tasks, seeds and decoding, validation and test; paired CIs | product (v3) not directly compared with the visible n-gram (§3) |
 | 4 | ML design decision | **5** | controlled ablations; isolation of what v3 adds (rhythm/articulation); combinations rejected; simplest adequate design kept | strengthened |
 | 5 | Data and test validity | **5** | performance/leakage-group splits; training-only statistics; direct leakage audit; test guard; v3 selection on validation only | v3 selection added |
-| 6 | Measured user outcome | **3** | held-out comparisons with counts and CIs (v1 on test; v3 on validation); no listener outcome | caveat added (§6) |
+| 6 | Measured user outcome | **3** | held-out comparisons with counts and CIs (v1 on test; v3 on validation); musician survey n = 2: 2/2 usable with minor editing | survey added; score unchanged (n = 2, samples not mapped to models) |
 | 7 | Failure analysis | **5** | Bayati colour fading measured; five mitigations tested; remaining rate and human action stated | +2 mitigations tested (reranking, model combination) |
 | 8 | Approved constraint | **5** | learning curves under scarce data with replicates; CPU latency measured | CPU latency re-measured with the v3 default |
 | 9 | Responsible ML | **5** | three topics with evidence; most consequential risk audited; mitigation tested and rejected; residual risk | dataset permission documented |
@@ -33,7 +33,7 @@
 
 **Where a reviewer could reasonably score us lower:**
 1. **Criteria 3, 6 and 12:** the product model is not the model that passed the frozen test.
-2. **Criterion 6:** no listener outcome exists.
+2. **Criterion 6:** the listener outcome is two respondents, and samples are not yet mapped to models.
 3. **Criterion 8:** if latency rather than data scarcity is taken as the approved constraint, the evidence is a measurement,
    not a trade-off study.
 
@@ -49,12 +49,14 @@
 **Evidence:**
 - **User:** composers and students of Arabic music facing a creative block in Rast or Bayati (README, reviewer guide).
 - **Current workflow** (improvise by ear, ask a teacher, consult recordings; Western tools ignore maqam): this is **our
-  hypothesis**. No interview, observation or survey has been recorded.
+  hypothesis**. No interview or observation has been recorded.
+- **Survey (2026-12-03):** two musicians (oud, qanun; one with nine years' experience) rated continuations and found them usable
+  with minor editing ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)). This is user feedback on the output, not a traced workflow.
 - **Expert contacts:** the dataset author's advice ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)) concerns data and evaluation, and
   Prof. Bakarji's review concerns output quality. Neither is user-workflow evidence.
 
 **Missing for 3:**
-- Trace one real musician's case using the guide below, and record the answers in `docs/user_evidence/` (does not exist).
+- Trace one real musician's case using the guide below, and record the answers in `docs/user_evidence/`.
 
 **Interview / observation guide (15 min):**
 1. When did you last get stuck continuing a melody in a maqam? Which maqam?
@@ -147,15 +149,17 @@
   - pitch distance 0.123 [0.102, 0.240] and rhythm distance 0.884, against v1's 0.217 and 1.442;
   - Bayati colour 6.0% vs human 15.1%.
 - **Expert review:** Prof. Bakarji confirmed the earlier outputs informally (unblinded).
+- **Musician survey (2026-12-03, n = 2):** two musicians (an oud player and a qanun player) rated one Rast and one Bayati prompt with three anonymous samples each: both said the continuations were **usable with minor editing (2/2)**; mean maqam authenticity 4.92/5, coherence 4.17, continuity 4.17, rhythm 4.00 (12 ratings each). Samples are not yet mapped to models, so these are not v3-specific scores ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md);
+  `python docs/user_evidence/verify_survey.py`).
 
 **Caveats:**
 - **v3's held-out data was also used for selection.** Its validation numbers are selection evidence, not an independent final test.
-- **No usefulness measure:** actual usefulness to users and blinded listener ratings are not measured. The 2026-12-03 package
-  for Prof. Bakarji is prepared; its result is one informal opinion.
+- **Usefulness is self-reported by two people:** no export, editing task or time saving was observed, and the exact audio behind
+  each anonymous sample is not verified against an answer key.
 
 **Missing for 5:**
-- an observed acceptance condition;
-- listener ratings.
+- an observed acceptance condition (a musician keeping or editing a continuation in a real task);
+- listener ratings from ≥ 3 raters with samples mapped to models.
 
 ## 7. Failure analysis — provisional 5
 
