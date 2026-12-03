@@ -17,7 +17,7 @@ benchmark (which compared v1, v2 and the n-grams). Roadmap slide text: [FINAL_MO
 | 5:45 | Constraint: scarce data | Learning curves: pitch × interval on 25% of the data matches the original n-gram on 100% (2.12 vs 2.14 pitch bits/note); rare notes suffer most (see data-efficiency figure). |
 | 6:45 | Professor's question 2: pitch bends | Source bends exist in 23/159 files (one group, mostly violin) and are vibrato, not microtones (99.6% of half-flat notes start at 0 ¢). Data-derived vibrato layer, off by default, separate from tuning. |
 | 7:30 | Demo | (§3) |
-| 9:00 | Responsible ML + limits | Copies less than human continuations do; wrong maqam label undetectable (audit); Bayati colour fades in every model (v3 6% vs human 15%); v3 has validation evidence only; no blinded ratings yet (Bakarji session 3 Dec); dataset use recommended and approved by its author (Dr. Al-Ghawanmeh), data and checkpoints kept private. |
+| 9:00 | Responsible ML + limits | Copies less than human continuations do; wrong maqam label undetectable (audit); Bayati colour fades in every model (v3 6% vs human 15%); v3 has validation evidence only; musician survey n = 2 (2/2 usable with minor editing; authenticity 4.92/5, rhythm 4.00/5 lowest), samples not yet mapped to models; dataset use recommended and approved by its author (Dr. Al-Ghawanmeh), data and checkpoints kept private. |
 | 9:40 | Recommendation | Idea generator for Rast/Bayati sketches, 16–48 events, MAQAM AI — LSTM (v3), T = 1; edit and judge by ear; not a reference for intonation. Withdraw v3 as default if listeners prefer v1 or the n-gram (one config switch). |
 
 Each team member: explain your own contribution, defend **one technical choice with evidence**, and say **what would change your
@@ -60,8 +60,10 @@ pipeline). Agree on the split before Friday.
 - **How do we know the model preserves the maqam?** Pitch-class distance to the maqam's training profile, rare-note share (LSTM v1 4.1%
   vs human 7.7%) and Bayati colour (6% vs 13.8% — a known failure). Ratings by an expert are still missing.
 - **Evidence of usefulness?** Prof. Bakarji reviewed and confirmed the output, noting that a bigger dataset would help — consistent with our
-  learning curves (no plateau at 100%). Beyond that, symbolic proxies only; blinded listening packages are ready but no ratings returned; this is
-  our main open item.
+  learning curves (no plateau at 100%). Two musicians (oud, qanun) rated one Rast and one Bayati prompt: both found continuations usable with minor
+  editing; maqam authenticity 4.92/5, rhythm lowest at 4.00/5; comments praised staying in the maqam and named rhythm and sudden jumps
+  ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)). Say clearly: n = 2, descriptive, and A/B/C not yet mapped to models, so no
+  model-preference claim. A larger blinded study remains our main open item.
 - **How does limited data affect performance?** See the learning curves: n-gram pitch prediction worsens by 0.51 bits/note from 100% to
   25% of the data (2.14 → 2.65); rare notes worst (4.2 → 5.6 bits); interval sharing cuts the loss to 0.23–0.29 bits.
 - **When should someone not use it?** Maqams other than Rast/Bayati, polyphonic input, as a reference for intonation or authentic

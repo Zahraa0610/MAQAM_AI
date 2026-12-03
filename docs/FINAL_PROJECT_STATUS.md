@@ -7,8 +7,12 @@ frontend 36/36 + build; browser 12/12; `src.reliability_check` 54/54 with the v3
 continuations; `src.verify_setup` all artifacts present (rebuilt n-gram `.gz` files differ only by gzip timestamp). Evidence map:
 [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); rubric self-assessment: [GRADING_RUBRIC_AUDIT.md](GRADING_RUBRIC_AUDIT.md).
 
-**Remaining before submission (2026-12-02):** Bakarji listening session (package `dist/MAQAM_AI_Bakarji_2026-12-03/`); record the
-feedback in [EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md); one user interview (rubric criterion 1); optional direct validation comparison of
+**Update 2026-12-03:** preliminary musician survey added ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)): two musicians, 2/2
+usable with minor editing, maqam authenticity 4.92/5, rhythm 4.00/5 (lowest); samples not yet mapped to models. Live demo:
+<https://maqam-ai-d5qf.onrender.com/#/studio>.
+
+**Remaining before submission (updated 2026-12-03):** map the survey's A/B/C samples to models with the answer key, if available;
+record any further Bakarji feedback in [EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md); one user interview (rubric criterion 1); optional direct validation comparison of
 v3 vs the pitch × interval n-gram; private checkpoint access for the instructor; commit and push the final branch; submit the GitHub URL
 by midnight on 4 December. Items in §4–§5 below that name LSTM v1 as the default are superseded by the update above.
 

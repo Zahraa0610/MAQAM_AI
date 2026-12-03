@@ -278,8 +278,9 @@ pre-existing behaviour).
 - **Fading Bayati colours:** characteristic Bayati colours (Hijaz/Saba notes) fade during long continuations in every
   model, including v3 (about 6% vs 15% for musicians). Scheduled sampling, modulation oversampling, reranking and
   model combination all failed to fix this.
-- **Proxy metrics:** the statistics are symbolic proxies. No blinded musician ratings exist yet. The team's preference
-  for v3 is informal and unblinded.
+- **Proxy metrics:** the statistics are symbolic proxies. A two-musician survey (2026-12-03) found continuations usable
+  with minor editing ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)), but its samples are not mapped to models, so it does not
+  compare v3 with other models. The team's preference for v3 is informal and unblinded.
 - **Unreviewed tuning and vibrato:** maqam tuning uses provisional textbook offsets, which matched the 1932 Cairo
   recordings within a few cents ([AUDIO_MICROTONALITY_EXPERIMENT.md](AUDIO_MICROTONALITY_EXPERIMENT.md)). Vibrato uses
   training-derived statistics. Neither has been reviewed by an Arabic-music expert.

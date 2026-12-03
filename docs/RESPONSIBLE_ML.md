@@ -23,7 +23,8 @@
   group's (transcribed) practice ([EXPRESSIVE_PITCH_BEND_STUDY.md](EXPRESSIVE_PITCH_BEND_STUDY.md)).
 - **Mitigations in place:** tuning and vibrato are opt-in and labelled "experimental, not reviewed by an expert"; the studio banner says
   playback is a simple 12-tone synth, not an oud; Rast and Bayati only.
-- **Remaining:** no Arabic-music expert has reviewed outputs, offsets or ornaments (listening packages ready, ratings not returned).
+- **Remaining:** two musicians (oud, qanun) rated outputs in a preliminary survey (maqam authenticity 4.92/5, n = 2;
+  [MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)), but no Arabic-music expert has reviewed the tuning offsets or ornaments.
 
 ## B. Copyright, licensing and memorization
 

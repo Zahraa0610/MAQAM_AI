@@ -38,7 +38,8 @@ final model decision: [docs/FINAL_MODEL_SELECTION_STUDY.md](docs/FINAL_MODEL_SEL
 | 54/54 end-to-end API cases (re-run 2026-12-02 with the v3 default) and 12/12 browser tests behave as expected; ≤ 0.72 s per request on CPU (64 events × 4 continuations) | [RELIABILITY_TEST_REPORT.md](docs/RELIABILITY_TEST_REPORT.md) |
 
 Prof. Joseph Bakarji (instructor, AI and music) reviewed and confirmed the output and noted that a bigger dataset would allow improvements
-([EXPERT_FEEDBACK.md](docs/EXPERT_FEEDBACK.md)). No blinded listening study has been completed yet, so the quality statements above are symbolic proxies.
+([EXPERT_FEEDBACK.md](docs/EXPERT_FEEDBACK.md)). In a preliminary musician survey (2026-12-03), two musicians (an oud player and a qanun player) rated one Rast and one Bayati prompt with three anonymous samples each: both said the continuations were **usable with minor editing (2/2)**; mean maqam authenticity 4.92/5, coherence 4.17, continuity 4.17, rhythm 4.00 (12 ratings each). Samples are not yet mapped to models, so these are not v3-specific scores ([MUSICIAN_EVALUATION_RESULTS.md](docs/user_evidence/MUSICIAN_EVALUATION_RESULTS.md)). With n = 2 this is
+descriptive evidence only; the other quality statements above are symbolic proxies.
 
 ## Setup (≈ 10 minutes plus downloads)
 

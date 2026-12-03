@@ -1,6 +1,6 @@
 # Reviewer guide (first ten minutes)
 
-*Updated 2026-12-02 for the final product configuration. Criterion-by-criterion evidence: [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).*
+*Updated 2026-12-03 (musician survey added); 2026-12-02 for the final product configuration. Criterion-by-criterion evidence: [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).*
 
 ## 1. Who has the problem and what MAQAM AI lets them do
 
@@ -129,8 +129,9 @@ before the test set was read once.
 
 **Listening evidence:**
 - Prof. Joseph Bakarji reviewed and confirmed earlier outputs informally ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)).
-- No blinded listening study has been completed, and no Arabic-music specialist has rated the outputs.
-- A listening session with Prof. Bakarji on the final configuration is planned for 3 December.
+- **Preliminary musician survey (2026-12-03):** two musicians (an oud player and a qanun player) rated one Rast and one Bayati prompt with three anonymous samples each: both said the continuations were **usable with minor editing (2/2)**; mean maqam authenticity 4.92/5, coherence 4.17, continuity 4.17, rhythm 4.00 (12 ratings each). Samples are not yet mapped to models, so these are not v3-specific scores ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)).
+  Verify the arithmetic with `python docs/user_evidence/verify_survey.py`.
+- The pre-registered blinded study (≥ 3 raters including an Arabic-music expert, verified answer key) is not complete.
 
 **Models:**
 - The product model v3 has validation evidence only; the frozen test set evaluated v1, v2 and the n-grams.
