@@ -183,9 +183,13 @@ class InferenceService:
         data = self._decode(request)
         engine = self.engine()
         try:
+            rhythm_match = request.rhythm_match
+            if rhythm_match is None:   # same per-model default as the studio (v3 follows tempo itself)
+                spec = next((m for m in self.config['models'] if m['id'] == (request.model or self.config['default_model'])), {})
+                rhythm_match = spec.get('rhythm_match_default')
             return engine.continue_midi(data, request.maqam, request.model, request.preset, request.temperature,
                                         request.length, request.candidates, request.seed, request.tonic_pitch_class,
-                                        request.rhythm_match)
+                                        rhythm_match)
         except ValueError as error:
             code = getattr(error, 'code', None)
             if code is None:

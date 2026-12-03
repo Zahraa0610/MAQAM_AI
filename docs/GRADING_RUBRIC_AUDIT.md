@@ -1,146 +1,254 @@
 # Grading rubric audit (EECE 490/690 application rubric)
 
-*Self-assessment on 2026-12-01 against the 13 application criteria (0 / 1 / 3 / 5). Scores are provisional and deliberately
-conservative: full points only where the specific check has been verified. The instructor's 35 team points and the individual
-10 presentation points are not estimated.*
+*Self-assessment, updated 2026-12-02 after the final product decision, against the 13 application criteria (0 / 1 / 3 / 5).*
 
-| # | Criterion | Provisional | Main evidence |
-|---|---|---|---|
-| 1 | User and problem | **1** | named user and task; no recorded real-musician workflow yet |
-| 2 | Definition of success | **3** | metrics tied to the musician's outcome; pre-registered decision rules; acceptance condition not yet observed with users |
-| 3 | Current alternative | **3** | n-gram baseline vs LSTM on identical tasks, seeds and decoding, paired CIs |
-| 4 | ML design decision | **5** | controlled order selection, representation and product ablations; simplest adequate design kept |
-| 5 | Data and test validity | **5** | performance/leakage-group splits; training-only statistics; direct leakage audit |
-| 6 | Measured user outcome | **3** | held-out (validation) comparison with counts and CIs; test run and listener outcome pending |
-| 7 | Failure analysis | **5** | Bayati-colour fading measured; three mitigations tested; remaining failure and human action stated |
-| 8 | Approved constraint | **5** | learning curves under scarce data with replicates; operating limits stated |
-| 9 | Responsible ML | **5** | three topics with evidence; most consequential risk audited; mitigation tested and rejected; residual risk |
-| 10 | Working application | **3** (5 open) | complete workflow verified by browser tests; reviewer fresh task prepared, needs checkpoint access |
-| 11 | End-to-end reliability | **5** | 54 ordinary/difficult/invalid/operational cases; repeated use; missing-artifact failure → refusal |
-| 12 | Recommendation and depth | **5** | decisions traced from finding → follow-up test → recommendation |
-| 13 | Independent reproduction | **3** (5 open) | commands, manifest hashes, frozen inputs; internal re-run within tolerance; independent re-run needs access |
-| | **Raw total** | **51 / 65** | **scaled: 51 × 55/65 ≈ 43.2 / 55** |
+**How the scores were set:**
+- Scores are deliberately conservative: 5 only where the specific check for full credit has been verified.
+- A check blocked by private access stays open and is scored at the level we can prove.
+- The instructor's 35 team points and the individual 10 presentation points are not estimated.
+- File-by-file evidence and commands: [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md). Previous version (2026-12-01): git history.
+
+**Context for every criterion:**
+- The **product model** is LSTM v3 `v3_stretch_moderate_s42`, chosen on **validation** evidence
+  ([FINAL_MODEL_SELECTION_STUDY.md](FINAL_MODEL_SELECTION_STUDY.md)).
+- The **frozen, once-only test benchmark** ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)) compared LSTM v1, LSTM v2 and two n-grams.
+  v3 was **not** in it, so test-set claims apply to LSTM v1 only.
+
+| # | Criterion | Provisional | Main evidence | Change since 2026-12-01 |
+|---|---|---|---|---|
+| 1 | User and problem | **1** | named user and task; no recorded real-musician workflow | none (still no user evidence) |
+| 2 | Definition of success | **3** | metrics tied to the musician's outcome; decision rules fixed before results; no observed acceptance condition | final-selection rules pre-registered |
+| 3 | Current alternative | **3** | n-gram vs LSTM v1 on identical tasks, seeds and decoding, validation and test; paired CIs | product (v3) not directly compared with the visible n-gram (§3) |
+| 4 | ML design decision | **5** | controlled ablations; isolation of what v3 adds (rhythm/articulation); combinations rejected; simplest adequate design kept | strengthened |
+| 5 | Data and test validity | **5** | performance/leakage-group splits; training-only statistics; direct leakage audit; test guard; v3 selection on validation only | v3 selection added |
+| 6 | Measured user outcome | **3** | held-out comparisons with counts and CIs (v1 on test; v3 on validation); no listener outcome | caveat added (§6) |
+| 7 | Failure analysis | **5** | Bayati colour fading measured; five mitigations tested; remaining rate and human action stated | +2 mitigations tested (reranking, model combination) |
+| 8 | Approved constraint | **5** | learning curves under scarce data with replicates; CPU latency measured | CPU latency re-measured with the v3 default |
+| 9 | Responsible ML | **5** | three topics with evidence; most consequential risk audited; mitigation tested and rejected; residual risk | dataset permission documented |
+| 10 | Working application | **3** (5 open) | complete workflow verified by browser and API tests; reviewer fresh task needs checkpoint access | re-verified with v3 default |
+| 11 | End-to-end reliability | **5** | 54 ordinary/difficult/invalid/operational cases, repeated use, missing-artifact refusal | re-run 54/54 with v3 default |
+| 12 | Recommendation and depth | **5** | decisions traced from finding → follow-up test → recommendation | v1 → v3 decision traced |
+| 13 | Independent reproduction | **3** (5 open) | commands, manifest hashes, frozen inputs; internal re-run identical; independent re-run needs access | v3 checkpoint added to the manifest |
+| | **Raw total** | **51 / 65** | **scaled: 51 × 55/65 ≈ 43.2 / 55** | unchanged |
+
+**Where a reviewer could reasonably score us lower:**
+1. **Criteria 3, 6 and 12:** the product model is not the model that passed the frozen test.
+2. **Criterion 6:** no listener outcome exists.
+3. **Criterion 8:** if latency rather than data scarcity is taken as the approved constraint, the evidence is a measurement,
+   not a trade-off study.
 
 ---
 
 ## 1. User and problem — provisional 1
 
-- **Requires:** a named user and task (1); one real case traced through the current workflow, its decision and consequence (3);
-  representative records showing who faces it, how often, and the cost (5).
-- **Evidence:** user = composers and students of Arabic music facing a creative block in Rast/Bayati (proposal, poster, README).
-  The workflow description (improvise by ear, ask a teacher, consult recordings; Western tools ignore maqam) is **our hypothesis**:
-  no interview, observation or survey has been recorded.
-- **Missing for 3:** trace one real musician's case. Use the interview guide below with one composer/student before the presentation
-  and record answers in `docs/user_evidence/` (not created yet: no evidence exists).
-- **Interview / observation guide (15 min):** (1) When did you last get stuck continuing a melody in a maqam? Which maqam? (2) What did
-  you do next, step by step, and how long did it take? (3) What decided which continuation you kept? (4) What did it cost you (time,
-  abandoned pieces, need for a teacher)? (5) How often does this happen per month? (6) [After 5 min with the studio on their own
-  melody] Was any suggestion usable as-is, usable after editing, or useless? Why? (7) What would make you stop trusting it?
+**Requires:**
+- a named user and task (1);
+- one real case traced through the current workflow, with its decision and consequence (3);
+- representative records showing who faces the problem, how often, and the cost (5).
+
+**Evidence:**
+- **User:** composers and students of Arabic music facing a creative block in Rast or Bayati (README, reviewer guide).
+- **Current workflow** (improvise by ear, ask a teacher, consult recordings; Western tools ignore maqam): this is **our
+  hypothesis**. No interview, observation or survey has been recorded.
+- **Expert contacts:** the dataset author's advice ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)) concerns data and evaluation, and
+  Prof. Bakarji's review concerns output quality. Neither is user-workflow evidence.
+
+**Missing for 3:**
+- Trace one real musician's case using the guide below, and record the answers in `docs/user_evidence/` (does not exist).
+
+**Interview / observation guide (15 min):**
+1. When did you last get stuck continuing a melody in a maqam? Which maqam?
+2. What did you do next, step by step, and how long did it take?
+3. What decided which continuation you kept?
+4. What did it cost you (time, abandoned pieces, need for a teacher)?
+5. How often does this happen per month?
+6. *[After 5 min with the studio on their own melody]* Was any suggestion usable as is, usable after editing, or useless? Why?
+7. What would make you stop trusting it?
 
 ## 2. Definition of success — provisional 3
 
-- **Evidence:** the musician needs continuations that sound like the chosen maqam, join the input and are not copies. Metrics follow
-  that: distance of continuation statistics to the musicians' own continuations of the same prompts (14 statistics: motion, range,
-  repetition, pitch-class fit…), maqam pitch-class fit and Bayati colour, copying, and teacher-forced pitch bits/note. Different errors
-  matter differently: leaving the maqam or copying is worse than a dull but plausible line (rare-pitch and copy metrics reported
-  separately). Pre-registered listening rule (≥ 3 raters incl. an expert; paired Wilcoxon on overall preference) in
-  [v3_experiment.md](v3_experiment.md); temperature acceptance band defined before results ([temperature study](figures/temperature_study/REPORT.md)).
-- **Missing for 5:** an observable acceptance condition from the workflow (e.g., "a musician keeps or edits at least one of four
-  continuations in ≥ 50% of sessions") measured with users. We do not invent a threshold without user evidence.
+**Evidence:**
+- **What the musician needs:** continuations that sound like the chosen maqam, join the input, and are not copies.
+- **Pitch metrics:** distance of continuation statistics to the musicians' own continuations of the same prompts (14 statistics),
+  maqam pitch-class fit and Bayati colour, copying, and teacher-forced pitch bits/note.
+- **Rhythm metrics:** for the product decision, 6 playback rhythm statistics were added. They include pace error and detached
+  articulation, because rhythm is where v1 and v3 differ most.
+- **Why different errors matter:** leaving the maqam or copying is worse than a dull but plausible line.
+- **Rules fixed in advance:**
+  - [configs/final_selection/study_v1.json](../configs/final_selection/study_v1.json), written before any result;
+  - [FINAL_EVALUATION.md](FINAL_EVALUATION.md) manifest;
+  - [v3_experiment.md](v3_experiment.md) listening rule.
+
+**Missing for 5:**
+- An observable acceptance condition from the workflow, measured with users. For example: "a musician keeps or edits at least
+  one of four continuations in ≥ 50% of sessions".
+- No threshold is invented without user evidence.
 
 ## 3. Current alternative — provisional 3
 
-- **Evidence:** the order-4 Kneser–Ney n-gram is the statistical comparator; all models run on the same 106 validation tasks, 3 seeds,
-  identical decoding (T = 1, register guard), with paired performance-bootstrap CIs; teacher-forced on identical targets
-  ([DIRECTION_NGRAM_STUDY.md](DIRECTION_NGRAM_STUDY.md), [FINAL_EVALUATION.md](FINAL_EVALUATION.md)). Fairness checks: n-gram order chosen
-  by its own validation rule; the strongest n-gram variant we could build (pitch × interval) was added; prediction vs generation
-  separated.
-- **Honest limit:** the n-gram is *not* the musician's current practice. The human continuation of each prompt is used as the reference
-  for what a musician actually played, but a musician's own continuation of *their* melody has not been compared with the tool.
-- **Missing for 5:** implement/observe the current practice (e.g., a musician's own continuations of the same prompts, timed) and compare.
+**Evidence:**
+- **Comparator:** the order-4 Kneser–Ney n-gram and the pitch × interval product n-gram (the strongest n-gram we built; it is the
+  studio's visible baseline).
+- **Same conditions:** the same 106 validation / 100 test tasks, 3 seeds and identical decoding, with paired
+  performance-bootstrap CIs.
+- **Test (once):** LSTM v1 − pitch n-gram **−0.260 [−0.340, −0.161]**; LSTM v1 − pitch × interval **−0.155 [−0.219, −0.059]**.
+- **Fairness:** the n-gram order was chosen by its own validation rule; prediction and generation are reported separately.
+
+**Honest limits:**
+- **Product vs visible baseline:** the product model (v3) was compared with v1 on validation (64 events, 3 seeds), and v1 with
+  the n-grams on validation and test (32 events). **No direct paired comparison of v3 vs the pitch × interval n-gram exists.** The
+  two studies use different lengths, so their distances cannot simply be chained.
+  - **To close it** (validation only, ≈ 5 min CPU): add `{"name": "ngram_pi", "kind": "ngram_pi"}` to a spec file and run
+    `python -m src.final_selection.study full`.
+- **Not the musician's current practice:** the n-gram is not what a musician does today. Human continuations serve as the
+  reference, but a musician's own continuation of *their* melody has not been compared with the tool.
+
+**Missing for 5:**
+- Implement or observe the current practice and compare.
 
 ## 4. ML design decision — provisional 5
 
-- **Order N:** orders 1–6, paired one-SE rule → N = 4 (re-derived), longer contexts add 2.7× entries without gain.
-- **Representation:** pitch vs direction vs interval vs product on the common 374-event space; direction loses interval size (+0.152
-  nats/note worse), interval gains in prediction but loses the maqam in generation (27% rare pitch classes); product restores it.
-- **Model:** LSTM v1 vs v2 (longer training): better perplexity, no gain in generation (−0.001 [−0.031, +0.041]) → simplest adequate
-  model (v1) kept as default. v3 ablations (time-stretch, tempo conditioning, modulation oversampling, scheduled sampling) in
-  [v3_experiment.md](v3_experiment.md), [v3_scheduled_sampling.md](v3_scheduled_sampling.md).
-- **Decoding:** temperature sweep → 1.0–1.1 acceptable; T = 1.0 kept.
+- **Isolation of what v3 adds** ([FINAL_MODEL_SELECTION_STUDY.md §1, §4](FINAL_MODEL_SELECTION_STUDY.md)):
+  - **Hybrid test:** v3 kept the rhythm and articulation while v1 chose the pitches. The hybrid's rhythm statistics become v3's
+    (0.915 vs v3 0.884 vs v1 1.442).
+  - **Size of the gaps:** the v1 − v3 gap is mostly rhythm (+0.558 [+0.435, +0.655]), not pitch (+0.094 [−0.022, +0.217]).
+    v1 has 3% detached notes, against 26% for musicians and 23% for v3.
+- **Simplest adequate design:**
+  - Combining v3 with v1 or the n-gram improved teacher-forced pitch prediction (1.763 → 1.579–1.689 bits/note), but not
+    generation. No variant met the pre-registered rule, so plain v3 was kept.
+  - top-p 0.95 and T = 0.9 increased loops.
+- **Earlier decisions:**
+  - N = 4 by the paired one-SE rule;
+  - pitch vs direction vs interval vs product representation;
+  - v1 vs v2 (better perplexity, no better generation);
+  - v3 ablations (time-stretch, tempo, modulation oversampling, scheduled sampling).
 
 ## 5. Data and test validity — provisional 5
 
-- **Evidence:** 179 performances split 139/20/20 by maqam × group × instrument cell with duplicates and related passages grouped
-  (`configs/taqasim_v1/split_freeze.json`); 106 validation / 100 test tasks frozen with content hashes. Vocabulary, duration edges,
-  pitch-class profiles, motion emissions and the vibrato profile are fitted on training only (code refuses other splits).
-  **Direct audit** ([src/validity_audit.py](../src/validity_audit.py)): counts match documentation; 0 duplicate files; 0 of 164 groups
-  span splits; held-out passages shared with training (max 28 intervals) ≤ the level between unrelated training performances (30);
-  no artifact reports test use. **Point of use:** inference sees only the uploaded melody and user settings (tonic hint computed from
-  the upload); reference continuations are used only for evaluation.
+- **Splits:** 179 performances, 139/20/20 by maqam × group × instrument cell, with duplicates and related passages grouped.
+  The 106 validation and 100 test tasks are frozen with content hashes.
+- **Training-only fitting:** vocabularies, duration edges, profiles, motion emissions and the vibrato profile are fitted on
+  training only.
+- **Direct audit** (`src/validity_audit.py`):
+  - 0 duplicate files;
+  - 0 of 164 groups span splits;
+  - held-out passages shared with training (max 28 intervals) are no longer than those shared between unrelated training
+    performances (30).
+- **Test guard:** 2 approvers plus the manifest hash; outputs are never overwritten.
+- **v3 product selection:** validation only. The study code refuses non-validation tasks (`tests/test_final_selection.py`), and
+  the test performances were never read.
+- **Point of use:** inference sees only the uploaded melody and user settings.
 
 ## 6. Measured user outcome — provisional 3
 
-- **Evidence:** on 106 held-out validation tasks (20 performances, 318 continuations per model): LSTM v1 vs n-gram distance to human
-  0.162 vs 0.478, difference −0.316 [−0.383, −0.234]; Bayati colour 6.0% vs human 13.8%; copying below human level.
-- **Distinctions:** predictive performance (bits/note), musical-quality proxies (distance, colour, copying) and **actual usefulness to
-  users (not measured)** are reported separately.
-- **Confirmatory test run (once, after approval):** LSTM v1 − n-gram −0.260 [−0.340, −0.161] on 100 test tasks; same ranking as validation.
-- **Expert review:** Prof. Joseph Bakarji reviewed and confirmed the output; he noted a bigger dataset would allow improvements
-  ([EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md)). Informal and unblinded, so it complements but does not replace the listening study.
-- **Missing for 5:** an observed user-level acceptance condition and blinded listener ratings (packages ready).
+**Evidence:**
+- **v1 vs n-gram** (validation 106 tasks and test 100 tasks, 3 seeds, counts and CIs): see §3.
+- **Product v3 on validation** (106 tasks × 3 seeds × 64 events):
+  - pitch distance 0.123 [0.102, 0.240] and rhythm distance 0.884, against v1's 0.217 and 1.442;
+  - Bayati colour 6.0% vs human 15.1%.
+- **Expert review:** Prof. Bakarji confirmed the earlier outputs informally (unblinded).
+
+**Caveats:**
+- **v3's held-out data was also used for selection.** Its validation numbers are selection evidence, not an independent final test.
+- **No usefulness measure:** actual usefulness to users and blinded listener ratings are not measured. The 2026-12-03 package
+  for Prof. Bakarji is prepared; its result is one informal opinion.
+
+**Missing for 5:**
+- an observed acceptance condition;
+- listener ratings.
 
 ## 7. Failure analysis — provisional 5
 
-- **Failure:** Bayati's characteristic colour fades in free generation (human 12.6–15.7% per 8-event window vs v3 8.5% → 3.7%; LSTM v1
-  ~5–6%); register drift and loops at low temperature; wrong maqam labels undetected.
-- **Causes / mitigations tested:** teacher-forced v3 predicts the colour at 7.1% vs 8.1% actual → exposure bias, not missing knowledge;
-  modulation oversampling (failed pre-registered check), scheduled sampling vs matched control (pitch −0.022 bits/note but colour still
-  fades; verdict not supported), pitch × interval product (+3.1 pp colour vs pitch n-gram, still below human), temperature (low T →
-  loops 3.3–9.6 vs human 2.9).
-- **Remaining rate and human action:** colour remains at ~half the human rate for every model; users should reject or edit
-  continuations that leave the maqam, lose its colour, loop, or drift after ~32 events ([RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)).
+- **Failure:** Bayati's characteristic colours fade in free generation, in every model (v3 6.0% vs human 15.1% over 64 events).
+  Register drift and loops appear at low temperature, and wrong maqam labels go undetected.
+- **Cause tested:** teacher-forced v3 predicts the colour near the actual rate, so the fade is exposure bias, not missing knowledge.
+- **Mitigations tested** (each against a pre-registered rule):
+  1. modulation oversampling — failed;
+  2. scheduled sampling vs a matched control — not supported;
+  3. chunked reranking — FAIL: loops 20% → 46%;
+  4. model combination — no gain, and it lowered colour;
+  5. temperature — trades fading for loops or foreign notes.
+- **Remaining rate and human action:** colour stays at roughly 40% of the human rate. Users should reject or edit continuations
+  that leave the maqam, lose its colour, loop, or drift ([RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)).
 
-## 8. Approved constraint (limited maqam-labelled data) — provisional 5
+## 8. Approved constraint — provisional 5
 
-- **Evidence:** nested, leakage-group-aware subsets (25/50/75/100%), n-grams × 5 draws and LSTM × 2 runs, validation fixed
-  ([DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md)). Pitch n-gram degrades most (2.65 ± 0.08 → 2.14 pitch bits/note from 25% to 100%);
-  pitch × interval on 25% (2.12 ± 0.04) matches the pitch n-gram on 100%; rare-note prediction is where scarcity hurts most. Operating limits
-  stated in the study. LSTM (v1 architecture, 2 runs): 2.41 → 1.93 pitch bits/note,
-  yet its generations stay closest to human at every fraction (0.19–0.27 vs ≥ 0.47 for n-grams).
+**Limited maqam-labelled data** ([DATA_EFFICIENCY_STUDY.md](DATA_EFFICIENCY_STUDY.md)):
+- nested, leakage-aware subsets of 25–100%, n-grams × 5 draws and LSTM × 2 runs;
+- pitch × interval on 25% of the data matches the pitch n-gram on 100%;
+- rare notes suffer most from scarcity.
+
+**Operating limit — CPU-only latency** (2026-12-02, Windows 11 laptop, v3 default):
+- 0.13 s for 32 events × 1 continuation; 0.42 s for 32 × 4;
+- 0.72 s for the largest request (64 × 4) ([RELIABILITY_TEST_REPORT.md §0](RELIABILITY_TEST_REPORT.md)).
+
+**Where the system stays useful:**
+- Rast and Bayati, 16–48 events.
+- Quality is weakest for long Bayati continuations.
 
 ## 9. Responsible ML — provisional 5
 
-Three topics with project evidence (cultural representation; copyright/licensing/memorization; human control and misleading output).
-Most consequential risk (wrong maqam presented as authoritative) audited on 106 prompts × 2 labels; candidate detector tested and
-rejected (74.5% accuracy, 14–33% false alarms); residual risk and affected users documented ([RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)).
+- **Three topics with project evidence:** cultural representation; copyright, licensing and memorization; human control and
+  misleading output.
+- **Most consequential risk:** a wrong maqam presented as authoritative.
+  - **Audit:** 106 prompts × 2 labels.
+  - **Candidate detector:** tested and rejected (74.5% accuracy, 14–33% false alarms).
+  - Residual risk and affected users are documented ([RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)).
+- **Licensing:** the dataset author approved and recommended our use of the Taqāsīm dataset (email, 28 Oct 2026). Redistribution
+  is not covered, so data and checkpoints stay private.
 
 ## 10. Working application — provisional 3 (5 open for the reviewer)
 
-Complete workflow (upload → validation → tonic hint → generation with 6 models → piano roll → playback, tuning/vibrato A/B → MIDI/WAV)
-verified by 12 browser tests against the real backend and 54 API cases. The fresh representative task with expected result is in
-[REVIEWER_GUIDE.md §2](REVIEWER_GUIDE.md); it needs the private checkpoints (access route §5), so the 5-point check stays open.
+- **Workflow verified on 2026-12-02:** upload → validation → tonic hint → generation (v3 default, 1–4 threads) → piano roll →
+  playback, tuning and vibrato A/B → MIDI/WAV.
+- **Tests:** 12 browser tests against the live backend; 37 backend tests.
+- **Fresh representative task:** [REVIEWER_GUIDE.md §2](REVIEWER_GUIDE.md), with a measured expected result. It needs the private
+  checkpoints (§5 there), so the 5-point check stays open.
 
 ## 11. End-to-end reliability — provisional 5
 
-Ordinary (28), difficult (12), invalid (13) and operational cases, repeated use (20 identical requests → identical output, stable
-latency), missing artifacts → health OK, generation disabled with blockers, 503, UI disables generation; lossy steps disclosed
-([RELIABILITY_TEST_REPORT.md](RELIABILITY_TEST_REPORT.md)). Not implemented: server-side timeout (bounded workload instead).
+**Re-run with the v3 default** (`models/reliability_v2_final/`): **54/54 as expected**.
+
+| Kind | Cases |
+|---|---|
+| Ordinary | 28: all 6 models × 2 maqams + synthetic |
+| Difficult | 12 |
+| Invalid | 12 |
+| Repeated use | 20 identical requests → 1 distinct output, median 0.17 s |
+| Operational | checkpoints/data missing → health 200, generation disabled, 503, UI disables generation |
+
+- Every response's MIDI, tuned MIDI and vibrato MIDI are decoded and checked.
+- **Not implemented:** a server-side timeout (the workload is bounded instead).
 
 ## 12. Recommendation and depth — provisional 5
 
-- **Recommendation:** use MAQAM AI as an idea generator for Rast/Bayati sketches of 16–32 events, LSTM v1, T = 1.0 with the register
-  guard, 12-tone playback by default; listen to several threads; keep the human decision. Do not use it as a reference for maqam
-  intonation or authentic performance, for other maqams, for polyphonic input, or beyond ~32 events without editing; retain the current
-  method (teacher, recordings, own improvisation) for learning a maqam's practice.
-- **Decision traced (n-gram representation):** professor's feedback → direction n-gram (prediction worse) → interval n-gram (prediction
-  better) → generation check reveals maqam loss (27% rare pitch classes) → product mitigation restores it → still behind LSTM v1 in
-  generation → added as a labelled baseline, default unchanged.
-- **Second trace (temperature):** professor's feedback → jump histograms over 11 temperatures → acceptable band 1.0–1.1 → default kept at 1.0.
+**Recommendation:**
+- **Use:** MAQAM AI as an idea generator for Rast/Bayati sketches of 16–48 events, with **MAQAM AI — LSTM (v3)**, T = 1.0, the
+  register guard and 12-tone playback by default.
+- **Workflow:** listen to several threads and keep the human decision.
+- **Fallback:** LSTM v1, the model evaluated on the frozen test set, one configuration switch away.
+- **Do not use it for:** maqam intonation reference, other maqams, polyphonic input, or long continuations without editing.
+- **Withdraw v3 as the default** if listeners or the expert prefer the n-gram or v1, or find v3 musically unacceptable.
+
+**Decision traced (product model):**
+1. **Initial finding:** v3 predicts pitch better and follows tempo (validation), and the team preferred its sound.
+2. **Follow-up:** a controlled study with pre-registered rules. It covered checkpoints, decoding, the v1-pitch/v3-rhythm
+   isolation and model combinations.
+3. **Result:** the difference is mostly rhythm and articulation, and the combinations add nothing.
+4. **Effect on the recommendation:** v3 becomes the product default, v1 is kept as the fallback, and the v3 pace-matching default
+   is changed to off because v3's own timing is closer to the human pace.
+
+**Other traces:**
+- **n-gram representation:** professor's feedback → direction → interval → product → added as the baseline.
+- **Temperature:** sweep → band 1.0–1.1 → default 1.0.
 
 ## 13. Independent reproduction — provisional 3 (5 open)
 
-Commands for every result, frozen manifests and hashes ([REVIEWER_ARTIFACT_MANIFEST.json](REVIEWER_ARTIFACT_MANIFEST.json),
-`python -m src.verify_setup`), records with seeds and git commit. An internal re-run of the main comparison from a clean commit (53f5e7e) into a new folder reproduced every
-number exactly (distances, paired differences, teacher-forced bits; identical input hashes), see [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md). The independent re-run by a reviewer needs the private checkpoints or
-retraining (checkpoints stay private because the dataset has no licence for redistribution, although the author approved our use), so the 5-point check stays open.
+- **Records:** commands for every result, frozen manifests and hashes ([REVIEWER_ARTIFACT_MANIFEST.json](REVIEWER_ARTIFACT_MANIFEST.json),
+  now including the v3 product checkpoint), and records with seeds and git commit.
+- **Internal re-run:** the main comparison, re-run from a clean commit (53f5e7e), reproduced every number exactly.
+- **Final selection study:** reproducible with the commands in [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md) row 4.
+- **Rebuilt artifacts:** the pitch × interval n-gram and vibrato profile were rebuilt on 2026-12-02. They reproduced the
+  documented selection numbers and identical profile content (`python -m src.verify_setup`).
+- **Still open:** an independent reviewer re-run needs the private checkpoints or retraining. The dataset author approved our use,
+  but redistribution is not covered.

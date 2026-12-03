@@ -182,6 +182,18 @@
       ]
     },
     {
+      "path": "models/v3/v3_stretch_moderate_s42/best.pt",
+      "sha256": "cdad1e3e7d0ed65f23d8a62ab678c8ef671b9dbf7036dc1535e11d3d206abbff",
+      "bytes": 3957699,
+      "obtain": "private team ZIP (Colab-trained)",
+      "licence": "derived checkpoint; private",
+      "needed_for": [
+        "website default (MAQAM AI - LSTM)",
+        "final selection study"
+      ],
+      "added": "2026-12-02 (final product model; same SHA-256 as pinned in docs/v3_scheduled_sampling.md)"
+    },
+    {
       "path": "data/processed/taqasim_v3/v3_vocabulary.json",
       "sha256": "25337377dd5b897d02b4b3ad25429917b90236332a14be0ab98f16351e0594a3",
       "bytes": 3493,

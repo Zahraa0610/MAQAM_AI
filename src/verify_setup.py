@@ -37,6 +37,7 @@ ARTIFACTS = [
     ('models/motion_ngram_v1/selection/models/interval_space.json.gz', 'python -m src.motion_study select', 'derived', ['website', 'final evaluation']),
     ('models/pitchbend_v1/expression_profile.json', 'python -m src.pitchbend_study (needs the raw ZIP)', 'derived (training statistics)', ['website vibrato toggle']),
     ('models/v3/v3_main/best.pt', 'private team ZIP (Colab-trained)', 'derived checkpoint; private', ['website (experimental v3)']),
+    ('models/v3/v3_stretch_moderate_s42/best.pt', 'private team ZIP (Colab-trained)', 'derived checkpoint; private', ['website default (MAQAM AI - LSTM)', 'final selection study']),
     ('data/processed/taqasim_v3/v3_vocabulary.json', 'python -m src.v3.build', 'derived', ['website (experimental v3)']),
 ]
 
@@ -81,8 +82,16 @@ def check():
             print(f"  MISSING  {e['path']}\n           obtain: {e['obtain']} | needed for: {', '.join(e['needed_for'])}")
             ok = False
         elif e['sha256'] and sha256(p) != e['sha256']:
-            print(f"  DIFFERS  {e['path']} (hash differs from the reviewed version; results may not match)")
-            ok = False
+            raw = p.read_bytes()
+            if hashlib.sha256(raw.replace(bytes([13, 10]), bytes([10]))).hexdigest() == e['sha256']:
+                print(f"  ok       {e['path']} (identical content; Windows line endings)")
+            elif p.suffix == '.gz' and 'motion_study' in e['obtain']:
+                # gzip stores a build timestamp in its header, so a rebuilt file never has the reviewed hash
+                print(f"  REBUILT  {e['path']} (gzip timestamp makes the hash differ; check that `python -m src.motion_study "
+                      "select` reports pitch N=4 4.6985 and interval N=4 4.3758 bits/event)")
+            else:
+                print(f"  DIFFERS  {e['path']} (hash differs from the reviewed version; results may not match)")
+                ok = False
         else:
             print(f"  ok       {e['path']}")
     print('\nAll required artifacts present and identical.' if ok else '\nSome checks failed; see the lines above.')

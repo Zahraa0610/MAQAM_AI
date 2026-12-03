@@ -194,11 +194,12 @@ gives **FAIL for both v1 and v3**: repeated 4-grams rose from about 20% to 46% a
 
 | Check | Result |
 |---|---|
-| Backend API tests (`app/backend/tests`, incl. new two-model menu, v3 default for both maqams with 3 threads, hidden v1 fallback, config override) | **36/36 pass** |
+| Backend API tests (`app/backend/tests`, incl. new two-model menu, v3 default for both maqams with 3 threads, hidden v1 fallback, per-model pace default, config override) | **37/37 pass** |
 | Research tests: v3 serving, microtonal, playback, rhythm, phase 2, v3, motion n-gram, final selection | **106 pass, 1 skipped** |
 | Frontend unit tests (vitest) | **36/36 pass**; TypeScript build clean |
 | Browser tests (Playwright, live backend + Vite): upload, generation, piano roll, playback, MIDI export, tonic, maqam tuning (audible detune, pitch-bend MIDI, A/B), vibrato, layouts | **12/12 pass** |
-| CPU latency, 32 events × 3 threads via the API | LSTM median 0.75–0.92 s; n-gram 0.30–0.48 s |
+| End-to-end reliability (`python -m src.reliability_check --output models/reliability_v2_final`) | **54/54** with the v3 default |
+| CPU latency (median, whole request) | v3: 32 events × 4 threads 0.42 s; 64 × 4 0.72 s ([RELIABILITY_TEST_REPORT.md §0](RELIABILITY_TEST_REPORT.md)) |
 | Generated timelines | 0 overlaps, 0 non-positive notes in all 3,816 validation continuations per system |
 
 **Fixed along the way:**
@@ -220,10 +221,11 @@ pre-existing behaviour).
 |---|---|
 | `app/backend/inference_config.json` | Two visible models (v3 default, pitch × interval n-gram) with descriptions and per-model pace defaults; v1, v2, `v3_main` and the pitch n-gram marked `hidden` |
 | `app/backend/inference_config.research_all_models.json` | The previous configuration (v1 default, six visible models), unchanged |
-| `app/backend/service.py` | Hidden models are omitted from options and status but still served by id. `MAQAM_INFERENCE_CONFIG` selects another config file. Limitation text updated |
+| `app/backend/service.py` | Hidden models are omitted from options and status but still served by id. API requests without `rhythm_match` use the model's `rhythm_match_default` (same as the studio). `MAQAM_INFERENCE_CONFIG` selects another config file. Limitation text updated |
 | `src/inference.py` | Duration warning depends on the model kind |
 | `app/frontend/src/App.tsx`, `api.ts` | Model description from the config; per-model pace default; no hard-coded "lstm"; product wording on the landing page and banner; export-text bug fixed; export suffix `_paced` when pace matching is on |
 | tests | Updated for the new menu; new tests listed in §5 |
+| `src/reliability_check.py`, `src/verify_setup.py`, `docs/REVIEWER_ARTIFACT_MANIFEST.json` | Default model read from the config, v3 events counted; `--output` folder; product checkpoint added to the manifest; line-ending-only and gzip-timestamp differences reported as such |
 
 **Fallback (if v3 misbehaves during the demo):**
 1. Stop the backend.

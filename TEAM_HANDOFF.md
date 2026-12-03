@@ -104,5 +104,6 @@ npm --prefix app/frontend run dev                                               
   has no explicit licence and redistribution was not discussed; the checkpoints are derived from it.
 - **Keep listening tests blind.** Only `dist/MAQAM_AI_listening_test*.zip` goes to listeners;
   answer keys stay private.
-- **Defaults stay as they are** until listening ratings and team agreement support a change:
-  LSTM v1 is the default model, and maqam tuning is off.
+- **Defaults (final, 2026-12-02):** MAQAM AI — LSTM (v3 `v3_stretch_moderate_s42`) is the default, the pitch × interval n-gram
+  is the visible baseline, LSTM v1 is the hidden fallback, and maqam tuning and vibrato are off by default
+  ([docs/FINAL_MODEL_SELECTION_STUDY.md](docs/FINAL_MODEL_SELECTION_STUDY.md)).

@@ -20,6 +20,7 @@ import time
 import mido
 
 OUT = Path('models/reliability_v1')
+LATENCY_MODELS = ('v3_stretch_moderate_s42', 'ngram_pitch_interval', 'lstm', 'ngram', 'v3_main')
 
 
 def midi_from(notes, tpb=480, tempo=500000, bends=None, program=None):
@@ -96,6 +97,11 @@ def stretch(data, factor):
     return buffer.getvalue()
 
 
+def default_model():
+    from app.backend.service import load_config
+    return load_config()['default_model']
+
+
 def check_success(body, request):
     from src.microtonal import render as MX
     problems = []
@@ -103,7 +109,12 @@ def check_success(body, request):
         problems.append('candidate count')
     for c in body['candidates']:
         for view in (c, c['alternate']):
-            if request.get('model', 'lstm') not in ('v3_main', 'v3_stretch_moderate_s42') and len(c['tokens']) != request.get('length', 32):
+            model = request.get('model') or default_model()
+            if model in ('v3_main', 'v3_stretch_moderate_s42'):   # v3: a note is P + D tokens; count events, not tokens
+                events = sum(t.startswith(('D:', 'R:', 'B:')) for t in c['tokens'])
+            else:
+                events = len(c['tokens'])
+            if events != request.get('length', 32):
                 problems.append('event count')
             ons = sum(1 for m in mido.MidiFile(file=io.BytesIO(base64.b64decode(view['midi_base64']))) if m.type == 'note_on' and m.velocity)
             if ons != len(view['notes']):
@@ -221,7 +232,7 @@ def run():
                         'ms': 0, 'pass': health == 200 and not status['capabilities']['generation'] and r.status_code == 503,
                         'problems': [], 'warnings': []})
     latency = benchmark(client)
-    report = {'results': results, 'passed': sum(r['pass'] for r in results), 'total': len(results), 'latency': latency,
+    report = {'default_model': default_model(), 'results': results, 'passed': sum(r['pass'] for r in results), 'total': len(results), 'latency': latency,
               'browser_covered_by_playwright': ['WAV export from the browser synth', 'offline / unavailable API state',
                                                 'server rejection message shown', 'tuning A/B playback and pitch-bend MIDI download',
                                                 'responsive layouts and keyboard access'],
@@ -235,7 +246,7 @@ def run():
 def benchmark(client, reps=3):
     prompt = base64.b64encode(midi_from(line(RAST))).decode()
     rows = []
-    for model in ('lstm', 'ngram', 'ngram_pitch_interval', 'v3_main'):
+    for model in LATENCY_MODELS:
         for length in (16, 32, 48, 64):
             for candidates in (1, 4):
                 times = []
@@ -252,7 +263,7 @@ def benchmark(client, reps=3):
 
 def markdown(r):
     lines = ['# End-to-end reliability (real API, in-process)', '',
-             f"**{r['passed']} / {r['total']} cases behaved as expected.** Inputs are synthetic MIDI or frozen validation prompts. (Two expected error codes were corrected to the API's documented names, unreadable_midi and no_notes, after a first run; the behaviour itself did not change.)", '',
+             f"**{r['passed']} / {r['total']} cases behaved as expected.** Default model: {r.get('default_model', 'lstm')}. Inputs are synthetic MIDI or frozen validation prompts. (Two expected error codes were corrected to the API's documented names, unreadable_midi and no_notes, after a first run; the behaviour itself did not change.)", '',
              '| category | case | expected | observed | ms | pass | notes |', '|---|---|---|---|---|---|---|']
     for x in r['results']:
         note = '; '.join(x['problems']) or (x.get('message') or '') or ('; '.join(w[:70] for w in x['warnings'][:2]))
@@ -260,7 +271,7 @@ def markdown(r):
     lines += ['', '## CPU latency (median of 3, ms, whole request incl. MIDI/tuning/vibrato files)', '',
               '| model | events | 1 continuation | 4 continuations |', '|---|---|---|---|']
     by = {(x['model'], x['length'], x['candidates']): x for x in r['latency']}
-    for model in ('lstm', 'ngram', 'ngram_pitch_interval', 'v3_main'):
+    for model in LATENCY_MODELS:
         for length in (16, 32, 48, 64):
             lines.append(f"| {model} | {length} | {by[(model, length, 1)]['median_ms']} | {by[(model, length, 4)]['median_ms']} |")
     lines += ['', 'Covered by the Playwright browser suite instead: ' + '; '.join(r['browser_covered_by_playwright']) + '.',
@@ -269,6 +280,10 @@ def markdown(r):
 
 
 if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', default=str(OUT), help='new folder for this run (default models/reliability_v1)')
+    OUT = Path(parser.parse_args().output)
     rep = run()
     print(f"{rep['passed']}/{rep['total']}")
     for x in rep['results']:

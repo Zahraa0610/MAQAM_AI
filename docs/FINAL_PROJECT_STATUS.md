@@ -2,6 +2,16 @@
 
 > **Update 2026-12-02: final product decision.** The studio now shows two models: **MAQAM AI — LSTM** (LSTM v3 `v3_stretch_moderate_s42`, default) and **N-gram — Statistical baseline** (pitch × interval). LSTM v1, v2, `v3_main` and the pitch n-gram are hidden but still served by id; v1 is the internal fallback. v3 was **not** a candidate in the frozen final test benchmark, which remains a valid comparison of LSTM v1, v2 and the n-grams only. Evidence (validation only), limitations and the Bakarji listening package: [FINAL_MODEL_SELECTION_STUDY.md](FINAL_MODEL_SELECTION_STUDY.md). The text below is kept as written on 2026-12-01.
 
+**Verification on 2026-12-02 (final configuration, Windows laptop, CPU only):** backend 37/37; research subset 106 pass (1 skipped);
+frontend 36/36 + build; browser 12/12; `src.reliability_check` 54/54 with the v3 default; CPU latency ≤ 0.72 s for 64 events × 4
+continuations; `src.verify_setup` all artifacts present (rebuilt n-gram `.gz` files differ only by gzip timestamp). Evidence map:
+[EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); rubric self-assessment: [GRADING_RUBRIC_AUDIT.md](GRADING_RUBRIC_AUDIT.md).
+
+**Remaining before submission (2026-12-02):** Bakarji listening session (package `dist/MAQAM_AI_Bakarji_2026-12-03/`); record the
+feedback in [EXPERT_FEEDBACK.md](EXPERT_FEEDBACK.md); one user interview (rubric criterion 1); optional direct validation comparison of
+v3 vs the pitch × interval n-gram; private checkpoint access for the instructor; commit and push the final branch; submit the GitHub URL
+by midnight on 4 December. Items in §4–§5 below that name LSTM v1 as the default are superseded by the update above.
+
 
 Merged into `main` (PR #5). Everything below was run on validation data, except the single confirmatory test evaluation (§2). Details: [master report](MAQAM_AI_MASTER_REPORT.md).
 

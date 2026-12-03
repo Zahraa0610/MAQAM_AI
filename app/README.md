@@ -36,9 +36,13 @@ choose Rast or Bayati, and generate continuations with the trained models.
 
 | `kind` | Model | Notes |
 |---|---|---|
-| `lstm` | LSTM v1 / v2 (frozen taqasim_v1 vocabulary) | v1 is the default |
-| `ngram` | Order-4 Kneser-Ney baseline | one model per maqam |
-| `lstm_v3` | taqasim_v3 LSTM (`src/v3/serve.py`) | `v3_main` and `v3_stretch_moderate_s42` are served as "experimental". Needs `data/processed/taqasim_v3/v3_vocabulary.json`, and the checkpoint must match it. |
+| `lstm_v3` | taqasim_v3 LSTM (`src/v3/serve.py`) | **`v3_stretch_moderate_s42` = "MAQAM AI — LSTM", the default** (pace matching off by default via `rhythm_match_default`); `v3_main` hidden. Needs `data/processed/taqasim_v3/v3_vocabulary.json`, and the checkpoint must match it. |
+| `motion_product` | pitch × interval n-gram (`models/motion_ngram_v1/selection/models`) | **"N-gram — Statistical baseline"**, visible |
+| `lstm` | LSTM v1 / v2 (frozen taqasim_v1 vocabulary) | hidden (`"hidden": true`); v1 is the internal fallback |
+| `ngram` | Order-4 Kneser-Ney baseline | hidden; one model per maqam |
+
+Hidden models are not listed by `/api/studio/options` or `/api/studio/status` but are still served when requested by id.
+`MAQAM_INFERENCE_CONFIG=inference_config.research_all_models.json` restores the previous configuration (v1 default, all visible).
 
 ## Honest limits
 

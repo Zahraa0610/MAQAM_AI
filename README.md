@@ -7,7 +7,9 @@ Everything runs locally: a React studio in the browser and a FastAPI backend wit
 Zahraa Jouny and Aya Al Daouk — EECE 490, American University of Beirut.
 
 **Reviewers start here → [docs/REVIEWER_GUIDE.md](docs/REVIEWER_GUIDE.md)** (one representative task, expected result, baseline,
-a difficult case, the strongest finding and how to verify it). Grading evidence: [docs/GRADING_RUBRIC_AUDIT.md](docs/GRADING_RUBRIC_AUDIT.md).
+a difficult case, the strongest findings and how to verify them). Evidence for each of the 13 rubric criteria:
+[docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md); self-assessment: [docs/GRADING_RUBRIC_AUDIT.md](docs/GRADING_RUBRIC_AUDIT.md);
+final model decision: [docs/FINAL_MODEL_SELECTION_STUDY.md](docs/FINAL_MODEL_SELECTION_STUDY.md).
 
 ## What it does
 
@@ -32,7 +34,8 @@ a difficult case, the strongest finding and how to verify it). Grading evidence:
 | Source pitch bends are vibrato/glide ornaments in 23 of 159 files, not microtones; data-derived vibrato layer | [EXPRESSIVE_PITCH_BEND_STUDY.md](docs/EXPRESSIVE_PITCH_BEND_STUDY.md) |
 | Temperature 1.0–1.1 keeps note-to-note jumps within human variation | [figures/temperature_study/REPORT.md](docs/figures/temperature_study/REPORT.md) |
 | No split leakage; models copy less than human continuations do; a wrong maqam label is not detectable (residual risk) | [RESPONSIBLE_ML.md](docs/RESPONSIBLE_ML.md) |
-| 54/54 end-to-end API cases and 12/12 browser tests behave as expected; < 0.5 s per request on CPU | [RELIABILITY_TEST_REPORT.md](docs/RELIABILITY_TEST_REPORT.md) |
+| **Final product model (validation only, not in the frozen test):** LSTM v3 follows the user's tempo and its rhythm statistics are much closer to human continuations than v1's (+0.558 [+0.435, +0.655] for v1); the v1/v3 difference is mostly rhythm and articulation; combining models gave no gain | [FINAL_MODEL_SELECTION_STUDY.md](docs/FINAL_MODEL_SELECTION_STUDY.md) |
+| 54/54 end-to-end API cases (re-run 2026-12-02 with the v3 default) and 12/12 browser tests behave as expected; ≤ 0.72 s per request on CPU (64 events × 4 continuations) | [RELIABILITY_TEST_REPORT.md](docs/RELIABILITY_TEST_REPORT.md) |
 
 Prof. Joseph Bakarji (instructor, AI and music) reviewed and confirmed the output and noted that a bigger dataset would allow improvements
 ([EXPERT_FEEDBACK.md](docs/EXPERT_FEEDBACK.md)). No blinded listening study has been completed yet, so the quality statements above are symbolic proxies.

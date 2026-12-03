@@ -269,8 +269,8 @@ class RealInferenceTests(unittest.TestCase):
 
     def test_rhythm_match_toggle_returns_both_timings_for_the_same_notes(self):
         slow = midi_bytes(RAST_PHRASE, step=0.5)
-        on = self.post(slow, length=16, seed=5).json()
-        off = self.post(slow, length=16, seed=5, rhythm_match=False).json()
+        on = self.post(slow, model='lstm', length=16, seed=5, rhythm_match=True).json()
+        off = self.post(slow, model='lstm', length=16, seed=5, rhythm_match=False).json()
         self.assertTrue(on['rhythm_match']['enabled'])
         self.assertFalse(off['rhythm_match']['enabled'])
         a, b = on['candidates'][0], off['candidates'][0]
@@ -423,6 +423,14 @@ class RealInferenceTests(unittest.TestCase):
         self.assertIn(options['default_preset'], options['presets'])
         status_ids = [m['id'] for m in self.client.get('/api/studio/status').json()['models']]
         self.assertEqual(status_ids, visible)
+
+    def test_per_model_pace_default_applies_to_api_requests(self):
+        v3 = self.post(midi_bytes(RAST_PHRASE), length=16).json()
+        ngram = self.post(midi_bytes(RAST_PHRASE), model='ngram_pitch_interval', length=16).json()
+        self.assertFalse(v3['rhythm_match']['enabled'])
+        self.assertTrue(ngram['rhythm_match']['enabled'])
+        explicit = self.post(midi_bytes(RAST_PHRASE), length=16, rhythm_match=True).json()
+        self.assertTrue(explicit['rhythm_match']['enabled'])
 
     def test_hidden_v1_fallback_is_still_served(self):
         response = self.post(midi_bytes(RAST_PHRASE), model='lstm', length=8)

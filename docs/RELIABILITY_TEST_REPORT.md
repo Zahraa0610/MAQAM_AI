@@ -3,6 +3,31 @@
 *Run on 2026-12-01 on the reviewed version (macOS, CPU only, Python 3.12, Node). Inputs are synthetic MIDI or frozen **validation**
 prompts; no test-set data is used.*
 
+## 0. Re-run on 2026-12-02 with the final configuration
+
+*Windows 11 laptop, Intel CPU only, Python 3.13. Default model: **MAQAM AI — LSTM** (v3 `v3_stretch_moderate_s42`). Command:
+`python -m src.reliability_check --output models/reliability_v2_final`. The script now reads the default model from the config
+and counts v3 events (not tokens); results of 2026-12-01 below are unchanged.*
+
+| Suite | Result |
+|---|---|
+| API end-to-end cases (28 ordinary incl. all 6 models × 2 maqams, 12 difficult, 12 invalid, repeated use, missing artifacts) | **54 / 54 as expected** |
+| Repeated use: 20 identical requests | 1 distinct output; median 166 ms, max 390 ms |
+| Missing checkpoints and processed data | health 200; generation disabled with 4 blockers; POST 503 |
+| Backend tests (`app/backend/tests`) | 37 / 37 |
+| Frontend unit tests / build | 36 / 36; build OK |
+| Browser tests (live backend + Chrome) | 12 / 12 |
+
+**CPU latency, whole request including MIDI, tuning and vibrato files (median of 3, ms):**
+
+| model | 16 events × 1 | × 4 | 32 × 1 | × 4 | 48 × 1 | × 4 | 64 × 1 | × 4 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| MAQAM AI — LSTM (v3, default) | 127 | 259 | 133 | 419 | 199 | 535 | 237 | 724 |
+| N-gram — pitch × interval | 31 | 104 | 48 | 215 | 67 | 386 | 76 | 433 |
+| LSTM v1 (hidden fallback) | 62 | 192 | 111 | 272 | 155 | 383 | 155 | 473 |
+
+The largest request (64 events × 4 continuations) stays below 0.75 s on this laptop; no GPU is used at inference.
+
 **Reproduce**
 ```
 python -m src.reliability_check                  # 54 API cases + CPU latency -> models/reliability_v1/{REPORT.md,report.json}
