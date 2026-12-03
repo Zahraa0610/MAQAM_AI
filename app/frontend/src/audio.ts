@@ -147,7 +147,15 @@ export function createPlayer(notes: SynthNote[], onEnd: () => void = () => undef
     startedAt = ctx.currentTime + 0.05
     clipFrom(notes, from).forEach(note => scheduleVoice(ctx, master, note, startedAt))
     context = ctx
-    timer = window.setTimeout(() => { halt(); from = duration; onEnd() }, (duration - from + 0.05) * 1000 + RELEASE_S * 1000)
+    // End check: the audio device can take ~1 s to wake up, so the sound may lag this timer. If the sound has not
+    // reached the end yet, wait for the remaining time and check again, instead of cutting off the last notes.
+    const finishWhenDone = () => {
+      if (context !== ctx) return
+      const remaining = duration - position()
+      if (remaining > 0.01) { timer = window.setTimeout(finishWhenDone, (remaining + RELEASE_S) * 1000); return }
+      halt(); from = duration; onEnd()
+    }
+    timer = window.setTimeout(finishWhenDone, (duration - from + 0.05) * 1000 + RELEASE_S * 1000)
   }
   return {
     duration,
