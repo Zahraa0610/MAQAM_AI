@@ -11,13 +11,14 @@ to wake up).
 ## What the video shows
 
 The recording uses the **hosted studio** and the final configuration: **MAQAM AI — LSTM**, which is Experimental LSTM V3, checkpoint
-`v3_stretch_moderate_s42`. The timestamps come from inspecting the recording frame by frame and are accurate to about ±2 s.
+`v3_stretch_moderate_s42`. The timestamps come from inspecting the recording frame by frame and are accurate to about ±2 s. Measured audio level: sound is present from 0:00 to 0:44 and while thread 2 plays (0:57–1:13); the other
+parts are near-silent.
 
 | Time | What happens |
 |---|---|
 | 0:00 | MAQAM AI landing page on the hosted site |
 | 0:04 | The Composition Studio opens: upload panel, maqam choice (Rast / Bayati), empty piano roll |
-| 0:06–0:15 | A Rast test melody on C (`MAQAM_AI_Rast_C4_test.mid`, 23 notes, 10.4 s) is uploaded |
+| 0:06–0:15 | A short Rast melody on C (23 notes, 10.4 s) is uploaded |
 | 0:16 | The prompt appears as a blue piano roll. Maqam **Rast**, tonic **C**; the studio explains why the tonic is uncertain (C and G share most notes) |
 | 0:20 | Composition model **MAQAM AI — LSTM** |
 | 0:24–0:34 | Settings changed: temperature **0.8**, length **16 events**, **4 threads** |
@@ -34,9 +35,9 @@ The recording uses the **hosted studio** and the final configuration: **MAQAM AI
 - the difficult and invalid-input cases;
 - the vibrato layer.
 
-The melody file used in the video is not in the repository. Use the team-authored examples below, which behave the same way.
+The melody in the video is a demonstration input. For independent testing, use the two supplied examples below.
 
-## Representative inputs (team-authored, not from the dataset)
+## Representative inputs for independent testing (team-authored, not from the dataset)
 
 | File | Content | Expected tonic suggestion |
 |---|---|---|

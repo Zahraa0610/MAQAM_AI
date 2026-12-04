@@ -2,6 +2,10 @@
 
 *Updated 2026-12-04 (final submission: demo video, slides, limitations); 2026-12-03 (musician survey); 2026-12-02 (final product configuration). Criterion-by-criterion evidence: [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).*
 
+**Representative inputs** (team-authored, not from the dataset, distinct from the melody in the demo video):
+[rast_example.mid](examples/rast_example.mid) (24-note Rast phrase on C) and [bayati_example.mid](examples/bayati_example.mid)
+(24-note Bayati phrase ending on D).
+
 **Fastest route:** watch the [1:36 demo video](demonstration/MAQAM_AI_Demo.mp4) ([timestamps](demonstration/README.md)), then do §2 on the
 [hosted studio](https://maqam-ai-d5qf.onrender.com/#/studio). No installation or private files are needed. Slides: [PDF](presentation/MAQAM_AI_Final_Presentation.pdf).
 
