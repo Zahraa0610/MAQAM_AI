@@ -20,7 +20,7 @@ used.**
 - [E. Musical quality and limitations](#e-musical-quality-and-limitations)
 - [F. Unfinished work](#f-unfinished-work)
 - [G. Reproduction and setup](#g-reproduction-and-setup)
-- [H. Plan to 30 November](#h-plan-to-30-november)
+- [H. Plan to 4 December](#h-plan-to-4-december)
 
 ---
 
@@ -273,7 +273,7 @@ round were written before the results (see [archive/PHASE4_PROGRESS.md](archive/
   model folder).
 
 **Website choice:**
-- LSTM v1 stays the default.
+- LSTM v1 stayed the default at that point (superseded on 2026-12-02: LSTM v3 is now the default).
 - The two v3 checkpoints were made selectable as "experimental" on 2026-11-23 (commit
   `9c67491`), **before** any listening ratings. The pre-registered rule for making v3
   selectable ([v3_experiment.md](v3_experiment.md) §3B) has therefore not been applied yet.
@@ -428,7 +428,7 @@ One list, in priority order for the deadline. Status: **Completed**, **In progre
 | 3 | Validate microtonal tuning by ear | **Not started**, A/B set ready | `models/microtonal_prototype/studio_ab/`. Questions for the expert: offsets for Rast E/B and Bayati E; Bayati B; the three tonic-conflict files. |
 | 4 | Final model and decoding selection | **Blocked** on 1 | Apply `src.v3.listening_analysis` rules. Default stays LSTM v1 until ratings plus team approval. |
 | 5 | Final test-set evaluation (once) | **Completed 2026-12-01** (LSTM v1 − n-gram −0.260 [−0.340, −0.161]) | `src/final_evaluation.py` + `configs/final_evaluation/manifest_v1.json`; dry run on validation done ([FINAL_EVALUATION.md](FINAL_EVALUATION.md)). Both members must add their names to `approved_by`, then run once with `--confirm <manifest sha256>`. |
-| 6 | Demo and submission preparation | **In progress** | Demo procedure, Q&A and backup plan in [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md); reviewer guide and rubric audit done; dataset use approved by the author (email, 28 Oct 2026; see [RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)). |
+| 6 | Demo and submission preparation | **Done (4 Dec)** | Demo procedure, Q&A and backup plan in [archive/PRESENTATION_GUIDE.md](archive/PRESENTATION_GUIDE.md) (presentation delivered 4 Dec; slides in [presentation/](presentation/), demo video in [demonstration/](demonstration/README.md)); reviewer guide and rubric audit done; dataset use approved by the author (email, 28 Oct 2026; see [RESPONSIBLE_ML.md](RESPONSIBLE_ML.md)). |
 | 7 | Improve musical coherence (drift) | **Completed, negative** | Scheduled-sampling fine-tuning vs a matched teacher-forcing control, two seeds (2026-11-26): pitch prediction improved (−0.022 bits/note) but Bayati colour still fades in free generation; C − B +0.7 pp [−1.2, +2.3] (s42), +1.6 pp (s43); one Rast register non-regression failed. Pre-registered verdict: not supported. Details: [v3_scheduled_sampling.md](v3_scheduled_sampling.md) §11. The data-side fix (`v3_modulation`) also failed. |
 | 8 | Rhythm and ornament improvements | **In progress** | Done: pace matching, v3 duration bins, articulation, tempo conditioning, data-derived vibrato (opt-in). Missing: glides (no consistent pattern in the data), dynamics, phrasing; verified by statistics only. |
 | 9 | Licensed oud instrument | **Blocked** | No legitimate samples found. Path: record ~15–20 single oud notes across the range ourselves, then build a sampled instrument (about half a day). |

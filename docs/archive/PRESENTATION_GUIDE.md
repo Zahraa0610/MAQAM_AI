@@ -1,8 +1,10 @@
-# Presentation and defense guide (Friday 4 December: 10 min talk + 5 min questions)
+# Presentation and defense guide (archived) (Friday 4 December: 10 min talk + 5 min questions)
+
+> *Archived 2026-12-04 after the presentation. It was the team's preparation guide for the 4 December talk; the delivered slides are in [../presentation/](../presentation/). Kept unchanged except for link paths.*
 
 *Updated 2026-12-02 for the final product: the studio shows **MAQAM AI — LSTM** (v3 `v3_stretch_moderate_s42`, default) and
 **N-gram — Statistical baseline** (pitch × interval). Say clearly that v3 was chosen on validation evidence and was not in the frozen test
-benchmark (which compared v1, v2 and the n-grams). Roadmap slide text: [FINAL_MODEL_SELECTION_STUDY.md §9](FINAL_MODEL_SELECTION_STUDY.md).*
+benchmark (which compared v1, v2 and the n-grams). Roadmap slide text: [FINAL_MODEL_SELECTION_STUDY.md §9](../FINAL_MODEL_SELECTION_STUDY.md).*
 
 ## 1. Ten-minute storyline (suggested timing)
 
@@ -21,8 +23,8 @@ benchmark (which compared v1, v2 and the n-grams). Roadmap slide text: [FINAL_MO
 | 9:40 | Recommendation | Idea generator for Rast/Bayati sketches, 16–48 events, MAQAM AI — LSTM (v3), T = 1; edit and judge by ear; not a reference for intonation. Withdraw v3 as default if listeners prefer v1 or the n-gram (one config switch). |
 
 Each team member: explain your own contribution, defend **one technical choice with evidence**, and say **what would change your
-conclusion** (suggested: Aya — n-gram representation study / temperature / pitch bends; Zahraa — LSTM v1–v3, scheduled sampling, data
-pipeline). Agree on the split before Friday.
+conclusion**. Aya Al Daouk and Zahraa Jouny contributed **equally (50/50)** and share responsibility for the whole project
+([CONTRIBUTIONS.md](../CONTRIBUTIONS.md)); the speaking split is a presentation choice, not a record of who built what.
 
 ## 2. Likely questions and short answers
 
@@ -62,7 +64,7 @@ pipeline). Agree on the split before Friday.
 - **Evidence of usefulness?** Prof. Bakarji reviewed and confirmed the output, noting that a bigger dataset would help — consistent with our
   learning curves (no plateau at 100%). Two musicians (oud, qanun) rated one Rast and one Bayati prompt: both found continuations usable with minor
   editing; maqam authenticity 4.92/5, rhythm lowest at 4.00/5; comments praised staying in the maqam and named rhythm and sudden jumps
-  ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)). Say clearly: n = 2, descriptive, and A/B/C not yet mapped to models, so no
+  ([MUSICIAN_EVALUATION_RESULTS.md](../user_evidence/MUSICIAN_EVALUATION_RESULTS.md)). Say clearly: n = 2, descriptive, and A/B/C not yet mapped to models, so no
   model-preference claim. A larger blinded study remains our main open item.
 - **How does limited data affect performance?** See the learning curves: n-gram pitch prediction worsens by 0.51 bits/note from 100% to
   25% of the data (2.14 → 2.65); rare notes worst (4.2 → 5.6 bits); interval sharing cuts the loss to 0.23–0.29 bits.

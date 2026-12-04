@@ -1,11 +1,24 @@
 # Final project status (2026-12-01)
 
+> **Final submission (2026-12-04).** The presentation was delivered on 4 December. The repository is the complete submission:
+> - slides (.pptx with speaker notes, and .pdf): [presentation/](presentation/);
+> - demonstration video: [demonstration/](demonstration/README.md);
+> - proposal and poster: [project_materials/](project_materials/);
+> - limitations and future directions: [LIMITATIONS.md](LIMITATIONS.md);
+> - how maqam consistency is achieved: [MAQAM_CONSISTENCY.md](MAQAM_CONSISTENCY.md);
+> - research index: [RESEARCH_INDEX.md](RESEARCH_INDEX.md);
+> - reproduction and checkpoint access: [REPRODUCIBILITY.md](REPRODUCIBILITY.md);
+> - equal (50/50) contributions: [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+>
+> Still open: an independent rerun (needs checkpoint access), a model-mapped and larger listening study, a V3 copying audit, and a
+> benchmark of the hosted service's latency. Earlier status text below is kept as written.
+
 > **Update 2026-12-02: final product decision.** The studio now shows two models: **MAQAM AI — LSTM** (LSTM v3 `v3_stretch_moderate_s42`, default) and **N-gram — Statistical baseline** (pitch × interval). LSTM v1, v2, `v3_main` and the pitch n-gram are hidden but still served by id; v1 is the internal fallback. v3 was **not** a candidate in the frozen final test benchmark, which remains a valid comparison of LSTM v1, v2 and the n-grams only. Evidence (validation only), limitations and the Bakarji listening package: [FINAL_MODEL_SELECTION_STUDY.md](FINAL_MODEL_SELECTION_STUDY.md). The text below is kept as written on 2026-12-01.
 
 **Verification on 2026-12-02 (final configuration, Windows laptop, CPU only):** backend 37/37; research subset 106 pass (1 skipped);
 frontend 36/36 + build; browser 12/12; `src.reliability_check` 54/54 with the v3 default; CPU latency ≤ 0.72 s for 64 events × 4
 continuations; `src.verify_setup` all artifacts present (rebuilt n-gram `.gz` files differ only by gzip timestamp). Evidence map:
-[EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); rubric self-assessment: [GRADING_RUBRIC_AUDIT.md](GRADING_RUBRIC_AUDIT.md).
+[EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); rubric evidence map: [RUBRIC_EVIDENCE_MAP.md](RUBRIC_EVIDENCE_MAP.md).
 
 **Update 2026-12-03:** preliminary musician survey added ([MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)): two musicians, 2/2
 usable with minor editing, maqam authenticity 4.92/5, rhythm 4.00/5 (lowest); samples not yet mapped to models. Live demo:
@@ -33,7 +46,7 @@ Merged into `main` (PR #5). Everything below was run on validation data, except 
 | Reliability | 54 end-to-end API cases + CPU latency | `src/reliability_check.py`, [RELIABILITY_TEST_REPORT.md](RELIABILITY_TEST_REPORT.md) |
 | Final evaluation | frozen manifest, test-split guard, provenance hashes, validation dry run | `src/final_evaluation.py`, `configs/final_evaluation/manifest_v1.json`, `tests/test_final_evaluation.py`, [FINAL_EVALUATION.md](FINAL_EVALUATION.md) |
 | Reviewer setup | artifact manifest with SHA-256, setup checker, reviewer guide, example melodies | `src/verify_setup.py`, `docs/REVIEWER_ARTIFACT_MANIFEST.json`, [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md), `docs/examples/` |
-| Grading and presentation | rubric audit, presentation guide with Q&A and demo | [GRADING_RUBRIC_AUDIT.md](GRADING_RUBRIC_AUDIT.md), [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md) |
+| Rubric evidence and presentation | rubric evidence map; presentation preparation guide (archived after the talk) | [RUBRIC_EVIDENCE_MAP.md](RUBRIC_EVIDENCE_MAP.md), [archive/PRESENTATION_GUIDE.md](archive/PRESENTATION_GUIDE.md) |
 | Earlier (29 Nov) | temperature study | `src/temperature_study.py`, [figures/temperature_study/REPORT.md](figures/temperature_study/REPORT.md) |
 
 Oud sound was out of scope and not touched.
@@ -83,11 +96,11 @@ final evaluation; the data-efficiency LSTM runs all reached the 16-epoch cap (sa
 
 - [x] Review and merge `aya/final-submission` (PR #5).
 - [x] Manifest approved by both; test evaluation run once and reported ([FINAL_EVALUATION.md §5](FINAL_EVALUATION.md)).
-- [ ] Merge `aya/approve-final-evaluation` (manifest approval + test results).
+- [x] Merge `aya/approve-final-evaluation` (manifest approval + test results).
 - [ ] Send `dist/MAQAM_AI_listening_test_round2.zip` and `dist/MAQAM_AI_expression_listening/` to ≥ 3 listeners incl. an Arabic-music
       expert; analyse with `src.v3.listening_analysis` (and a Friedman/Wilcoxon test for the expression ratings).
-- [ ] Interview or observe one composer/student with the guide in [GRADING_RUBRIC_AUDIT.md §1](GRADING_RUBRIC_AUDIT.md).
+- [ ] Interview or observe one composer/student with the guide in [RUBRIC_EVIDENCE_MAP.md §1](RUBRIC_EVIDENCE_MAP.md).
 - [x] Dataset use approved: the author recommended the Taqāsīm dataset for this project (email, 28 Oct 2026; [RESPONSIBLE_ML.md §B](RESPONSIBLE_ML.md)). Still to do: arrange private checkpoint access for the instructor.
 - [ ] Rebuild the two new artifacts on Zahraa's machine (`src.motion_study select`, `src.pitchbend_study`) or add them to the team ZIP.
-- [ ] Split presentation parts, record the backup demo video, rehearse twice ([PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md)).
-- [ ] Submit the GitHub URL by midnight on 4 December.
+- [x] Presentation delivered on 4 December ([presentation/](presentation/)); demo video recorded ([demonstration/](demonstration/README.md)).
+- [x] Final submission pushed to GitHub `main` on 4 December (tag `eece490-final-submission`).

@@ -188,7 +188,7 @@ None qualified.
 
 The chunked generate-and-rerank study had generated its records but never been reported. Its own pre-registered rule
 gives **FAIL for both v1 and v3**: repeated 4-grams rose from about 20% to 46% and phrase endings moved away from human
-([rerank report](../models/rerank_study_v1/REPORT.md), private folder).
+(rerank report: `models/rerank_study_v1/REPORT.md`, private model folder).
 
 ## 5. Technical verification (2026-12-02, laptop CPU, no GPU)
 

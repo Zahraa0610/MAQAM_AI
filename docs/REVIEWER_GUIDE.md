@@ -1,6 +1,9 @@
 # Reviewer guide (first ten minutes)
 
-*Updated 2026-12-03 (musician survey added); 2026-12-02 for the final product configuration. Criterion-by-criterion evidence: [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).*
+*Updated 2026-12-04 (final submission: demo video, slides, limitations); 2026-12-03 (musician survey); 2026-12-02 (final product configuration). Criterion-by-criterion evidence: [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).*
+
+**Fastest route:** watch the [1:36 demo video](demonstration/MAQAM_AI_Demo.mp4) ([timestamps](demonstration/README.md)), then do §2 on the
+[hosted studio](https://maqam-ai-d5qf.onrender.com/#/studio). No installation or private files are needed. Slides: [PDF](presentation/MAQAM_AI_Final_Presentation.pdf).
 
 ## 1. Who has the problem and what MAQAM AI lets them do
 
@@ -10,10 +13,10 @@ Today they would improvise variations by ear, consult a teacher or recordings, o
 **What MAQAM AI does:**
 - It takes the unfinished melody (MIDI) and proposes 1–4 continuations in the chosen maqam.
 - The musician can hear, compare, edit and export them. It offers ideas; the musician decides.
-- What we know and do not know about real users: [GRADING_RUBRIC_AUDIT.md](GRADING_RUBRIC_AUDIT.md), criterion 1.
+- What we know and do not know about real users: [RUBRIC_EVIDENCE_MAP.md](RUBRIC_EVIDENCE_MAP.md), criterion 1.
 
 **Models in the studio:**
-- **MAQAM AI — LSTM:** LSTM v3 `v3_stretch_moderate_s42`, the default.
+- **MAQAM AI — LSTM:** Experimental LSTM V3 `v3_stretch_moderate_s42`, the default (final product model).
 - **N-gram — Statistical baseline:** pitch × interval.
 - **Kept but hidden:** LSTM v1 (internal fallback, the model evaluated on the frozen test set), LSTM v2, `v3_main` and the
   plain pitch n-gram. They can still be requested by id through the API, or shown with the previous configuration (§5).
@@ -21,9 +24,11 @@ Today they would improvise variations by ear, consult a teacher or recordings, o
   ([FINAL_MODEL_SELECTION_STUDY.md](FINAL_MODEL_SELECTION_STUDY.md)).
 
 **Start:**
-1. Run `python -m src.verify_setup` (checks the environment and artifacts).
-2. Start the studio with the two commands in the [README](../README.md#setup-≈-10-minutes-plus-downloads).
-3. Open <http://127.0.0.1:5173/#/studio>.
+- **Hosted:** open <https://maqam-ai-d5qf.onrender.com/#/studio>; **Studio readiness** should say **Generation available**.
+- **Local:**
+  1. Run `python -m src.verify_setup` (checks the environment and artifacts).
+  2. Start the studio with the two commands in the [README](../README.md#installation-and-local-run).
+  3. Open <http://127.0.0.1:5173/#/studio>.
 
 ## 2. One representative task, expected result and baseline
 
@@ -107,7 +112,9 @@ before the test set was read once.
 **Lawful routes:**
 - **Raw data:** download it yourself from the public repository (README step 1). Preprocessing rebuilds `data/processed` and fails
   if the frozen split manifests differ.
-- **Checkpoints:** the team shares the private model ZIP with the instructor on request. Check it with
+- **Checkpoints:** course staff (the instructor or a designated grader) can request them from the team. The team then shares the
+  private model ZIP by a private, non-public link, or gives read access to the private artifacts repository used by the hosted
+  studio. The checkpoints are for grading only and must not be redistributed. Check it with
   `python -m src.team_transfer verify --output <zip>` and `python -m src.verify_setup`. The product checkpoint
   `models/v3/v3_stretch_moderate_s42/best.pt` has SHA-256 `cdad1e3e…`.
 - **Rebuild instead:**

@@ -4,6 +4,9 @@
 results are reported unchanged. No setting was changed after it.** No musician ratings were returned, so the documented fallback applies: LSTM v1
 stays the default model.
 
+*Update 2026-12-02: the studio default later changed to LSTM v3 (`v3_stretch_moderate_s42`) on validation evidence
+([FINAL_MODEL_SELECTION_STUDY.md](FINAL_MODEL_SELECTION_STUDY.md)). v3 was not part of this test; every result below is unchanged.*
+
 **Code:** [src/final_evaluation.py](../src/final_evaluation.py), guard tests in [tests/test_final_evaluation.py](../tests/test_final_evaluation.py).
 **Frozen decisions:** [configs/final_evaluation/manifest_v1.json](../configs/final_evaluation/manifest_v1.json).
 
@@ -64,7 +67,7 @@ SHA-256 identical to the validation runs (the frozen models were evaluated).
 
 | Model | bits/event | pitch bits/note | pitch top-1 | distance to human (95% CI) | jump TVD | rare PC | Bayati colour |
 |---|---|---|---|---|---|---|---|
-| LSTM v1 (default) | 4.146 | 2.006 | 53.3% | **0.146 [0.105, 0.287]** | 0.094 | 4.0% | 5.2% |
+| LSTM v1 (default at test time) | 4.146 | 2.006 | 53.3% | **0.146 [0.105, 0.287]** | 0.094 | 4.0% | 5.2% |
 | LSTM v2 | 4.086 | 1.942 | 55.0% | 0.149 [0.101, 0.293] | 0.087 | 4.5% | 5.6% |
 | pitch × interval n-gram | 4.186 | 1.955 | 56.7% | 0.301 [0.238, 0.425] | 0.089 | 7.7% | 9.1% |
 | pitch n-gram (baseline) | 4.712 | 2.245 | 51.8% | 0.406 [0.353, 0.524] | 0.067 | 4.8% | 6.4% |

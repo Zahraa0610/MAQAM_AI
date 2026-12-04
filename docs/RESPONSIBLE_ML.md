@@ -90,3 +90,21 @@ generation with a status message (503), never a silent failure. Long-continuatio
   notes, loses the characteristic colour (especially Bayati), loops, or drifts in register after ~32 events.
 - Tuning and vibrato are experimental illustrations, not authoritative intonation.
 - Use the output as a suggestion to listen to and edit, never as a reference recording of the maqam.
+
+## D. Privacy, performer representation and intended use
+
+- **Privacy of users:** the backend reads an uploaded MIDI file in memory to produce continuations. The application code does not write
+  uploads to disk or keep them after the response (`app/backend/service.py`, `src/inference.py`). The hosting platform's own request
+  logs are outside the application's control.
+- **Privacy of participants:** the musician survey is reported only as aggregate counts and anonymised quotations. One respondent
+  allowed attribution and the other asked for anonymity, so all feedback is anonymous. Raw form responses are not in the repository
+  ([user_evidence/MUSICIAN_EVALUATION_RESULTS.md](user_evidence/MUSICIAN_EVALUATION_RESULTS.md)).
+- **Performer representation:** the dataset's two performer groups are credited through the dataset citation. Their unequal share of
+  the training data (85% / 15% of notes) is reported above, because the model mostly reflects one group's transcribed practice.
+- **Attribution:** the Taqāsīm MIDI dataset (Al-Ghawanmeh, Jensenius and Smaïli, EAMT 2023) is cited in the README and in the
+  application's research notes. Its use was recommended and approved by the dataset author (email of 28 October 2026). The MIDI files
+  and derived checkpoints are not redistributed.
+- **Intended use:** an idea generator for musicians and students sketching in Rast or Bayati, who listen to, edit and choose among
+  several suggestions. It is not intended as a teaching reference for intonation, a maqam classifier, or a source of finished
+  recordings. Maqam consistency is explained in [MAQAM_CONSISTENCY.md](MAQAM_CONSISTENCY.md); scope and next steps are in
+  [LIMITATIONS.md](LIMITATIONS.md).

@@ -166,7 +166,7 @@ A survey of perceived maqam authenticity does not measure automatic maqam or ton
 
 Professor Joseph Bakarji, musician and AI instructor, provided a qualitative, unblinded review of generated outputs. The team reports that he agreed the model is strong and identified a larger training dataset as a promising improvement. This is a paraphrase of team-reported feedback, not a direct quote, formal certification or independent benchmark validation.
 
-The consultation took place on November 12, 2026, as confirmed by the team on December 3, 2026 and recorded in `docs/EXPERT_FEEDBACK.md`; references to November 26 (e.g., Appendix N and speaker notes) should be corrected to November 12. The documented earlier session covered V1, V2, two V3 checkpoints and the original pitch n-gram; it predates the addition of the hybrid n-gram and vibrato. The team also reports a positive assessment; no new dated, signed rating record or individual survey response from Bakarji was supplied with the screenshots. Keep expert consultation separate from the two respondents, unless membership is verified. Do not claim that he approved the tuning, final checkpoint or all evaluation results specifically.
+The consultation took place on November 12, 2026, as confirmed by the team on December 3, 2026 and recorded in `docs/EXPERT_FEEDBACK.md`; references to November 26 (e.g., Appendix N and speaker notes) should be corrected to November 12. According to the git history, the models that existed on November 12 were the original pitch n-gram and LSTM V1 (V2 and the studio were added on November 22, V3 on November 23), so the consultation predates V3, the hybrid n-gram and vibrato. The team also reports a positive assessment; no new dated, signed rating record or individual survey response from Bakarji was supplied with the screenshots. Keep expert consultation separate from the two respondents, unless membership is verified. Do not claim that he approved the tuning, final checkpoint or all evaluation results specifically.
 
 The approved real-world constraint is scarcity of reliable maqam-labelled performances. The earlier learning-curve study retrained the statistical models and V1 architecture on nested 25%, 50%, 75% and 100% training fractions, with validation fixed. All reported curves improved over the tested fractions. The hybrid n-gram at 25% achieved 2.122 pitch bits/note versus 2.144 for the original pitch n-gram at 100%, supporting the value of better representation under limited data. V3 was not part of that study. Fixed epochs give smaller LSTM subsets fewer optimization updates, and only two LSTM repeats were used per fraction; do not extrapolate a guaranteed benefit outside the tested range.
 
@@ -180,7 +180,7 @@ Optional tuning and vibrato are experimental rendering layers; the LSTM does not
 
 ## 10. Rubric evidence crosswalk
 
-The following uses the application criteria as transcribed in Appendix A of the current presentation. It is an evidence index, not an official grade. The original grading PDF was not available for direct inspection when preparing this report.
+The following uses the application criteria as transcribed in Appendix A of the current presentation. It is an evidence index; it assigns no scores. The original grading PDF was not available for direct inspection when preparing this report.
 
 | Criterion | Evidence to inspect | Remaining gap / limitation |
 |---|---|---|
@@ -198,7 +198,7 @@ The following uses the application criteria as transcribed in Appendix A of the 
 | A12 Recommendation and depth | `FINAL_MODEL_SELECTION_STUDY.md`, survey and expert input; §§1, 7–8 | Larger controlled listening study and verified model preferences |
 | A13 Independent reproduction | `REVIEWER_GUIDE.md`, artifact manifest, survey verifier | Independent instructor rerun and authorized access to artifacts remain pending |
 
-The new survey most directly strengthens A2 and A6, and adds useful qualitative support to A1, A7 and A12. It does not replace evidence of a measured human workflow, complete protocol, or independent reproduction. No full-credit award is claimed.
+The new survey is most directly relevant to A2 and A6, and adds qualitative evidence for A1, A7 and A12. It does not replace evidence of a measured human workflow, complete protocol, or independent reproduction.
 
 ## 11. Consent, limitations and next steps
 
@@ -233,7 +233,7 @@ For model evaluation and reviewer access, follow `docs/REVIEWER_GUIDE.md` and `d
 - `docs/EXPERT_FEEDBACK.md` — consultation and permission.
 - `docs/RELIABILITY_TEST_REPORT.md` — local reliability.
 - `docs/RESPONSIBLE_ML.md` — known risks.
-- `docs/GRADING_RUBRIC_AUDIT.md`, `docs/EVIDENCE_INDEX.md`, `docs/REVIEWER_GUIDE.md` — submission crosswalk and reproduction.
+- `docs/RUBRIC_EVIDENCE_MAP.md`, `docs/EVIDENCE_INDEX.md`, `docs/REVIEWER_GUIDE.md` — submission crosswalk and reproduction.
 
 ## 13. Presentation-ready conclusion
 

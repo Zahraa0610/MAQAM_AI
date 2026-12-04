@@ -70,3 +70,9 @@ ratings*/
 
 # Generated microtonal prototype outputs (rebuild: python -m src.microtonal.build_examples / studio_ab)
 models/microtonal_prototype/
+
+# Archive and office artefacts
+__MACOSX/
+~$*
+*.tmp
+*.swp

@@ -18,6 +18,7 @@ Only link paths were updated when the files moved here (2026-11-24).
 | [v3_ablation_report.md](v3_ablation_report.md) | 2026-11-23 | Round-1 v3 results: `v3_main`, `v3_no_tempo`, `v3_no_stretch` vs v1/v2 | C |
 | [v3_bayati_investigation.md](v3_bayati_investigation.md) | 2026-11-23 | Why "ends on tonic" was a window artefact; modulation notes fading in free generation | E |
 | [PHASE4_PROGRESS.md](PHASE4_PROGRESS.md) | 2026-11-23 | Round-2 training, results and the **pre-registered round-2 checks** (section 3), cited by `src/v3/round2_checks.py` | C, F |
+| [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md) | 2026-12-02 | Preparation guide for the 4 December presentation: storyline, likely questions, demo plan | ../presentation/ (delivered slides) |
 | [MAQAM_AI_PROJECT_STATUS.tex](MAQAM_AI_PROJECT_STATUS.tex) | 2026-11-23 | LaTeX status report (never compiled locally); figures in `../figures/` | whole report |
 
 The pre-registered v3 evaluation rules are still active and stay in

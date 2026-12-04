@@ -8,9 +8,10 @@
   ([EXPRESSIVE_PITCH_BEND_STUDY.md](EXPRESSIVE_PITCH_BEND_STUDY.md)); try n-grams on melodic direction and justify N
   ([DIRECTION_NGRAM_STUDY.md](DIRECTION_NGRAM_STUDY.md)); quantify jumps per temperature ([temperature study](figures/temperature_study/REPORT.md)).
 - **Date of the review:** 12 November 2026 (recorded in this file on 1 December 2026; date corrected from 26 November on 3 December 2026).
-- **What he heard:** generated continuations from all models in the studio at the time: LSTM v1 (default), LSTM v2, the two
-  experimental LSTM v3 checkpoints and the n-gram baseline. (The pitch × interval n-gram and the vibrato layer were added on
-  1 December 2026, after this review.)
+- **What he heard:** generated continuations from the models that existed at the time. According to the git history, on
+  12 November 2026 these were the pitch n-gram and LSTM v1; the studio app and LSTM v2 were added on 22 November, the LSTM v3
+  checkpoints on 23 November, and the pitch × interval n-gram and vibrato layer on 1 December. **His review therefore predates the
+  final product model (v3).**
 - **Further remarks:** none recorded beyond the dataset-size comment.
 
 ## Dr. Fadi Al-Ghawanmeh (author of the Taqāsīm and AMICOR datasets), email to Zahraa Jouny, 28 October 2026

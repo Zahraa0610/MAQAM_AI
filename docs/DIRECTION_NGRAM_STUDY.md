@@ -133,7 +133,7 @@ every data size.
 ## 6. Decision
 
 - **Added to the studio** as "n-gram: pitch × interval (new baseline)", clearly labelled; the original n-gram stays selectable.
-- **Not the default:** LSTM v1 remains the default because its free continuations are closest to human statistics; the decision rule for
+- **Not the default:** at the time of this study (2026-12-01), LSTM v1 remained the default because its free continuations are closest to human statistics; the decision rule for
   the default (listening ratings) is unchanged.
 - **Negative result kept:** direction-only modelling does not improve generalisation in pitch terms; its value here is as an
   explanation of *why* relative information helps (interval size, not just direction, carries it) and as a compact, fully-covered model.
